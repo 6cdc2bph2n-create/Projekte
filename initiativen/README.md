@@ -14,6 +14,18 @@ Jede Initiative hat drei Bereiche:
 
 Beträge lassen sich als `250.000`, `1,5 Mio` oder `800 Tsd` eingeben.
 
+## Designvarianten
+
+`dist/` enthält dieselbe App in drei Gestaltungen. `varianten/vergleich.png` zeigt sie nebeneinander.
+
+| Datei | Gestaltung |
+| --- | --- |
+| `Initiativenplanung.html` | **Loom**: Ecru-Papier, Caslon-Überschriften, Indigo als Akzent und auf der Titelfolie |
+| `Initiativenplanung-Specimen.html` | **Specimen**: helles Hafer-Papier, Bodoni-Didone mit starkem Strichkontrast, Doppellinien, Tinte statt Farbe auf den Knöpfen, Titelfolie in Schwarz |
+| `Initiativenplanung-Manifesto.html` | **Manifesto**: dunkler Grund, Anton-Versalien, ein kräftiges Rot für Hauptaktion und Titelfolie |
+
+Alle drei Dateien speichern im selben Browserspeicher. Initiativen, die du in einer Fassung erfasst, sind auch in den anderen sichtbar, solange alle aus demselben Ordner geöffnet werden.
+
 ## Präsentation
 
 „Präsentation starten“ zeigt entweder die geöffnete Initiative oder alle Initiativen. Bei allen Initiativen kommt zuerst eine Übersichtstabelle mit Summen. Jede Initiative bekommt dann eine Titelfolie und je eine Folie für Ziel und Selektion und für den Vertriebsauftrag. Eine Unterlagen-Folie kommt nur hinzu, wenn Dateien, Links oder eine Notiz erfasst sind.
@@ -50,4 +62,4 @@ Die Schriften kommen von Google Fonts. Ohne Internet nutzt die App Georgia und d
 node build.mjs
 ```
 
-neu. Mitgeliefert in `vendor/` (alle MIT-lizenziert): PptxGenJS 3.12, html-to-image 1.11 und JSZip 3.10.
+neu; das erzeugt alle drei Fassungen. Die Varianten überschreiben nur Tokens und einzelne Regeln (`varianten/*.css`). Mitgeliefert in `vendor/` (alle MIT-lizenziert): PptxGenJS 3.12, html-to-image 1.11 und JSZip 3.10.

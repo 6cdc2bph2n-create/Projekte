@@ -1,0 +1,64 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: Manifesto (deal 2/3, seed app-zur-erfassung-von-0dbc·3b0f3f33·2026-12-03·r0), variant of the Loom build
+ * nav: top bar over a 4px ink bar, ruled list pane · signature: initiative names and figures in Anton capitals on a warm black ground · states: loading, empty, error, full · manifesto: dark, red cover field
+ * axes: dark/display-condensed/warm · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S3 R4 V5 · weakest: S, a dark coat on the same sheet; the cover becomes the red field and every head reads as a poster line */
+:root {
+  color-scheme: dark;
+  --color-paper: oklch(13% 0.01 60); --color-paper-2: oklch(17% 0.011 60); --color-paper-3: oklch(22% 0.012 60);
+  --color-ink: oklch(95% 0.014 85); --color-ink-2: oklch(84% 0.012 80); --color-muted: oklch(68% 0.016 65);
+  --color-rule: oklch(31% 0.014 60); --color-rule-ink: oklch(95% 0.014 85);
+  --color-accent: oklch(56% 0.228 28); --color-accent-2: oklch(49% 0.2 28); --color-accent-text: oklch(66% 0.22 28); --color-accent-ink: oklch(98.5% 0.004 90);
+  --color-focus: oklch(66% 0.22 28);
+  --color-error: oklch(70% 0.17 35); --color-success: oklch(74% 0.13 150);
+  --color-void: oklch(8% 0.008 60);
+  --font-display: "Anton", "Impact", sans-serif; --font-body: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: var(--font-body);
+  --tracking-display: 0.004em; --rule-ink: 4px;
+  --cover-bg: var(--color-accent); --cover-ink: var(--color-accent-ink); --deck-bg: var(--color-void);
+  --pptx-display: Impact; --pptx-body: Arial;
+}
+
+body { color: var(--color-ink-2); }
+h1, h2, h3, .row__label label, .row__label .label, .ilist__title, .summary dd { color: var(--color-ink); }
+
+/* Anton is caps only; every head that can wrap leads at 1.02 or more. */
+.title-input, .slide h1, .slide h2, .state h1, .summary .figure, .figs dd { font-family: var(--font-display); text-transform: uppercase; letter-spacing: var(--tracking-display); line-height: 1.05; }
+.slide h1 { font-size: 152px; max-width: 24ch; }
+.slide h2 { font-size: 96px; }
+.figs dd { font-size: 120px; }
+.summary .figure { font-size: var(--text-3xl); }
+.num, .field--num { font-family: var(--font-body); font-variant-numeric: tabular-nums; }
+.scale__track span { font-family: var(--font-body); }
+
+.field { background: var(--color-paper-2); border-color: var(--color-muted); }
+.field:hover { background: var(--color-paper-3); }
+.field:focus-visible { background: var(--color-paper-2); }
+.drop { background: var(--color-paper-2); }
+.drop:hover, .drop.is-over { background: var(--color-paper-3); }
+.btn:hover { background: var(--color-accent-2); border-color: var(--color-accent-2); }
+.btn--quiet { color: var(--color-ink-2); border-color: var(--color-ink-2); }
+.btn--quiet:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
+.btn--bare { color: var(--color-ink-2); }
+.btn--bare:hover { background: var(--color-paper-2); color: var(--color-ink); }
+.btn--danger { color: var(--color-error); }
+.link { border-bottom-width: 1px; }
+.link:hover { border-color: var(--color-accent-text); }
+.pane { background: var(--color-paper); border-right: 1px solid var(--color-rule); }
+.ilist { border-top: 1px solid var(--color-rule); }
+.ilist a:hover { background: var(--color-paper-2); }
+.ilist a[aria-current="page"] { background: var(--color-paper-2); }
+.bar { border-bottom-color: var(--color-ink); }
+.section__head { border-bottom: 1px solid var(--color-rule); }
+.summary { border-top: var(--rule-ink) solid var(--color-ink); }
+.toast { background: var(--color-ink); color: var(--color-paper); }
+.toast .btn { background: var(--color-paper); color: var(--color-ink); border-color: var(--color-paper); }
+.deck__bar { background: color-mix(in oklab, var(--color-paper-3) 94%, transparent); color: var(--color-ink); }
+.deck__bar .btn { color: var(--color-ink); background: transparent; border-color: transparent; }
+.deck__bar .btn:hover { background: var(--color-paper-2); }
+.deck__bar .btn:focus-visible { outline-color: var(--color-focus); }
+.deck__sep { background: var(--color-rule); }
+.slide { color: var(--color-ink-2); }
+.slide h2, .srows dd, .otable td, .figs dd { color: var(--color-ink); }
+.slide__head { border-bottom: var(--rule-ink) solid var(--color-ink); }
+.ways span { border-color: var(--color-ink-2); }
+dialog.choose::backdrop { background: color-mix(in oklab, var(--color-void) 70%, transparent); }

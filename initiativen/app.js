@@ -647,8 +647,9 @@
     });
     const h = $('[data-fit-head]', root);
     if (h) {
-      let fs = 128, guard = 0;
-      while (h.scrollHeight > 3 * 1.0 * fs + 4 && fs > 64 && guard++ < 40) { fs -= 4; h.style.fontSize = fs + 'px'; }
+      let fs = parseFloat(getComputedStyle(h).fontSize) || 128, guard = 0;
+      const lh = (parseFloat(getComputedStyle(h).lineHeight) || fs) / fs;
+      while (h.scrollHeight > 3 * lh * fs + 4 && fs > 64 && guard++ < 40) { fs -= 4; h.style.fontSize = fs + 'px'; }
     }
   }
 
@@ -800,7 +801,10 @@
     await busy(btn, 'PowerPoint wird erstellt', async () => {
       try {
         const C = { paper: tokenHex('--color-paper'), paper2: tokenHex('--color-paper-2'), ink: tokenHex('--color-ink'), ink2: tokenHex('--color-ink-2'), muted: tokenHex('--color-muted'), rule: tokenHex('--color-rule'), accent: tokenHex('--color-accent'), accentInk: tokenHex('--color-accent-ink') };
-        const DISPLAY = 'Georgia', BODY = 'Calibri';
+        const rootStyle = getComputedStyle(document.documentElement);
+        const fontVar = (n, d) => (rootStyle.getPropertyValue(n).trim().replace(/["']/g, '') || d);
+        const DISPLAY = fontVar('--pptx-display', 'Georgia'), BODY = fontVar('--pptx-body', 'Calibri');
+        const cover = { bg: tokenHex('--cover-bg'), ink: tokenHex('--cover-ink') };
         const pptx = new window.PptxGenJS();
         pptx.layout = 'LAYOUT_WIDE';
         pptx.title = scope === 'all' ? 'Initiativen im Überblick' : (scopeItems(scope)[0].titel || 'Initiative');
@@ -832,14 +836,14 @@
           const sl = pptx.addSlide();
           const r = s.r;
           if (s.kind === 'cover') {
-            sl.background = { color: C.accent };
-            sl.addText(r.titel || 'Ohne Namen', { x: X, y: 0.7, w: CW * 0.82, h: 2.6, fontFace: DISPLAY, fontSize: 54, color: C.accentInk, valign: 'top', fit: 'shrink', margin: 0 });
-            if (has(r.ziel)) sl.addText(r.ziel, { x: X, y: 3.35, w: CW * 0.72, h: 1.9, fontFace: BODY, fontSize: 18, color: C.accentInk, valign: 'top', fit: 'shrink', margin: 0 });
-            sl.addShape('line', { x: X, y: 5.75, w: CW, h: 0, line: { color: C.accentInk, width: 1.5 } });
+            sl.background = { color: cover.bg };
+            sl.addText(r.titel || 'Ohne Namen', { x: X, y: 0.7, w: CW * 0.82, h: 2.6, fontFace: DISPLAY, fontSize: 54, color: cover.ink, valign: 'top', fit: 'shrink', margin: 0 });
+            if (has(r.ziel)) sl.addText(r.ziel, { x: X, y: 3.35, w: CW * 0.72, h: 1.9, fontFace: BODY, fontSize: 18, color: cover.ink, valign: 'top', fit: 'shrink', margin: 0 });
+            sl.addShape('line', { x: X, y: 5.75, w: CW, h: 0, line: { color: cover.ink, width: 1.5 } });
             const cols = [['Verantwortlich', r.verantwortlich || 'offen'], ['Zeitraum', zeitraumText(r) || 'offen'], ['Ertragspotential', Number.isFinite(r.ertrag) ? fmtEurShort(r.ertrag) : 'offen']];
             cols.forEach(([l, v], i) => {
               const cx = X + i * (CW / 3);
-              sl.addText([{ text: l, options: { fontSize: 11, breakLine: true } }, { text: v, options: { fontSize: 20 } }], { x: cx, y: 5.9, w: CW / 3 - 0.2, h: 1.0, fontFace: BODY, color: C.accentInk, valign: 'top', margin: 0 });
+              sl.addText([{ text: l, options: { fontSize: 11, breakLine: true } }, { text: v, options: { fontSize: 20 } }], { x: cx, y: 5.9, w: CW / 3 - 0.2, h: 1.0, fontFace: BODY, color: cover.ink, valign: 'top', margin: 0 });
             });
             continue;
           }

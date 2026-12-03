@@ -1,0 +1,45 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: Specimen (deal 1/3, seed app-zur-erfassung-von-0dbc·3b0f3f33·2026-12-03·r0), variant of the Loom build
+ * nav: top bar, ruled list pane · signature: the Ertragspotential set in Bodoni Moda at optical size 96 over Geist · states: loading, empty, error, full · specimen: oat, ink cover
+ * axes: light/high-contrast-serif/cool · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S3 R5 V4 · weakest: S, the same sheet in another face; the double rule heads the key figures and the cover turns ink so the Didone carries the deck */
+:root {
+  color-scheme: light;
+  --color-paper: oklch(96.5% 0.016 82); --color-paper-2: oklch(93.5% 0.02 80); --color-paper-3: oklch(89% 0.024 78);
+  --color-ink: oklch(17% 0.012 60); --color-ink-2: oklch(28% 0.014 60); --color-muted: oklch(49% 0.014 65);
+  --color-rule: oklch(80% 0.018 75); --color-rule-2: oklch(66% 0.02 72); --color-rule-ink: oklch(17% 0.012 60);
+  --color-accent: oklch(45% 0.18 262); --color-accent-2: oklch(52% 0.18 262); --color-accent-ink: oklch(97% 0.012 82); --color-focus: oklch(50% 0.18 262);
+  --font-display: "Bodoni Moda", ui-serif, Georgia, serif; --font-body: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "Geist Mono", ui-monospace, monospace;
+  --tracking-display: -0.02em; --rule-ink: 1px;
+  --cover-bg: var(--color-ink); --cover-ink: var(--color-paper); --deck-bg: var(--color-ink-2);
+  --pptx-display: Georgia; --pptx-body: Arial;
+}
+
+.title-input, .summary .figure, .slide h1, .slide h2, .figs dd { font-variation-settings: "opsz" 96; }
+.slide h1, .slide h2 { line-height: 1.02; }
+
+/* The ink rectangle is the primary; blue stays a link, the ring and the time bar. */
+.btn { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+.btn:hover { background: var(--color-ink-2); border-color: var(--color-ink-2); }
+.btn--quiet { background: transparent; color: var(--color-ink); border-color: var(--color-ink); }
+.btn--quiet:hover { background: var(--color-paper-2); border-color: var(--color-ink); }
+.btn--bare, .btn--bare:hover { border-color: transparent; }
+.btn--bare { background: transparent; color: var(--color-ink); }
+.btn--bare:hover { background: var(--color-paper-2); }
+.btn--danger { color: var(--color-error); }
+.toast .btn { background: var(--color-paper); color: var(--color-ink); border-color: var(--color-paper); }
+.deck__bar .btn { background: transparent; color: var(--color-paper); border-color: transparent; }
+.chip input:checked + span { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+.link { border-bottom-width: 1px; border-color: var(--color-accent); }
+.link:hover { border-bottom-width: 2px; }
+
+/* One double rule heads the figures that matter. */
+.summary { border-top: 3px double var(--color-ink); }
+.ilist { border-top: 1px solid var(--color-rule-2); }
+.files th { border-bottom-color: var(--color-rule-2); }
+.slide__head { border-bottom: 3px double var(--color-ink); }
+.otable th { border-bottom: 3px double var(--color-ink); }
+.pane { background: var(--color-paper); border-right: 1px solid var(--color-rule); }
+.ilist a[aria-current="page"] { background: var(--color-paper-2); }
+.ilist a:hover { background: var(--color-paper-2); }
+.slide--cover h1 { max-width: 20ch; }

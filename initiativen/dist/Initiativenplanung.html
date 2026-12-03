@@ -73,6 +73,11 @@ button, input, select, textarea { font: inherit; }
   --scrim: color-mix(in oklab, var(--color-ink) 92%, transparent);
   --slide-w: 1920px;
   --slide-h: 1080px;
+  --cover-bg: var(--color-accent);
+  --cover-ink: var(--color-accent-ink);
+  --deck-bg: var(--color-ink);
+  --pptx-display: Georgia;
+  --pptx-body: Calibri;
 }
 
 html { scroll-padding-top: calc(var(--bar-height) + var(--space-lg)); }
@@ -250,7 +255,7 @@ dialog.choose p { margin-top: var(--space-xs); color: var(--color-ink-2); font-s
 .choose__actions { display: flex; justify-content: flex-end; gap: var(--space-xs); margin-top: var(--space-lg); }
 
 /* Deck */
-.deck { position: fixed; inset: 0; z-index: var(--z-modal); background: var(--color-ink); overflow: hidden; }
+.deck { position: fixed; inset: 0; z-index: var(--z-modal); background: var(--deck-bg); overflow: hidden; }
 .deck__stage { position: absolute; left: 50%; top: 50%; width: var(--slide-w); height: var(--slide-h); transform-origin: center center; transform: translate(-50%, -50%) scale(var(--deck-scale, 0.5)); }
 .deck__bar { position: absolute; left: 50%; bottom: var(--space-md); display: flex; align-items: center; gap: var(--space-2xs); padding: var(--space-2xs); background: var(--scrim); color: var(--color-paper); transform: translateX(-50%); transition: opacity var(--dur-long) var(--ease-out); }
 .deck.is-idle .deck__bar:not(:focus-within) { opacity: 0; }
@@ -291,14 +296,14 @@ dialog.choose p { margin-top: var(--space-xs); color: var(--color-ink-2); font-s
 .docs-note { margin-top: var(--space-lg); max-width: 60ch; white-space: pre-line; }
 
 /* Cover: the indigo colourway */
-.slide--cover { background: var(--color-accent); color: var(--color-accent-ink); justify-content: space-between; }
+.slide--cover { background: var(--cover-bg); color: var(--cover-ink); justify-content: space-between; }
 .slide--cover h1 { max-width: 16ch; overflow-wrap: break-word; min-width: 0; }
-.slide--cover .cover__goal { margin-top: var(--space-xl); max-width: 42ch; font-size: 40px; line-height: 1.3; color: var(--color-accent-ink); white-space: pre-line; }
-.slide--cover dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border-top: var(--rule-ink) solid var(--color-accent-ink); }
+.slide--cover .cover__goal { margin-top: var(--space-xl); max-width: 42ch; font-size: 40px; line-height: 1.3; color: var(--cover-ink); white-space: pre-line; }
+.slide--cover dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border-top: var(--rule-ink) solid var(--cover-ink); }
 .slide--cover dl > div { padding: var(--space-lg) var(--space-lg) 0 0; }
-.slide--cover dl > div + div { padding-left: var(--space-lg); border-left: 1px solid color-mix(in oklab, var(--color-accent-ink) 40%, transparent); }
-.slide--cover dt { font-size: 24px; color: var(--color-accent-ink); }
-.slide--cover dd { margin: var(--space-2xs) 0 0; font-size: 40px; color: var(--color-accent-ink); overflow-wrap: break-word; }
+.slide--cover dl > div + div { padding-left: var(--space-lg); border-left: 1px solid color-mix(in oklab, var(--cover-ink) 40%, transparent); }
+.slide--cover dt { font-size: 24px; color: var(--cover-ink); }
+.slide--cover dd { margin: var(--space-2xs) 0 0; font-size: 40px; color: var(--cover-ink); overflow-wrap: break-word; }
 
 /* Time as a ruled scale */
 .scale { margin-top: var(--space-lg); }
@@ -1242,8 +1247,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     });
     const h = $('[data-fit-head]', root);
     if (h) {
-      let fs = 128, guard = 0;
-      while (h.scrollHeight > 3 * 1.0 * fs + 4 && fs > 64 && guard++ < 40) { fs -= 4; h.style.fontSize = fs + 'px'; }
+      let fs = parseFloat(getComputedStyle(h).fontSize) || 128, guard = 0;
+      const lh = (parseFloat(getComputedStyle(h).lineHeight) || fs) / fs;
+      while (h.scrollHeight > 3 * lh * fs + 4 && fs > 64 && guard++ < 40) { fs -= 4; h.style.fontSize = fs + 'px'; }
     }
   }
 
@@ -1395,7 +1401,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     await busy(btn, 'PowerPoint wird erstellt', async () => {
       try {
         const C = { paper: tokenHex('--color-paper'), paper2: tokenHex('--color-paper-2'), ink: tokenHex('--color-ink'), ink2: tokenHex('--color-ink-2'), muted: tokenHex('--color-muted'), rule: tokenHex('--color-rule'), accent: tokenHex('--color-accent'), accentInk: tokenHex('--color-accent-ink') };
-        const DISPLAY = 'Georgia', BODY = 'Calibri';
+        const rootStyle = getComputedStyle(document.documentElement);
+        const fontVar = (n, d) => (rootStyle.getPropertyValue(n).trim().replace(/["']/g, '') || d);
+        const DISPLAY = fontVar('--pptx-display', 'Georgia'), BODY = fontVar('--pptx-body', 'Calibri');
+        const cover = { bg: tokenHex('--cover-bg'), ink: tokenHex('--cover-ink') };
         const pptx = new window.PptxGenJS();
         pptx.layout = 'LAYOUT_WIDE';
         pptx.title = scope === 'all' ? 'Initiativen im Überblick' : (scopeItems(scope)[0].titel || 'Initiative');
@@ -1427,14 +1436,14 @@ https://github.com/nodeca/pako/blob/main/LICENSE
           const sl = pptx.addSlide();
           const r = s.r;
           if (s.kind === 'cover') {
-            sl.background = { color: C.accent };
-            sl.addText(r.titel || 'Ohne Namen', { x: X, y: 0.7, w: CW * 0.82, h: 2.6, fontFace: DISPLAY, fontSize: 54, color: C.accentInk, valign: 'top', fit: 'shrink', margin: 0 });
-            if (has(r.ziel)) sl.addText(r.ziel, { x: X, y: 3.35, w: CW * 0.72, h: 1.9, fontFace: BODY, fontSize: 18, color: C.accentInk, valign: 'top', fit: 'shrink', margin: 0 });
-            sl.addShape('line', { x: X, y: 5.75, w: CW, h: 0, line: { color: C.accentInk, width: 1.5 } });
+            sl.background = { color: cover.bg };
+            sl.addText(r.titel || 'Ohne Namen', { x: X, y: 0.7, w: CW * 0.82, h: 2.6, fontFace: DISPLAY, fontSize: 54, color: cover.ink, valign: 'top', fit: 'shrink', margin: 0 });
+            if (has(r.ziel)) sl.addText(r.ziel, { x: X, y: 3.35, w: CW * 0.72, h: 1.9, fontFace: BODY, fontSize: 18, color: cover.ink, valign: 'top', fit: 'shrink', margin: 0 });
+            sl.addShape('line', { x: X, y: 5.75, w: CW, h: 0, line: { color: cover.ink, width: 1.5 } });
             const cols = [['Verantwortlich', r.verantwortlich || 'offen'], ['Zeitraum', zeitraumText(r) || 'offen'], ['Ertragspotential', Number.isFinite(r.ertrag) ? fmtEurShort(r.ertrag) : 'offen']];
             cols.forEach(([l, v], i) => {
               const cx = X + i * (CW / 3);
-              sl.addText([{ text: l, options: { fontSize: 11, breakLine: true } }, { text: v, options: { fontSize: 20 } }], { x: cx, y: 5.9, w: CW / 3 - 0.2, h: 1.0, fontFace: BODY, color: C.accentInk, valign: 'top', margin: 0 });
+              sl.addText([{ text: l, options: { fontSize: 11, breakLine: true } }, { text: v, options: { fontSize: 20 } }], { x: cx, y: 5.9, w: CW / 3 - 0.2, h: 1.0, fontFace: BODY, color: cover.ink, valign: 'top', margin: 0 });
             });
             continue;
           }
