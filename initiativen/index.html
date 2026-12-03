@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Initiativenplanung Vertrieb</title>
+<meta name="description" content="Sales-Initiativen erfassen, als Vollbild präsentieren und als PowerPoint oder PNG exportieren.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Hanken+Grotesk:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./app.css">
+</head>
+<body>
+<a class="btn skip" href="#main">Zum Inhalt springen</a>
+
+<header class="bar">
+  <div class="bar__inner">
+    <a class="wordmark" href="#" aria-label="Initiativenplanung, zur Übersicht">Initiativenplanung</a>
+    <p class="bar__save" id="save-status" role="status" aria-live="polite"></p>
+    <div class="bar__actions">
+      <div class="menu">
+        <button class="btn btn--quiet" type="button" id="export-toggle" aria-expanded="false" aria-controls="export-menu">Exportieren</button>
+        <ul class="menu__list" id="export-menu" hidden>
+          <li><button type="button" data-export="pptx">PowerPoint <small>.pptx</small></button></li>
+          <li><button type="button" data-export="png">Folien als Bilder <small>.png</small></button></li>
+          <li><hr></li>
+          <li><button type="button" data-export="json">Daten sichern <small>.json</small></button></li>
+          <li><button type="button" data-export="import">Gesicherte Daten laden</button></li>
+        </ul>
+        <input type="file" id="import-file" accept="application/json,.json" hidden>
+      </div>
+      <button class="btn" type="button" id="present">Präsentation starten</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="pane" aria-labelledby="pane-title">
+    <div class="pane__head">
+      <h2 id="pane-title">Initiativen</h2>
+      <span class="pane__count" id="pane-count"></span>
+    </div>
+    <button class="btn btn--quiet" type="button" id="new-initiative">Neue Initiative</button>
+    <ul class="ilist" id="ilist" aria-busy="true">
+      <li><span class="skel"></span><span class="skel skel--short"></span></li>
+      <li><span class="skel"></span><span class="skel skel--short"></span></li>
+      <li><span class="skel"></span><span class="skel skel--short"></span></li>
+    </ul>
+  </nav>
+
+  <main class="sheet" id="main" tabindex="-1">
+    <div class="sheet__inner" id="view">
+      <span class="skel skel--title"></span>
+      <span class="skel"></span>
+      <span class="skel skel--short"></span>
+      <noscript><p>Die Initiativenplanung braucht JavaScript. Bitte im Browser aktivieren und die Datei neu öffnen.</p></noscript>
+    </div>
+  </main>
+</div>
+
+<template id="tpl-sheet">
+  <form class="sheet-form" id="sheet-form" novalidate>
+    <div class="title-row">
+      <label class="visually-hidden" for="f-titel">Name der Initiative</label>
+      <input class="title-input" id="f-titel" name="titel" type="text" autocomplete="off" placeholder="Name der Initiative" required>
+    </div>
+
+    <dl class="summary" aria-label="Kennzahlen dieser Initiative">
+      <div><dt>Ertragspotential</dt><dd id="s-ertrag"></dd></div>
+      <div><dt>Kundenanzahl</dt><dd id="s-kunden"></dd></div>
+      <div><dt>Zeitraum</dt><dd id="s-zeitraum"></dd></div>
+      <div><dt>Erfasst</dt><dd id="s-fortschritt"></dd></div>
+    </dl>
+
+    <section class="section" aria-labelledby="h-ziel">
+      <div class="section__head">
+        <h2 id="h-ziel">Ziel und Selektion</h2>
+        <span class="section__progress" data-progress="ziel"></span>
+      </div>
+      <div class="row">
+        <div class="row__label"><label for="f-ziel">Ziel</label><p>Was soll die Initiative erreichen?</p></div>
+        <div><textarea class="field field--short" id="f-ziel" name="ziel" rows="3"></textarea><p class="help"></p></div>
+      </div>
+      <div class="row">
+        <div class="row__label"><label for="f-zielgruppe">Zielgruppe</label><p>Welche Kunden oder Segmente?</p></div>
+        <div><input class="field" id="f-zielgruppe" name="zielgruppe" type="text" autocomplete="off"><p class="help"></p></div>
+      </div>
+      <div class="row">
+        <div class="row__label"><label for="f-selektion">Selektionskriterien</label><p>Nach welchen Merkmalen wird ausgewählt?</p></div>
+        <div><textarea class="field" id="f-selektion" name="selektion" rows="4"></textarea><p class="help"></p></div>
+      </div>
+      <div class="row">
+        <div class="row__label"><label for="f-kunden">Kundenanzahl</label><p>Anzahl Kunden nach Selektion</p></div>
+        <div><input class="field field--num" id="f-kunden" name="kunden" type="text" inputmode="numeric" autocomplete="off" aria-describedby="help-kunden"><p class="help" id="help-kunden"></p></div>
+      </div>
+      <div class="row">
+        <div class="row__label"><label for="f-ertrag">Ertragspotential</label><p>Erwarteter Ertrag in Euro</p></div>
+        <div><input class="field field--num" id="f-ertrag" name="ertrag" type="text" inputmode="decimal" autocomplete="off" aria-describedby="help-ertrag"><p class="help" id="help-ertrag"></p></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="h-auftrag">
+      <div class="section__head">
+        <h2 id="h-auftrag">Vertriebsauftrag</h2>
+        <span class="section__progress" data-progress="auftrag"></span>
+      </div>
+      <div class="row">
+        <div class="row__label"><label for="f-vziel">Vertriebsziel</label><p>Messbares Ziel für den Vertrieb</p></div>
+        <div><textarea class="field field--short" id="f-vziel" name="vziel" rows="3"></textarea><p class="help"></p></div>
+      </div>
+      <div class="row">
+        <div class="row__label"><label for="f-ansprache">Ansprache</label><p>Konkrete Ansprache und Art der Ansprache</p></div>
+        <div>
+          <textarea class="field" id="f-ansprache" name="ansprache" rows="4" placeholder="Anlass, Kernbotschaft, Angebot"></textarea>
+          <fieldset class="chips" id="f-art">
+            <legend>Anspracheart</legend>
+          </fieldset>
+          <p class="help"></p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="row__label"><label for="f-verantwortlich">Verantwortlich</label><p>Person oder Team</p></div>
+        <div><input class="field" id="f-verantwortlich" name="verantwortlich" type="text" autocomplete="off"><p class="help"></p></div>
+      </div>
+      <div class="row">
+        <div class="row__label"><span class="label" id="l-zeitraum">Zeitraum</span><p>Beginn und Ende der Aktion</p></div>
+        <div>
+          <div class="field-pair" role="group" aria-labelledby="l-zeitraum">
+            <div><label for="f-von">Von</label><input class="field field--num" id="f-von" name="von" type="date"></div>
+            <div><label for="f-bis">Bis</label><input class="field field--num" id="f-bis" name="bis" type="date" aria-describedby="help-bis"></div>
+          </div>
+          <p class="help" id="help-bis"></p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="row__label"><label for="f-erfolg">Erfolgskriterien</label><p>Woran wird der Erfolg gemessen?</p></div>
+        <div><textarea class="field" id="f-erfolg" name="erfolg" rows="4"></textarea><p class="help"></p></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="h-unterlagen">
+      <div class="section__head">
+        <h2 id="h-unterlagen">Unterstützende Unterlagen</h2>
+        <span class="section__progress" data-progress="unterlagen"></span>
+      </div>
+      <div class="row">
+        <div class="row__label"><span class="label">Dateien</span><p>Bilder erscheinen auf Wunsch in der Präsentation.</p></div>
+        <div>
+          <label class="drop" id="drop">
+            <input type="file" id="f-files" multiple>
+            <strong>Dateien hierher ziehen oder auswählen</strong>
+            <span>PDF, Office, Bilder; bis 15 MB je Datei</span>
+          </label>
+          <p class="help" id="help-files" aria-live="polite"></p>
+          <table class="files" id="files-table" hidden>
+            <thead><tr><th scope="col"><span class="visually-hidden">Vorschau</span></th><th scope="col">Datei</th><th scope="col" class="col-type">Typ</th><th scope="col" class="col-size">Größe</th><th scope="col">Auf Folie</th><th scope="col"><span class="visually-hidden">Aktionen</span></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="row">
+        <div class="row__label"><span class="label" id="l-links">Links</span><p>Ablage, Intranet, Kampagnenseite</p></div>
+        <div>
+          <div class="link-add" role="group" aria-labelledby="l-links">
+            <div><label class="visually-hidden" for="f-link-name">Bezeichnung</label><input class="field" id="f-link-name" type="text" placeholder="Bezeichnung" autocomplete="off"></div>
+            <div><label class="visually-hidden" for="f-link-url">Adresse</label><input class="field" id="f-link-url" type="url" inputmode="url" placeholder="https://" autocomplete="off" aria-describedby="help-link"></div>
+            <button class="btn btn--quiet" type="button" id="link-add">Link hinzufügen</button>
+          </div>
+          <p class="help" id="help-link"></p>
+          <table class="files" id="links-table" hidden>
+            <thead><tr><th scope="col">Bezeichnung</th><th scope="col">Adresse</th><th scope="col"><span class="visually-hidden">Aktionen</span></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="row">
+        <div class="row__label"><label for="f-notiz">Notiz</label><p>Weitere Hinweise zu den Unterlagen</p></div>
+        <div><textarea class="field field--short" id="f-notiz" name="notiz" rows="3"></textarea><p class="help"></p></div>
+      </div>
+    </section>
+
+    <div class="sheet__foot">
+      <button class="btn btn--quiet" type="button" id="present-one">Diese Initiative präsentieren</button>
+      <span>
+        <button class="btn btn--bare" type="button" id="duplicate">Duplizieren</button>
+        <button class="btn btn--bare btn--danger" type="button" id="delete">Initiative löschen</button>
+      </span>
+    </div>
+  </form>
+</template>
+
+<dialog class="choose" id="choose">
+  <form method="dialog" id="choose-form">
+    <h2 id="choose-title">Präsentation starten</h2>
+    <p id="choose-text">Welche Initiativen sollen auf die Folien?</p>
+    <fieldset class="choose__opts">
+      <legend class="visually-hidden">Umfang</legend>
+      <label><input type="radio" name="scope" value="one" checked> <span id="choose-one">Nur die geöffnete Initiative</span></label>
+      <label><input type="radio" name="scope" value="all"> <span id="choose-all">Alle Initiativen mit Übersicht</span></label>
+    </fieldset>
+    <div class="choose__actions">
+      <button class="btn btn--quiet" type="submit" value="cancel">Abbrechen</button>
+      <button class="btn" type="submit" value="ok" id="choose-ok">Starten</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="deck" id="deck" hidden role="dialog" aria-modal="true" aria-label="Präsentation">
+  <div class="deck__stage" id="deck-stage"></div>
+  <div class="deck__bar">
+    <button class="btn" type="button" id="deck-prev">Zurück</button>
+    <span class="deck__count" id="deck-count" aria-live="polite"></span>
+    <button class="btn" type="button" id="deck-next">Weiter</button>
+    <span class="deck__sep" aria-hidden="true"></span>
+    <button class="btn" type="button" id="deck-png">Folie als PNG</button>
+    <button class="btn" type="button" id="deck-pptx">PowerPoint</button>
+    <button class="btn" type="button" id="deck-close">Beenden</button>
+  </div>
+</div>
+
+<div class="render-host" id="render-host" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="./vendor/pptxgen.bundle.js"></script>
+<script src="./vendor/html-to-image.js"></script>
+<script src="./vendor/jszip.min.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

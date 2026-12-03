@@ -1,0 +1,26 @@
+[
+ {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "loom",
+  "axes": "light/roman-serif/cool",
+  "hero": "none",
+  "nav": "top bar, list pane",
+  "footer": "none",
+  "imagery": "user files on slides",
+  "photos": [],
+  "entry": "empty state",
+  "fingerprint": "app/loom/ruled-sheet/deck",
+  "sections": [
+   "Ziel und Selektion",
+   "Vertriebsauftrag",
+   "Unterstützende Unterlagen",
+   "Präsentation"
+  ],
+  "signature": "der Initiativbogen, ruled rows with the Ertragspotential in Caslon",
+  "waived": [],
+  "prompt": "Sales-Initiativenplanung: Erfassung, Vollbild-Präsentation, Export PowerPoint und PNG",
+  "date": "2026-12-03",
+  "mode": "build"
+ }
+]
