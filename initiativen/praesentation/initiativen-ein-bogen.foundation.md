@@ -16,7 +16,7 @@ Erst das Format: drei Bereiche, die jede Initiative gleich beantworten (wen, wie
 | **Context** | Die App liegt fertig in `initiativen/` (Quellen, `dist/` mit drei Gestaltungen). Die Fakten stammen aus README und Quelltext. |
 | **Goal** | Die Teamleitungen verlassen den Termin bereit, ihre nächste Initiative in der App zu erfassen. |
 | **Requirements** | Das Publikum versteht die drei Bereiche, weiß, dass die Präsentation aus den Daten entsteht, und kennt die eine Pflicht: regelmäßig sichern. |
-| **Format** | Eine HTML-Datei, 10 Folien, Deutsch, respektvoll, positiv, professionell. |
+| **Format** | Eine HTML-Datei, 10 Folien, Deutsch, Anrede „du“ (wie die README), respektvoll, positiv, professionell. |
 | **Resources** | `initiativen/README.md`, `initiativen/app.js`, `initiativen/index.html`. |
 
 ## Selections
@@ -63,12 +63,16 @@ Quellen liegen in `/home/user/Projekte/initiativen/`.
 | # | Archetype | Title — a claim, not a topic | Bottom line |
 | :-- | :--- | :--- | :--- |
 | 1 | A-11 Manifesto Line | Jede Initiative auf einem Bogen | Die Initiativenplanung erfasst, präsentiert und exportiert Vertriebsinitiativen in einer einzigen Datei. |
-| 2 | A-10 Architecture View | Drei Bereiche tragen jede Initiative | Jede Initiative beantwortet dieselben drei Fragen: wen wir ansprechen, wie wir ansprechen und womit. |
+| 2 | A-10 Architecture View | Drei Bereiche tragen jede Initiative | Der Bogen stellt jeder Initiative dieselben drei Fragen: wen, wie und womit. |
 | 3 | A-08 Process / Flow | Das Potential folgt aus der Selektion | Das Ertragspotential steht am Ende einer nachvollziehbaren Kette von Ziel, Zielgruppe, Kriterien und Kundenanzahl. |
-| 4 | A-10 Architecture View | Jeder Auftrag hat einen Namen | Jeder Vertriebsauftrag nennt Verantwortliche, Zeitraum, Anspracheart und Erfolgskriterium. |
+| 4 | A-10 Architecture View | Der Bogen fragt nach Verantwortlichen | Der Vertriebsauftrag hat feste Felder für Verantwortliche, Zeitraum, Anspracheart und Erfolgskriterium. |
 | 5 | A-07 Before / After | Unterlagen gehen mit auf die Folie | Angehängte Bilder erscheinen auf Wunsch direkt auf der Präsentationsfolie. |
 | 6 | A-08 Process / Flow | Aus dem Bogen wird die Präsentation | Die Präsentation entsteht aus den erfassten Daten, ohne dass jemand Folien pflegt. |
 | 7 | A-10 Architecture View | Ein Datenstand, drei Exporte | PowerPoint, Bilder und Datensicherung kommen aus demselben Datenstand. |
 | 8 | A-03 Single Number | Null Installation, null Server | Die App ist eine HTML-Datei und startet per Doppelklick in Chrome, Edge oder Firefox. |
 | 9 | A-12 Uncomfortable Truth | Die Daten liegen nur hier | Die Daten liegen nur im Browser dieses Rechners und müssen regelmäßig über „Daten sichern“ gesichert werden. |
-| 10 | A-14 Verdict / Close | Die nächste Initiative kommt hierher | Erfassen Sie Ihre nächste Vertriebsinitiative in der Initiativenplanung. |
+| 10 | A-14 Verdict / Close | Die nächste Initiative kommt hierher | Erfasse deine nächste Vertriebsinitiative in der Initiativenplanung. |
+
+*Outline signed off 2026-12-05 by the owner, with one change: the deck addresses the audience as „du“.*
+
+*Slides 2 and 4 reworded after the specification review (SR-01, SR-02): the app does not enforce any field but the name, so the bottom lines say what the form asks, not what every initiative contains.*
