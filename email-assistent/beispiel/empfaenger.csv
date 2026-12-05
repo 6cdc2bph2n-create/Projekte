@@ -1,0 +1,8 @@
+Vorname;Nachname;Anrede;Email;Titel
+Anna;Schmidt;Frau;anna.schmidt@example.com;Dr.
+Jonas;Weber;Herr;jonas.weber@example.com;
+Lea;Fischer;Frau;lea.fischer@example.com;
+Mehmet;Yılmaz;Herr;mehmet.yilmaz@example.com;Prof. Dr.
+"Sophie";"Müller-Lüdenscheidt";Frau;sophie.mueller@example.com;
+Kim;Becker;;kim.becker@example.com;
+Paul;Hoffmann;Herr;paul.hoffmann(at)example.com;
