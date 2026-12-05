@@ -150,3 +150,28 @@ Presentation half and source half both checked: every figure in the ledger was f
 | SR-08 | Note | deck | The deck argues the format, not outcomes, because no outcome data exists. Deliberate (foundation, quality bar). | None. |
 
 Counts: Major 2 · Minor 4 · Note 2 · Open 3.
+
+## Decisions — 2026-12-05
+
+Owner answered „Go“ to the proposals, so each open item is closed as proposed:
+
+- **O-1** — Hint texts of the app, no example values.
+- **O-2** — No backup rhythm on slide 9.
+- **O-3** — Slide 10 keeps the path `dist/Initiativenplanung.html`.
+
+## Build deviations — 2026-12-05
+
+Written back from the build (build.md §4). The deck is the record where these differ from the entries above.
+
+- **Slides 2, 4, 9** — the diagram sits under the headline across the full column, not beside it; the shell's slide grid has one body column.
+- **Slide 1** — adds a title note „Vorstellung für Vertriebsleitung und Teamleitungen · Dezember 2026“ to fill the body.
+- **Slide 2** — fragment reads „Jedes Feld erklärt sich im Bogen mit einem kurzen Hilfetext.“ (not every hint is a question). Rise runs on the figure as a whole.
+- **Slide 3** — adds the caption „In dieser Reihenfolge stehen die Felder im Bogen.“ Connector labels: bestimmt · konkret als · ergeben · trägt.
+- **Slide 4** — the seven types are named on the disclosure button („Die sieben Ansprachearten“) instead of a fragment; the fragment says „Präsentation“, not „Folie“. Hint texts are the app's own, including „Beginn und Ende der Aktion“ for Zeitraum.
+- **Slide 5** — no Scale motion; the changed frame is marked by the accent alone. The two fragments are merged into one line. An arrow „einschalten“ joins the two states.
+- **Slide 6** — eyebrow „Folienaufbau“ (DS-241: „Präsentation“ repeated the headline). An arrow „danach“ runs from the overview to the title slide; a legend explains the dashed boxes; disclosure label „Wann die gestrichelten Folien kommen“.
+- **Slide 7** — the reload edge is drawn quiet, so only the three exports carry the accent.
+- **Slide 8** — adds „Jede der drei Gestaltungen ist eine Datei: kein Setup, kein Server, keine Anmeldung.“ so the panel's subject is on the face (DS-230).
+- **Slide 9** — the two other places read „sieht keine Initiativen“; disclosure label „Was beim Löschen verloren geht“.
+- **Slide 10** — the file path sits under the headline as the one supporting line.
+- **Deck** — `<html lang="de">` and slide labels „Folie N“. `shell.py check` reports the language attribute as skeleton drift, and `spec.py` SPEC-5 only parses „Slide N“; SPEC-5 was run on a copy relabelled to „Slide N“ and passed. The navigation chrome (More, Read, Motion) stays in the shell's English.

@@ -44,19 +44,17 @@ Quellen liegen in `/home/user/Projekte/initiativen/`.
 
 | Figure | Value | Origin | Used on |
 | :--- | :--- | :--- | :--- |
-| Bereiche je Initiative | 3 | readme | 2 |
-| Felder in Ziel und Selektion | 5 | readme, index | 3 |
-| Ansprachearten | 7 | app (`ARTEN`) | 4 |
-| Dateigröße je Anhang | bis 15 MB | readme, app (`MAX_FILE`) | 5 |
-| Folien je Initiative | 3, plus 1 bei Unterlagen | readme, app (`buildSlides`) | 6 |
-| Initiativen je Übersichtsseite | 8 | app (`buildSlides`) | 6 |
-| Exportformate | 3 (.pptx, .png, .json) | readme | 7 |
-| PNG-Größe | 1920 × 1080 | readme, app (`renderToPng`) | 7 |
-| PowerPoint-Format | 16:9 | readme, app (`LAYOUT_WIDE`) | 7 |
-| Gestaltungen | 3 | readme | 8 |
+| Bereiche je Initiative | drei | readme | 2 |
+| Ansprachearten (`ARTEN`) | sieben | app | 4 |
+| Dateigröße je Anhang (`MAX_FILE`) | bis 15 MB | readme, app | 5 |
+| Initiativen je Übersichtsseite (`buildSlides`) | 8 | app | 6 |
+| Exportformate | drei | readme | 7 |
+| PNG-Größe (`renderToPng`) | 1920 × 1080 | readme, app | 7 |
+| PowerPoint-Format (`LAYOUT_WIDE`) | 16:9 | readme, app | 7 |
+| Gestaltungen | drei | readme | 8 |
 | Installationen / Server | 0 | readme | 8 |
 
-*Ledger drafted from the outline; to be re-swept from the built deck (L-62).*
+*Re-swept from the built deck on 2026-12-05 (L-62). Counts are written as the slides write them. Slide 3's five fields and slide 6's slide sequence are drawn, not stated as numbers, so they carry no row.*
 
 ## Outline
 
