@@ -1,0 +1,57 @@
+:root {
+  color-scheme: light;
+
+  /* Abstände (8-px-Raster) */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;
+
+  /* Typografie */
+  --font-sans: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Consolas", ui-monospace, monospace;
+  --fs-xs: 0.75rem; --fs-sm: 0.8125rem; --fs-md: 0.9375rem; --fs-lg: 1.0625rem; --fs-xl: 1.375rem; --fs-2xl: 1.75rem;
+  --lh: 1.5;
+
+  /* Farben – kühler heller Grund, Petrol als einziger Akzent */
+  --c-bg: oklch(97.4% 0.006 230);
+  --c-bg-2: oklch(95% 0.009 230);
+  --c-surface: oklch(100% 0 0);
+  --c-line: oklch(90.5% 0.01 235);
+  --c-line-strong: oklch(82% 0.014 235);
+  --c-ink: oklch(24% 0.025 245);
+  --c-ink-2: oklch(38% 0.022 245);
+  --c-muted: oklch(52% 0.018 245);
+
+  --c-accent: oklch(50% 0.095 200);
+  --c-accent-hover: oklch(44% 0.095 200);
+  --c-accent-soft: oklch(95.5% 0.025 200);
+  --c-accent-line: oklch(84% 0.05 200);
+  --c-accent-ink: oklch(99% 0 0);
+
+  --c-warn: oklch(55% 0.13 65);
+  --c-warn-soft: oklch(97% 0.035 85);
+  --c-warn-line: oklch(86% 0.08 80);
+  --c-danger: oklch(53% 0.19 27);
+  --c-danger-soft: oklch(96.5% 0.02 25);
+  --c-success: oklch(52% 0.12 155);
+  --c-success-soft: oklch(96% 0.03 155);
+
+  --c-focus: oklch(58% 0.14 215);
+
+  /* Form */
+  --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-pill: 999px;
+  --shadow-1: 0 1px 2px oklch(30% 0.03 245 / 0.06);
+  --shadow-2: 0 1px 2px oklch(30% 0.03 245 / 0.05), 0 6px 20px oklch(30% 0.03 245 / 0.07);
+  --shadow-3: 0 12px 40px oklch(25% 0.03 245 / 0.18);
+
+  /* Bewegung */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-1: 120ms; --dur-2: 220ms; --dur-3: 380ms;
+
+  /* Layout */
+  --topbar-h: 56px; --rail-w: 272px; --content-max: 1180px;
+  --z-sticky: 20; --z-modal: 100; --z-toast: 200;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-1: 0ms; --dur-2: 0ms; --dur-3: 0ms; }
+}
