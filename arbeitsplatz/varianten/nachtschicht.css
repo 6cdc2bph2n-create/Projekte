@@ -1,0 +1,88 @@
+/* Nachtschicht · dunkle Oberfläche für lange Sitzungen, weiche Ecken, Mint als einziger Akzent.
+ * Navigation: Hauptkategorien als Kapseln, die Werkzeugliste als Karten im Seitenfeld.
+ * Signatur: die Ersparnis als große Mint-Zahl auf einer erhöhten Karte. */
+:root {
+  color-scheme: dark;
+  --color-paper: oklch(17% 0.014 200); --color-paper-2: oklch(21% 0.016 200); --color-paper-3: oklch(26% 0.018 200);
+  --color-ink: oklch(95% 0.008 190); --color-ink-2: oklch(84% 0.01 195); --color-muted: oklch(67% 0.015 200);
+  --color-rule: oklch(30% 0.016 200); --color-rule-ink: oklch(38% 0.018 200);
+  --color-accent: oklch(81% 0.14 168); --color-accent-2: oklch(87% 0.13 168); --color-accent-ink: oklch(16% 0.02 200);
+  --color-accent-text: oklch(81% 0.14 168); --color-focus: oklch(84% 0.14 168);
+  --color-error: oklch(72% 0.17 28); --color-success: oklch(78% 0.14 150);
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif; --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "JetBrains Mono", ui-monospace, monospace;
+  --tracking-display: -0.02em; --display-weight: 600; --rule-ink: 1px;
+  --radius-card: 12px; --radius-pill: 999px; --pane-width: 19rem;
+}
+body { color: var(--color-ink-2); }
+h1, h2, h3, .toollist a, .filecard__name, .stack__name, .imglist__name, .param__text { color: var(--color-ink); }
+h1 { font-size: 2.3rem; font-variation-settings: "opsz" 48; }
+.wordmark, .index__label, .setup h2, .params h2, .verdict__title, .steps__no, .receipt__figure .figure { font-weight: 600; font-variation-settings: "opsz" 36; }
+.wordmark { font-size: var(--text-lg); letter-spacing: -0.02em; }
+.index__label { font-size: var(--text-lg); }
+
+/* Ecken und Flächen */
+.btn { border-radius: var(--radius-pill); font-weight: 600; padding-inline: var(--space-lg); }
+.btn--bare { border-radius: 8px; padding-inline: var(--space-sm); }
+.btn:hover { background: var(--color-accent-2); border-color: var(--color-accent-2); }
+.btn--quiet { color: var(--color-ink); border-color: var(--color-rule-ink); }
+.btn--quiet:hover { background: var(--color-paper-3); border-color: var(--color-muted); }
+.btn--bare:hover { background: var(--color-paper-3); }
+.field { border-radius: 10px; background: var(--color-paper-2); border-color: var(--color-rule-ink); }
+.field:hover { background: var(--color-paper-3); }
+.field:focus-visible { background: var(--color-paper-2); border-color: var(--color-accent); }
+.drop { border-radius: var(--radius-card); background: var(--color-paper-2); border-color: var(--color-rule-ink); }
+.drop:hover, .drop.is-over { background: var(--color-paper-3); border-color: var(--color-accent); }
+.drop__label { border-radius: var(--radius-pill); }
+.option { border-radius: var(--radius-card); background: var(--color-paper-2); border-color: var(--color-rule); }
+.option:hover { background: var(--color-paper-3); border-color: var(--color-rule-ink); }
+.option:has(input:checked) { background: var(--color-paper-3); border-color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
+.option:has(input:checked) .option__name { color: var(--color-accent); }
+.check input { border-radius: 4px; }
+.toast { border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-paper); }
+
+/* Leiste und Seitenfeld */
+.bar { border-bottom: 1px solid var(--color-rule); background: var(--color-paper); }
+.catnav ul { gap: var(--space-2xs); align-items: center; padding: 0; }
+.catnav a { padding: 0 var(--space-md); min-height: 36px; border-radius: var(--radius-pill); color: var(--color-muted); letter-spacing: 0.02em; text-transform: none; font-size: var(--text-sm); transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+.catnav a::after { display: none; }
+.catnav a:hover { background: var(--color-paper-2); color: var(--color-ink); }
+.catnav a[aria-current="page"] { background: var(--color-paper-3); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-rule-ink); }
+.catnav a:focus-visible { outline-offset: 2px; }
+.pane { background: var(--color-paper); }
+.toollist { display: grid; gap: var(--space-2xs); border-top: 0; }
+.toollist li { border-bottom: 0; }
+.toollist a { border-radius: 10px; padding: var(--space-sm) var(--space-sm); white-space: nowrap; }
+.toollist a:hover { background: var(--color-paper-2); }
+.toollist a[aria-current="page"] { background: var(--color-paper-3); box-shadow: inset 0 0 0 1px var(--color-rule-ink); }
+.toollist a[aria-current="page"] .toollist__no { color: var(--color-accent); }
+.sheet { border-left: 1px solid var(--color-rule); }
+.toolhead { border-bottom: 1px solid var(--color-rule); }
+.index li { border-bottom-color: var(--color-rule); }
+.index a { border-radius: 10px; }
+.index a:hover { background: var(--color-paper-2); }
+.index a:hover .index__go { color: var(--color-accent); }
+
+/* Listen und Karten */
+.stack, .params dl, .steps { border-top: 1px solid var(--color-rule-ink); }
+.stack__item { background: transparent; }
+.stack__item:hover { background: var(--color-paper-2); }
+.stack__item.is-target { box-shadow: inset 0 2px 0 var(--color-accent); }
+.stack__grip { background-image: radial-gradient(circle, var(--color-muted) 1.2px, transparent 1.5px); }
+.imglist__item img { border-radius: 6px; outline-color: var(--color-rule-ink); }
+.thumb__page { border-radius: 6px; overflow: hidden; background: var(--color-paper-3); }
+.thumb__page canvas { border-radius: 6px; }
+.thumb input:checked + .thumb__page { outline: 3px solid var(--color-accent); }
+.thumb input:checked + .thumb__page::after { background: var(--color-accent); color: var(--color-accent-ink); border-radius: 50%; }
+.thumb input:checked ~ .thumb__no { color: var(--color-accent); }
+.steps__no { color: var(--color-accent); }
+.verdict { border-left-color: var(--color-accent); border-radius: 2px; }
+.param__count { background: var(--color-paper-3); }
+.script pre { background: var(--color-paper-2); color: var(--color-ink-2); border-radius: 10px; outline: 1px solid var(--color-rule); }
+.doc__page { border-radius: 10px; outline: 0; }
+
+/* Beleg als erhöhte Karte */
+.receipt { border-top: 0; border-radius: 16px; background: var(--color-paper-2); outline: 1px solid var(--color-rule-ink); box-shadow: 0 20px 40px -24px oklch(5% 0.01 200 / 0.8); padding: var(--space-xl); }
+.receipt__figure .figure { font-size: 4rem; color: var(--color-accent); }
+.receipt__rows div { border-bottom-color: var(--color-rule); }
+.eyebrow a { border-bottom-color: var(--color-rule-ink); }
