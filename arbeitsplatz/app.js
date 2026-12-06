@@ -49,13 +49,33 @@
   }
 
   // Ergebnis-URLs aufräumen, wenn ein neues Ergebnis entsteht
-  const urls = new Set();
+  const urls = new Map();
   function blobUrl(data, type) {
-    const u = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type }));
-    urls.add(u);
+    const blob = data instanceof Blob ? data : new Blob([data], { type });
+    const u = URL.createObjectURL(blob);
+    urls.set(u, blob);
     return u;
   }
-  function dropUrls() { urls.forEach((u) => URL.revokeObjectURL(u)); urls.clear(); }
+  function dropUrls() { urls.forEach((_, u) => URL.revokeObjectURL(u)); urls.clear(); }
+
+  // Im Artifact-Rahmen sind Downloads über Links gesperrt. Dort läuft jeder Download-Link über die Fähigkeit „downloads“.
+  // Beim lokalen Öffnen der Datei gibt es window.claude nicht, der Link arbeitet dann wie gewohnt.
+  document.addEventListener('click', async (e) => {
+    const a = e.target.closest && e.target.closest('a[download]');
+    if (!a || !window.claude || typeof window.claude.use !== 'function') return;
+    e.preventDefault();
+    const blob = urls.get(a.href);
+    const filename = a.getAttribute('download') || 'datei';
+    try {
+      const dl = await window.claude.use('downloads');
+      if (!dl || !blob) throw new Error('nicht verfügbar');
+      try { await dl.save({ filename, data: blob }); }
+      catch (err) { if (/declin|abbr|cancel|denied/i.test(String(err && (err.code || err.message)))) throw err; await dl.save({ filename, data: new Uint8Array(await blob.arrayBuffer()) }); }
+      toast('Gespeichert: ' + filename);
+    } catch (err) {
+      toast(/declin|abbr|cancel|denied/i.test(String(err && (err.code || err.message))) ? 'Speichern abgebrochen.' : 'Speichern ist in dieser Ansicht nicht möglich. Bitte Arbeitsplatz.html lokal öffnen.');
+    }
+  });
 
   // ---------- Routing ----------
   function route() {
