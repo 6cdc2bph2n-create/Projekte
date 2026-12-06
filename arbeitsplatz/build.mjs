@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (p) => readFileSync(join(here, p), 'utf8');
 
-const safeScript = (src) => src.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--');
+const safeScript = (src) => src.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--').replace(/\uFFFD/g, '\\uFFFD'); // U+FFFD steht in pdf-lib nur in Zeichenketten
 const rawAsset = (name) => {
   const src = read('vendor/' + name);
   if (/<\/script|<!--/i.test(src)) throw new Error(name + ' kann nicht roh eingebettet werden');
