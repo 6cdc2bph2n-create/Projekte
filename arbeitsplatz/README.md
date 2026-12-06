@@ -6,18 +6,6 @@ Eine Browser-App mit Navigation nach Hauptkategorien: **Tools** mit Werkzeugen f
 
 Öffne `dist/Arbeitsplatz.html` per Doppelklick in Chrome, Edge oder Firefox. Die App braucht keine Installation und keinen Server, auch keine Internetverbindung (ohne Internet fallen nur die Webschriften auf Systemschriften zurück).
 
-## Designvarianten
-
-`dist/` enthält dieselbe App in drei Gestaltungen. `varianten/vergleich.png` zeigt sie nebeneinander. Alle drei teilen sich den Browserspeicher, solange sie aus demselben Ordner geöffnet werden.
-
-| Datei | Gestaltung |
-| --- | --- |
-| `Arbeitsplatz.html` | **Loom**: Ecru-Papier, Caslon-Überschriften, Indigo als Akzent |
-| `Arbeitsplatz-Werkbank.html` | **Werkbank**: kühles Hellgrau, fette Grotesk, Signalorange. Hauptkategorien als Reiter mit gefülltem aktivem Block, Beleg mit Orangeband |
-| `Arbeitsplatz-Nachtschicht.html` | **Nachtschicht**: dunkel, weiche Ecken, Mint als Akzent. Hauptkategorien als Kapseln, Werkzeuge als Karten, Beleg als erhöhte Karte |
-
-Die Varianten liegen als Stil-Überschreibungen in `varianten/`. `node build.mjs` baut alle drei.
-
 ## Navigation
 
 - **Kopfleiste:** die Hauptkategorien. Derzeit *Tools*, *Informationen* und *Initiativen*. *Initiativen* öffnet die Initiativenplanung aus `../initiativen`.
@@ -63,7 +51,7 @@ Angaben aus Active Directory (Abteilung, Telefon, vorgesetzte Person usw.) gibt 
 ```
 arbeitsplatz/
   index.html     Gerüst
-  app.css        Gestaltung (Loom-Tokens aus tokens.css, base.css)
+  app.css        Gestaltung „Werkbank“ (Tokens aus tokens.css, base.css werden überschrieben)
   app.js         Kategorien, Routing und die vier PDF-Werkzeuge
   text-tools.js  Text aus PDF, Text aus Bild
   info.js        Informationen > Parameter
@@ -71,8 +59,7 @@ arbeitsplatz/
   text-core.js   Texterkennung, Gliederung, Word-Ausgabe
   skripte/       PowerShell-Skript für die Parameter
   vendor/        Bibliotheken
-  varianten/     Stile Werkbank und Nachtschicht
-  build.mjs      bündelt alles in dist/
+  build.mjs      bündelt alles in dist/Arbeitsplatz.html
 ```
 
 Nach Änderungen `node build.mjs` ausführen. Zum Entwickeln `index.html` über einen lokalen Server öffnen (z. B. `python3 -m http.server` im Ordner), weil die ungebündelte Fassung die Bausteine aus `vendor/` nachlädt.
