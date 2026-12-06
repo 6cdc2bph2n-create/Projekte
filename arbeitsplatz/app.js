@@ -2,19 +2,21 @@
   'use strict';
   const C = window.PdfCore;
 
-  // Hauptkategorien. Weitere Kategorien hier ergänzen; "tools" ist die erste.
+  // Hauptkategorien mit ihren Funktionen. Weitere Module hängen sich über Arbeitsplatz.register() an.
   const INITIATIVEN_URL = '../initiativen/index.html';
-  const CATEGORIES = [
-    { id: 'tools', label: 'Tools', href: '#/tools' },
-    { id: 'initiativen', label: 'Initiativen', href: INITIATIVEN_URL, external: true },
-  ];
-
   const TOOLS = [
     { id: 'verkleinern', label: 'PDF verkleinern', blurb: 'Bilder neu komprimieren und die Datei aufräumen.', render: renderCompress },
     { id: 'zusammenfuehren', label: 'PDF zusammenführen', blurb: 'Mehrere PDFs in eine Datei, in beliebiger Reihenfolge.', render: renderMerge },
     { id: 'extrahieren', label: 'Seiten extrahieren', blurb: 'Gewählte Seiten als neue PDF oder einzeln als ZIP.', render: renderExtract },
     { id: 'entsperren', label: 'PDF entsperren', blurb: 'Öffnen-Passwort und Bearbeitungssperren entfernen.', render: renderUnlock },
   ];
+  const CATEGORIES = [
+    { id: 'tools', label: 'Tools', intro: 'Werkzeuge für PDF-Dateien und Bilder. Sie laufen vollständig in diesem Browserfenster, nichts wird hochgeladen.', items: TOOLS },
+    { id: 'informationen', label: 'Informationen', intro: 'Angaben zu Konto, Rechner und Arbeitsumgebung, gesammelt an einer Stelle.', items: [] },
+    { id: 'initiativen', label: 'Initiativen', href: INITIATIVEN_URL, external: true },
+  ];
+  const catById = (id) => CATEGORIES.find((c) => c.id === id && !c.external);
+  const TOOL = (id) => TOOLS.find((t) => t.id === id);
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -58,17 +60,19 @@
   // ---------- Routing ----------
   function route() {
     const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
-    const cat = parts[0] || 'tools';
-    const tool = TOOLS.find((t) => t.id === parts[1]) || null;
-    return { cat, tool };
+    const category = catById(parts[0] || 'tools');
+    const cat = category ? category.id : null;
+    const tool = category ? category.items.find((t) => t.id === parts[1]) || null : null;
+    return { cat, category, tool };
   }
 
   function renderNav(r) {
     $('#catnav').innerHTML = CATEGORIES.map((c) =>
-      `<li><a href="${esc(c.href)}"${c.id === r.cat ? ' aria-current="page"' : ''}>${esc(c.label)}</a></li>`).join('');
-    $('#pane-title').textContent = 'Tools';
-    $('#toollist').innerHTML = TOOLS.map((t, i) =>
-      `<li><a href="#/tools/${t.id}"${r.tool && r.tool.id === t.id ? ' aria-current="page"' : ''}>
+      `<li><a href="${esc(c.external ? c.href : '#/' + c.id)}"${c.id === r.cat ? ' aria-current="page"' : ''}>${esc(c.label)}</a></li>`).join('');
+    const cat = r.category || CATEGORIES[0];
+    $('#pane-title').textContent = cat.label;
+    $('#toollist').innerHTML = cat.items.map((t, i) =>
+      `<li><a href="#/${cat.id}/${t.id}"${r.tool && r.tool.id === t.id ? ' aria-current="page"' : ''}>
         <span class="toollist__no num">${String(i + 1).padStart(2, '0')}</span>
         <span class="toollist__label">${esc(t.label)}</span></a></li>`).join('');
   }
@@ -81,35 +85,36 @@
     if (key === lastRoute) return;
     const first = lastRoute === '';
     lastRoute = key;
-    if (r.cat !== 'tools') { location.hash = '#/tools'; return; }
+    if (!r.category) { location.hash = '#/tools'; return; }
     if (r.tool) {
       document.title = r.tool.label + ' · Arbeitsplatz';
       r.tool.render();
     } else {
-      document.title = 'Tools · Arbeitsplatz';
-      renderOverview();
+      document.title = r.category.label + ' · Arbeitsplatz';
+      renderOverview(r.category);
     }
     if (!first) { $('#main').focus({ preventScroll: true }); window.scrollTo(0, 0); }
   }
 
   // ---------- Bausteine ----------
   function head(tool) {
+    const cat = CATEGORIES.find((c) => c.items && c.items.includes(tool)) || CATEGORIES[0];
     return `<header class="toolhead">
-      <p class="eyebrow"><a href="#/tools">Tools</a></p>
+      <p class="eyebrow"><a href="#/${cat.id}">${esc(cat.label)}</a></p>
       <h1>${esc(tool.label)}</h1>
       <p class="lead">${esc(tool.blurb)}</p>
     </header>`;
   }
 
-  function dropzone(id, { multiple = false, label, hint }) {
+  function dropzone(id, { multiple = false, label, hint, accept = 'application/pdf,.pdf' }) {
     return `<label class="drop" id="${id}">
-      <input type="file" accept="application/pdf,.pdf"${multiple ? ' multiple' : ''}>
+      <input type="file" accept="${accept}"${multiple ? ' multiple' : ''}>
       <span class="drop__label">${esc(label)}</span>
       <span class="drop__hint">${esc(hint || 'oder hierher ziehen')}</span>
     </label>`;
   }
 
-  function bindDrop(el, onFiles) {
+  function bindDrop(el, onFiles, match = (f) => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name), wrong = 'Bitte PDF-Dateien ablegen.') {
     const input = $('input', el);
     input.addEventListener('change', () => { if (input.files.length) onFiles([...input.files]); input.value = ''; });
     el.addEventListener('dragover', (e) => { e.preventDefault(); el.classList.add('is-over'); });
@@ -117,8 +122,8 @@
     el.addEventListener('drop', (e) => {
       e.preventDefault();
       el.classList.remove('is-over');
-      const files = [...e.dataTransfer.files].filter((f) => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name));
-      if (files.length) onFiles(files); else toast('Bitte PDF-Dateien ablegen.');
+      const files = [...e.dataTransfer.files].filter(match);
+      if (files.length) onFiles(files); else toast(wrong);
     });
   }
 
@@ -142,23 +147,23 @@
 
   function showError(statusEl, e) { statusEl.textContent = errorText(e); statusEl.classList.add('is-error'); }
 
-  function receipt({ rows, figure, figureLabel, href, fileName, note }) {
+  function receipt({ rows, figure, figureLabel, href, fileName, note, extra = '' }) {
     return `<section class="receipt" aria-label="Ergebnis">
       ${figure ? `<p class="receipt__figure"><span class="figure">${esc(figure)}</span><span>${esc(figureLabel)}</span></p>` : ''}
       <dl class="receipt__rows">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd class="num">${esc(v)}</dd></div>`).join('')}</dl>
       ${note ? `<p class="receipt__note">${esc(note)}</p>` : ''}
-      ${href ? `<a class="btn" href="${href}" download="${esc(fileName)}">Herunterladen <span class="btn__sub">${esc(fileName)}</span></a>` : ''}
+      <div class="receipt__actions">${href ? `<a class="btn" href="${href}" download="${esc(fileName)}">Herunterladen <span class="btn__sub">${esc(fileName)}</span></a>` : ''}${extra}</div>
     </section>`;
   }
 
   // ---------- Übersicht ----------
-  function renderOverview() {
+  function renderOverview(cat) {
     view.innerHTML = `<header class="toolhead">
         <p class="eyebrow">Kategorie</p>
-        <h1>Tools</h1>
-        <p class="lead">Werkzeuge für PDF-Dateien. Sie laufen vollständig in diesem Browserfenster, nichts wird hochgeladen.</p>
+        <h1>${esc(cat.label)}</h1>
+        <p class="lead">${esc(cat.intro)}</p>
       </header>
-      <ol class="index">${TOOLS.map((t, i) => `<li><a href="#/tools/${t.id}">
+      <ol class="index">${cat.items.map((t, i) => `<li><a href="#/${cat.id}/${t.id}">
         <span class="index__no num">${String(i + 1).padStart(2, '0')}</span>
         <span class="index__label">${esc(t.label)}</span>
         <span class="index__blurb">${esc(t.blurb)}</span>
@@ -175,7 +180,7 @@
 
   function renderCompress() {
     dropUrls();
-    const t = TOOLS[0], s = compressState;
+    const t = TOOL('verkleinern'), s = compressState;
     view.innerHTML = head(t) + (s.file ? `
       ${fileCard(s.file)}
       <fieldset class="options">
@@ -231,7 +236,7 @@
 
   function renderMerge() {
     dropUrls();
-    const t = TOOLS[1], s = mergeState;
+    const t = TOOL('zusammenfuehren'), s = mergeState;
     view.innerHTML = head(t) + (s.items.length ? `
       <ol class="stack" id="stack"></ol>
       ${dropzone('drop', { multiple: true, label: 'Weitere PDFs hinzufügen' })}
@@ -317,7 +322,7 @@
 
   async function loadExtract(file) {
     const s = extractState;
-    s.preview?.destroy?.();
+    s.preview?.loadingTask?.destroy?.();
     Object.assign(s, { file, bytes: null, count: 0, selected: new Set(), preview: null, error: null });
     renderExtract();
     try {
@@ -332,7 +337,7 @@
 
   function renderExtract() {
     dropUrls();
-    const t = TOOLS[2], s = extractState;
+    const t = TOOL('extrahieren'), s = extractState;
     if (!s.file) {
       view.innerHTML = head(t) + dropzone('drop', { label: 'PDF auswählen' });
       bindDrop($('#drop'), (f) => loadExtract(f[0]));
@@ -366,7 +371,7 @@
       <div class="actions"><button class="btn" type="button" id="go"></button><p class="status" id="status" role="status" aria-live="polite"></p></div>
       <div id="result"></div>`);
 
-    $('[data-act="reset"]').addEventListener('click', () => { s.preview?.destroy?.(); Object.assign(s, { file: null, bytes: null, preview: null }); renderExtract(); });
+    $('[data-act="reset"]').addEventListener('click', () => { s.preview?.loadingTask?.destroy?.(); Object.assign(s, { file: null, bytes: null, preview: null }); renderExtract(); });
     if (loading || s.error) return;
 
     const ranges = $('#ranges'), help = $('#ranges-help');
@@ -478,7 +483,7 @@
 
   function renderUnlock() {
     dropUrls();
-    const t = TOOLS[3], s = unlockState;
+    const t = TOOL('entsperren'), s = unlockState;
     if (!s.file) {
       view.innerHTML = head(t) + dropzone('drop', { label: 'PDF auswählen' }) +
         '<p class="fineprint">Nur für Dateien verwenden, die Sie bearbeiten dürfen. Ohne das richtige Öffnen-Passwort lässt sich eine verschlüsselte PDF nicht öffnen.</p>';
@@ -534,5 +539,13 @@
   window.addEventListener('dragover', (e) => e.preventDefault());
   window.addEventListener('drop', (e) => e.preventDefault());
   window.addEventListener('hashchange', onRoute);
-  onRoute();
+
+  // Schnittstelle für weitere Module (text-tools.js, info.js)
+  window.Arbeitsplatz = {
+    register(catId, item) { catById(catId).items.push(item); },
+    route, head, dropzone, bindDrop, fileCard, busy, showError, receipt, toast, blobUrl, dropUrls, errorText, esc, fmtSize, baseName, $, $$, view,
+    isCurrent: (id) => route().tool?.id === id,
+  };
+  // Erst rendern, wenn alle Module geladen sind
+  document.addEventListener('DOMContentLoaded', onRoute);
 })();

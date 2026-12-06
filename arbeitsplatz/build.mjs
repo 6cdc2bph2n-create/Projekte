@@ -27,7 +27,16 @@ html = html.replace(/<script src="\.\/([^"]+)"><\/script>/g, (_, p) => {
   }
   return `<script>\n${safeScript(src)}\n</script>`;
 });
-html = html.replace('</body>', () => [binAsset('qpdf.wasm'), rawAsset('pdf.min.mjs'), rawAsset('pdf.worker.min.mjs')].join('\n') + '\n</body>');
+const script = (() => {
+  const src = read('skripte/parameter.ps1');
+  if (/<\/script|<!--/i.test(src)) throw new Error('parameter.ps1 kann nicht roh eingebettet werden');
+  return `<script type="text/plain" id="asset:parameter.ps1">${src}</script>`;
+})();
+html = html.replace('</body>', () => [
+  binAsset('qpdf.wasm'), rawAsset('pdf.min.mjs'), rawAsset('pdf.worker.min.mjs'),
+  rawAsset('tesseract-core-simd-lstm.wasm.js'), rawAsset('tesseract-worker.min.js'),
+  binAsset('deu.traineddata.gz'), binAsset('eng.traineddata.gz'), script,
+].join('\n') + '\n</body>');
 if (/href="\.\/|src="\.\//.test(html)) throw new Error('eine lokale Referenz blieb ungebündelt');
 mkdirSync(join(here, 'dist'), { recursive: true });
 writeFileSync(join(here, 'dist', 'Arbeitsplatz.html'), html);
