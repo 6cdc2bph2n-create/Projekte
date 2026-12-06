@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbeitsplatz</title>
+<meta name="description" content="PDF-Werkzeuge, die im Browser laufen: verkleinern, zusammenführen, Seiten extrahieren, entsperren.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Hanken+Grotesk:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./app.css">
+</head>
+<body>
+<a class="btn skip" href="#main">Zum Inhalt springen</a>
+
+<header class="bar">
+  <div class="bar__inner">
+    <a class="wordmark" href="#/tools">Arbeitsplatz</a>
+    <nav class="catnav" aria-label="Hauptkategorien">
+      <ul id="catnav"></ul>
+    </nav>
+    <p class="bar__note">Dateien bleiben auf diesem Rechner</p>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="pane" id="pane" aria-labelledby="pane-title">
+    <h2 class="pane__title" id="pane-title"></h2>
+    <ul class="toollist" id="toollist"></ul>
+  </nav>
+
+  <main class="sheet" id="main" tabindex="-1">
+    <div class="sheet__inner" id="view">
+      <noscript><p>Der Arbeitsplatz braucht JavaScript. Bitte im Browser aktivieren und die Datei neu öffnen.</p></noscript>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./vendor/pdf-lib.min.js"></script>
+<script src="./vendor/jszip.min.js"></script>
+<script src="./vendor/qpdf.js"></script>
+<script src="./pdf-core.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
