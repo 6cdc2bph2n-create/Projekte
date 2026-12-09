@@ -1,6 +1,6 @@
 ﻿# Lädt alle Quellmodule für die Tests.
 $src = Join-Path (Split-Path -Parent $PSScriptRoot) 'src'
-foreach ($datei in 'Feiertage','Vorlagen','Konfiguration','CsvImport','Planer','Graph') {
+foreach ($datei in 'Feiertage','Vorlagen','Konfiguration','CsvImport','Planer','Graph','Ablauf','Api') {
     . (Join-Path $src "$datei.ps1")
 }
 

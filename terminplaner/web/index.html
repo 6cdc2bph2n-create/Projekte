@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Terminplaner</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="kopf">
+    <div class="kopf-titel">
+      <h1>Terminplaner</h1>
+      <p class="kopf-unterzeile">1:1-Termine mit Microsoft 365 planen und versenden</p>
+    </div>
+    <div class="kopf-aktionen">
+      <span id="anmeldestatus" class="chip">Nicht angemeldet</span>
+      <button type="button" id="btn-anmelden" class="knopf">Bei Microsoft 365 anmelden</button>
+      <button type="button" id="btn-abmelden" class="knopf knopf-leise" hidden>Abmelden</button>
+      <button type="button" id="btn-beenden" class="knopf knopf-leise">Beenden</button>
+    </div>
+  </header>
+
+  <div id="demo-hinweis" class="banner banner-warnung" hidden>
+    Demo-Modus: keine Verbindung zu Microsoft 365. Belegungen sind Beispieldaten, Senden wird nur simuliert.
+  </div>
+
+  <nav class="reiter" role="tablist" aria-label="Arbeitsschritte">
+    <button type="button" role="tab" id="tab-konfiguration" aria-controls="schritt-konfiguration" aria-selected="true"><span class="nr">1</span> Konfiguration</button>
+    <button type="button" role="tab" id="tab-teilnehmer" aria-controls="schritt-teilnehmer" aria-selected="false"><span class="nr">2</span> Teilnehmer <span class="zaehler" id="zaehler-teilnehmer"></span></button>
+    <button type="button" role="tab" id="tab-vorschau" aria-controls="schritt-vorschau" aria-selected="false"><span class="nr">3</span> Planen &amp; Vorschau <span class="zaehler" id="zaehler-vorschau"></span></button>
+    <button type="button" role="tab" id="tab-senden" aria-controls="schritt-senden" aria-selected="false"><span class="nr">4</span> Senden</button>
+  </nav>
+
+  <main>
+    <!-- 1 Konfiguration -->
+    <section id="schritt-konfiguration" role="tabpanel" aria-labelledby="tab-konfiguration" class="schritt">
+      <div class="schritt-kopf">
+        <h2>Konfiguration</h2>
+        <div class="gruppe-knoepfe">
+          <label class="knopf knopf-leise datei-knopf">JSON laden<input type="file" id="cfg-laden" accept=".json,application/json"></label>
+          <button type="button" id="cfg-speichern" class="knopf knopf-leise">JSON speichern</button>
+          <button type="button" id="cfg-standard" class="knopf knopf-leise">Standardwerte</button>
+        </div>
+      </div>
+      <div id="cfg-fehler" class="banner banner-fehler" hidden></div>
+
+      <form id="cfg-form" class="raster" novalidate>
+        <fieldset class="karte">
+          <legend>Zeitraum</legend>
+          <div class="feld">
+            <span class="feld-titel" id="lbl-modus">Modus</span>
+            <div class="segment" role="radiogroup" aria-labelledby="lbl-modus">
+              <label><input type="radio" name="Modus" value="Monatlich"> Jeden Monat</label>
+              <label><input type="radio" name="Modus" value="Einmalig"> Einmalig</label>
+            </div>
+            <p class="feldfehler" data-feld="Modus"></p>
+          </div>
+          <div class="nur-monatlich zeile">
+            <div class="feld"><label for="Monatlich.Jahr">Jahr</label><input type="number" id="Monatlich.Jahr" min="2000" max="2100"><p class="feldfehler" data-feld="Monatlich.Jahr"></p></div>
+            <div class="feld"><label for="Monatlich.StartMonat">ab Monat</label><select id="Monatlich.StartMonat"></select><p class="feldfehler" data-feld="Monatlich.StartMonat"></p></div>
+            <div class="feld"><label for="Monatlich.AnzahlMonate">Anzahl Monate</label><input type="number" id="Monatlich.AnzahlMonate" min="1" max="24"><p class="feldfehler" data-feld="Monatlich.AnzahlMonate"></p></div>
+          </div>
+          <div class="nur-einmalig zeile">
+            <div class="feld"><label for="Einmalig.Von">von</label><input type="date" id="Einmalig.Von"><p class="feldfehler" data-feld="Einmalig.Von"></p></div>
+            <div class="feld"><label for="Einmalig.Bis">bis</label><input type="date" id="Einmalig.Bis"><p class="feldfehler" data-feld="Einmalig.Bis"></p></div>
+          </div>
+        </fieldset>
+
+        <fieldset class="karte">
+          <legend>Termine</legend>
+          <div class="zeile">
+            <div class="feld"><label for="DauerMinuten">Dauer (Min.)</label><input type="number" id="DauerMinuten" min="5" max="480" step="5"><p class="feldfehler" data-feld="DauerMinuten"></p></div>
+            <div class="feld"><label for="PufferMinuten">Puffer (Min.)</label><input type="number" id="PufferMinuten" min="0" max="240" step="5"><p class="feldfehler" data-feld="PufferMinuten"></p></div>
+            <div class="feld"><label for="MaxTermineProTag">Max. pro Tag</label><input type="number" id="MaxTermineProTag" min="0" max="50"><p class="hilfe">0 = unbegrenzt</p><p class="feldfehler" data-feld="MaxTermineProTag"></p></div>
+            <div class="feld"><label for="SlotRasterMinuten">Raster (Min.)</label><select id="SlotRasterMinuten"><option>5</option><option>10</option><option>15</option><option>30</option><option>60</option></select><p class="feldfehler" data-feld="SlotRasterMinuten"></p></div>
+          </div>
+          <div class="feld">
+            <span class="feld-titel" id="lbl-verteilung">Verteilung</span>
+            <div class="segment" role="radiogroup" aria-labelledby="lbl-verteilung">
+              <label><input type="radio" name="Verteilung" value="Gleichmaessig"> Gleichmäßig über den Zeitraum</label>
+              <label><input type="radio" name="Verteilung" value="FruehestMoeglich"> Frühestmöglich</label>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="karte karte-breit">
+          <legend>Wochentage und Startzeiten</legend>
+          <p class="hilfe">Der späteste Start ist die letzte erlaubte Anfangszeit. Am Wochenende werden nie Termine geplant.</p>
+          <table class="wochentage">
+            <thead><tr><th scope="col">Tag</th><th scope="col">Frühester Start</th><th scope="col">Spätester Start</th></tr></thead>
+            <tbody id="wochentage-body"></tbody>
+          </table>
+          <p class="feldfehler" data-feld="Wochentage"></p>
+        </fieldset>
+
+        <fieldset class="karte">
+          <legend>Freie Tage</legend>
+          <div class="feld"><label for="Bundesland">Feiertage nach Bundesland</label><select id="Bundesland"></select><p class="feldfehler" data-feld="Bundesland"></p></div>
+          <div class="feld">
+            <label for="sperrtag-neu">Zusätzliche Sperrtage</label>
+            <div class="eingabe-mit-knopf"><input type="date" id="sperrtag-neu"><button type="button" id="sperrtag-add" class="knopf knopf-leise">Hinzufügen</button></div>
+            <ul id="sperrtage-liste" class="marken"></ul>
+            <p class="feldfehler" data-feld="ZusaetzlicheSperrtage"></p>
+          </div>
+        </fieldset>
+
+        <fieldset class="karte">
+          <legend>Einladung</legend>
+          <div class="feld schalter"><input type="checkbox" id="TeamsBesprechung"><label for="TeamsBesprechung">Teams-Besprechung anhängen</label></div>
+          <div class="feld schalter"><input type="checkbox" id="VorlaeufigGiltAlsBelegt"><label for="VorlaeufigGiltAlsBelegt">„Mit Vorbehalt“ gilt als belegt</label></div>
+          <div class="zeile">
+            <div class="feld"><label for="Kategorie">Outlook-Kategorie</label><input type="text" id="Kategorie"></div>
+            <div class="feld"><label for="ErinnerungMinuten">Erinnerung (Min.)</label><input type="number" id="ErinnerungMinuten" min="0" max="10080"></div>
+          </div>
+        </fieldset>
+
+        <fieldset class="karte karte-breit">
+          <legend>Betreff und Text</legend>
+          <div class="variablen" aria-label="Variablen einfügen">
+            <span class="hilfe">Variable einfügen:</span>
+            <span id="variablen-chips"></span>
+          </div>
+          <div class="feld"><label for="Betreff">Betreff</label><input type="text" id="Betreff"><p class="feldfehler" data-feld="Betreff"></p></div>
+          <div class="feld"><label for="Text">Einladungstext</label><textarea id="Text" rows="5"></textarea><p class="feldfehler" data-feld="Text"></p></div>
+          <div class="vorschau-text" aria-live="polite">
+            <p class="hilfe">Vorschau mit Beispieldaten</p>
+            <p id="betreff-vorschau" class="vorschau-betreff"></p>
+            <pre id="text-vorschau"></pre>
+          </div>
+        </fieldset>
+
+        <details class="karte karte-breit">
+          <summary>Erweitert: eigene App-Registrierung und Zeitzone</summary>
+          <div class="zeile">
+            <div class="feld"><label for="ClientId">ClientId</label><input type="text" id="ClientId" placeholder="leer = Microsoft Graph Command Line Tools"></div>
+            <div class="feld"><label for="TenantId">TenantId</label><input type="text" id="TenantId"></div>
+            <div class="feld"><label for="Zeitzone">Zeitzone</label><input type="text" id="Zeitzone"></div>
+          </div>
+        </details>
+      </form>
+      <div class="schritt-fuss"><button type="button" class="knopf knopf-haupt" data-weiter="teilnehmer">Weiter zu Teilnehmer</button></div>
+    </section>
+
+    <!-- 2 Teilnehmer -->
+    <section id="schritt-teilnehmer" role="tabpanel" aria-labelledby="tab-teilnehmer" class="schritt" hidden>
+      <div class="schritt-kopf"><h2>Teilnehmer</h2></div>
+      <label id="ablage" class="ablage" for="tn-datei" tabindex="0">
+        <strong>CSV-Datei hierher ziehen</strong>
+        <span>oder klicken, um eine Datei zu wählen. Spalten: Name, Vorname, Email</span>
+        <input type="file" id="tn-datei" accept=".csv,.txt,text/csv">
+      </label>
+      <ul id="tn-warnungen" class="warnungen"></ul>
+      <div class="tabelle-rahmen">
+        <table class="tabelle" id="tn-tabelle">
+          <thead><tr><th scope="col">Name</th><th scope="col">Vorname</th><th scope="col">E-Mail</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="tn-leer" class="leer">Noch keine Teilnehmer geladen.</p>
+      <div class="schritt-fuss"><button type="button" class="knopf knopf-haupt" data-weiter="vorschau">Weiter zu Planen</button></div>
+    </section>
+
+    <!-- 3 Planen & Vorschau -->
+    <section id="schritt-vorschau" role="tabpanel" aria-labelledby="tab-vorschau" class="schritt" hidden>
+      <div class="schritt-kopf">
+        <h2>Planen &amp; Vorschau</h2>
+        <div class="gruppe-knoepfe">
+          <button type="button" id="btn-planen" class="knopf knopf-haupt">Termine suchen</button>
+          <button type="button" id="btn-pruefen" class="knopf">Erneut prüfen</button>
+          <button type="button" id="btn-export" class="knopf knopf-leise">CSV exportieren</button>
+          <label class="knopf knopf-leise datei-knopf">CSV importieren<input type="file" id="vorschau-import" accept=".csv,text/csv"></label>
+        </div>
+      </div>
+      <div class="kennzahlen" id="kennzahlen"></div>
+      <ul id="plan-hinweise" class="warnungen"></ul>
+      <div class="filter">
+        <label class="schalter"><input type="checkbox" id="nur-probleme"> Nur Termine mit Problemen zeigen</label>
+      </div>
+      <div class="tabelle-rahmen">
+        <table class="tabelle tabelle-vorschau" id="vorschau-tabelle">
+          <thead><tr>
+            <th scope="col"><span class="unsichtbar">Senden</span><input type="checkbox" id="alle-senden" aria-label="Alle auswählen"></th>
+            <th scope="col">Status</th><th scope="col">Datum</th><th scope="col">Start</th><th scope="col">Ende</th>
+            <th scope="col">Teilnehmer</th><th scope="col">Betreff</th><th scope="col">Hinweis</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="vorschau-leer" class="leer">Noch keine Planung. Konfiguration und Teilnehmer festlegen, anmelden, dann „Termine suchen“.</p>
+      <div class="schritt-fuss"><button type="button" class="knopf knopf-haupt" data-weiter="senden">Weiter zu Senden</button></div>
+    </section>
+
+    <!-- 4 Senden -->
+    <section id="schritt-senden" role="tabpanel" aria-labelledby="tab-senden" class="schritt" hidden>
+      <div class="schritt-kopf"><h2>Senden</h2></div>
+      <div class="karte">
+        <p id="senden-zusammenfassung"></p>
+        <label class="schalter"><input type="checkbox" id="erzwingen"> Termine mit Konflikt trotzdem senden (nie am Wochenende)</label>
+        <div class="gruppe-knoepfe">
+          <button type="button" id="btn-senden" class="knopf knopf-haupt">Einladungen senden</button>
+          <button type="button" id="btn-stopp" class="knopf" hidden>Stopp</button>
+        </div>
+        <div class="fortschritt" hidden id="fortschritt">
+          <div class="fortschritt-balken"><div id="fortschritt-fuellung"></div></div>
+          <p id="fortschritt-text" aria-live="polite"></p>
+        </div>
+      </div>
+      <ol id="senden-protokoll" class="protokoll"></ol>
+    </section>
+  </main>
+
+  <div id="meldung" class="meldung" role="status" aria-live="polite" hidden></div>
+  <div id="beschaeftigt" class="beschaeftigt" hidden><div class="beschaeftigt-box"><span class="kreisel" aria-hidden="true"></span><span id="beschaeftigt-text">Bitte warten …</span></div></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -29,60 +29,34 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-foreach ($datei in 'Feiertage','Vorlagen','Konfiguration','CsvImport','Planer','Graph') {
+foreach ($datei in 'Feiertage','Vorlagen','Konfiguration','CsvImport','Planer','Graph','Ablauf') {
     . (Join-Path (Join-Path $PSScriptRoot 'src') "$datei.ps1")
 }
 
 $k = Import-TerminKonfiguration -Pfad $Konfiguration
-$perioden = Get-TerminPerioden -Konfiguration $k -Jetzt $Jetzt
-if ($perioden.Count -eq 0) { throw 'Alle Zeiträume der Konfiguration liegen in der Vergangenheit.' }
+$zr = Get-PlanungsZeitraum -Konfiguration $k -Jetzt $Jetzt
 
-# Organisator bestimmen
+# Organisator und Frei/Belegt-Quelle
 if ($Offline) {
     if (-not $OrganisatorEmail) { $OrganisatorEmail = 'ich@offline.local' }
     $org = $OrganisatorEmail
+    $quelle = Get-OfflineQuelle -Daten (Read-BelegtDatei -Pfad $BelegtDatei)
 } else {
     Write-Host 'Anmeldung bei Microsoft 365 ...'
     Connect-Terminplaner -Konfiguration $k
     $ich = Get-Ich
     $org = $ich.Email
     Write-Host "Angemeldet als $($ich.Name) <$org>"
+    $quelle = Get-GraphQuelle
 }
 
 $liste = Import-Teilnehmer -Pfad $Teilnehmer -EigeneEmail $org
-Write-Host "$($liste.Count) Teilnehmer gelesen, $($perioden.Count) Zeitraum/Zeiträume."
+Write-Host "$($liste.Count) Teilnehmer gelesen, $($zr.Perioden.Count) Zeitraum/Zeiträume."
+Write-Host "Lese Frei/Belegt von $($zr.Von.ToString('dd.MM.yyyy')) bis $($zr.Bis.AddDays(-1).ToString('dd.MM.yyyy')) ..."
 
-$von = $perioden[0].Von
-if ($von -lt $Jetzt.Date) { $von = $Jetzt.Date }
-$bis = $perioden[-1].Bis.AddDays(1)
-
-# Frei/Belegt
-$belegt = @{}
-$ohne = @()
-if ($Offline) {
-    if ($BelegtDatei) {
-        $roh = [IO.File]::ReadAllText((Resolve-Path -LiteralPath $BelegtDatei).ProviderPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
-        foreach ($p in $roh.PSObject.Properties) {
-            if ($p.Name -eq 'OhneVerfuegbarkeit') { $ohne = @($p.Value); continue }
-            $belegt[$p.Name] = @($p.Value | ForEach-Object {
-                [pscustomobject]@{ Start = (ConvertFrom-GraphZeit $_.Start); Ende = (ConvertFrom-GraphZeit $_.Ende) }
-            })
-        }
-    }
-} else {
-    Write-Host "Lese Frei/Belegt von $($von.ToString('dd.MM.yyyy')) bis $($bis.AddDays(-1).ToString('dd.MM.yyyy')) ..."
-    $fb = Get-FreiBelegt -Emails (@($org) + @($liste | ForEach-Object { $_.Email })) -Von $von -Bis $bis `
-        -Zeitzone $k.Zeitzone -VorlaeufigGiltAlsBelegt $k.VorlaeufigGiltAlsBelegt
-    if ($fb.Fehler.ContainsKey($org.ToLowerInvariant())) {
-        throw "Dein eigener Kalender konnte nicht gelesen werden: $($fb.Fehler[$org.ToLowerInvariant()])"
-    }
-    $belegt = $fb.Belegt
-    $ohne = @($fb.Fehler.Keys)
-    foreach ($e in $ohne) { Write-Warning "Frei/Belegt für $e nicht verfügbar ($($fb.Fehler[$e])). Es wird nur dein Kalender geprüft." }
-}
-
-$ctx = New-PlanungsKontext -Konfiguration $k -Belegt $belegt -OrganisatorEmail $org -Jetzt $Jetzt -OhneVerfuegbarkeit $ohne
-$zeilen = New-Terminplan -Kontext $ctx -Teilnehmer $liste
+$plan = Invoke-Planung -Konfiguration $k -Teilnehmer $liste -OrganisatorEmail $org -Jetzt $Jetzt -Quelle $quelle
+foreach ($e in $plan.Ohne) { Write-Warning "Frei/Belegt für $e nicht verfügbar ($($plan.Fehler[$e])). Es wird nur dein Kalender geprüft." }
+$zeilen = $plan.Zeilen
 
 $stempel = Get-Date -Format 'yyyyMMdd_HHmmss'
 $csv = Join-Path $Ausgabe "vorschau_$stempel.csv"

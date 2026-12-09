@@ -1,13 +1,13 @@
 ﻿# CSV-Dateien lesen (Teilnehmerliste und Vorschau) und Vorschau schreiben.
 
-function Read-TextDatei {
+function ConvertFrom-TextBytes {
     <#
-      Liest eine Textdatei mit Kodierungserkennung:
+      Wandelt Bytes mit Kodierungserkennung in Text:
       BOM (UTF-8, UTF-16) > gültiges UTF-8 > Windows-1252 (Excel-Export).
     #>
-    param([Parameter(Mandatory)][string]$Pfad)
-    $voll = (Resolve-Path -LiteralPath $Pfad).ProviderPath
-    $bytes = [IO.File]::ReadAllBytes($voll)
+    param([Parameter(Mandatory)][AllowEmptyCollection()][byte[]]$Bytes)
+    $bytes = $Bytes
+    if ($bytes.Length -eq 0) { return '' }
     if ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) {
         return [Text.Encoding]::UTF8.GetString($bytes, 3, $bytes.Length - 3)
     }
@@ -27,6 +27,12 @@ function Read-TextDatei {
     }
 }
 
+function Read-TextDatei {
+    param([Parameter(Mandatory)][string]$Pfad)
+    $voll = (Resolve-Path -LiteralPath $Pfad).ProviderPath
+    return ConvertFrom-TextBytes -Bytes ([IO.File]::ReadAllBytes($voll))
+}
+
 function Get-CsvTrennzeichen {
     param([Parameter(Mandatory)][string]$Kopfzeile)
     $kandidaten = @(';', ',', "`t")
@@ -41,7 +47,12 @@ function Get-CsvTrennzeichen {
 function Read-CsvDatei {
     param([Parameter(Mandatory)][string]$Pfad)
     if (-not (Test-Path -LiteralPath $Pfad)) { throw "Datei nicht gefunden: $Pfad" }
-    $text = Read-TextDatei -Pfad $Pfad
+    return ConvertFrom-CsvText -Text (Read-TextDatei -Pfad $Pfad)
+}
+
+function ConvertFrom-CsvText {
+    param([Parameter(Mandatory)][AllowEmptyString()][string]$Text)
+    $text = $Text
     $zeilen = @($text -split "\r?\n" | Where-Object { $_.Trim() -ne '' -and $_ -notmatch '^#TYPE' })
     if ($zeilen.Count -eq 0) { return @() }
     # Excel schreibt manchmal "sep=;" in die erste Zeile
@@ -70,12 +81,18 @@ function Import-Teilnehmer {
       Liest die Teilnehmerliste (Spalten Name, Vorname, Email).
       Ungültige Zeilen, Dubletten und die eigene Adresse werden mit Warnung übersprungen.
     #>
+    [CmdletBinding(DefaultParameterSetName = 'Pfad')]
     param(
-        [Parameter(Mandatory)][string]$Pfad,
+        [Parameter(Mandatory, ParameterSetName = 'Pfad')][string]$Pfad,
+        [Parameter(Mandatory, ParameterSetName = 'Bytes')][byte[]]$Bytes,
         [string]$EigeneEmail
     )
-    $zeilen = Read-CsvDatei -Pfad $Pfad
-    if ($zeilen.Count -eq 0) { throw "Teilnehmerliste '$Pfad' ist leer." }
+    if ($PSCmdlet.ParameterSetName -eq 'Bytes') {
+        $zeilen = @(ConvertFrom-CsvText -Text (ConvertFrom-TextBytes -Bytes $Bytes))
+    } else {
+        $zeilen = @(Read-CsvDatei -Pfad $Pfad)
+    }
+    if ($zeilen.Count -eq 0) { throw 'Teilnehmerliste ist leer.' }
 
     # Spalten zuordnen
     $zuordnung = @{}
@@ -116,6 +133,21 @@ function Import-Teilnehmer {
 
 $script:VorschauSpalten = @('Aktion','Status','Periode','Datum','Wochentag','Start','Ende','Vorname','Name','Email','Betreff','Hinweis','EventId')
 
+function ConvertTo-VorschauText {
+    <# Vorschau als CSV-Text mit Semikolon, alle Felder in Anführungszeichen. #>
+    param([Parameter(Mandatory)][AllowEmptyCollection()][object[]]$Zeilen)
+    $text = New-Object System.Collections.Generic.List[string]
+    $text.Add((($script:VorschauSpalten | ForEach-Object { '"' + $_ + '"' }) -join ';'))
+    foreach ($z in $Zeilen) {
+        $werte = foreach ($s in $script:VorschauSpalten) {
+            $v = [string]$z.$s
+            '"' + ($v -replace '"', '""') + '"'
+        }
+        $text.Add($werte -join ';')
+    }
+    return ($text -join "`r`n") + "`r`n"
+}
+
 function Export-Vorschau {
     <# Schreibt die Vorschau als CSV mit Semikolon und UTF-8-BOM (öffnet sauber in deutschem Excel). #>
     param(
@@ -124,23 +156,18 @@ function Export-Vorschau {
     )
     $ordner = Split-Path -Parent $Pfad
     if ($ordner -and -not (Test-Path -LiteralPath $ordner)) { New-Item -ItemType Directory -Path $ordner | Out-Null }
-    $kopf = ($script:VorschauSpalten | ForEach-Object { '"' + $_ + '"' }) -join ';'
-    $text = New-Object System.Collections.Generic.List[string]
-    $text.Add($kopf)
-    foreach ($z in $Zeilen) {
-        $werte = foreach ($s in $script:VorschauSpalten) {
-            $v = [string]$z.$s
-            '"' + ($v -replace '"', '""') + '"'
-        }
-        $text.Add($werte -join ';')
-    }
     $voll = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Pfad)
-    [IO.File]::WriteAllLines($voll, $text.ToArray(), (New-Object System.Text.UTF8Encoding($true)))
+    [IO.File]::WriteAllText($voll, (ConvertTo-VorschauText -Zeilen $Zeilen), (New-Object System.Text.UTF8Encoding($true)))
 }
 
 function Import-Vorschau {
-    param([Parameter(Mandatory)][string]$Pfad)
-    $zeilen = Read-CsvDatei -Pfad $Pfad
+    [CmdletBinding(DefaultParameterSetName = 'Pfad')]
+    param(
+        [Parameter(Mandatory, ParameterSetName = 'Pfad')][string]$Pfad,
+        [Parameter(Mandatory, ParameterSetName = 'Bytes')][byte[]]$Bytes
+    )
+    if ($PSCmdlet.ParameterSetName -eq 'Bytes') { $zeilen = @(ConvertFrom-CsvText -Text (ConvertFrom-TextBytes -Bytes $Bytes)) }
+    else { $zeilen = @(Read-CsvDatei -Pfad $Pfad) }
     $ergebnis = foreach ($z in $zeilen) {
         $o = [ordered]@{}
         foreach ($s in $script:VorschauSpalten) {

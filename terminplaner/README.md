@@ -2,11 +2,36 @@
 
 PowerShell-Werkzeug, das 1:1-Termine zwischen dir und jeder Person einer Liste plant und als Outlook-Einladung mit Teams-Link verschickt. Es sucht freie Zeiten in deinem Kalender und im Kalender des Teilnehmers und hält dabei deine Regeln ein: Wochentage, Zeitfenster je Wochentag, Dauer, Puffer, Höchstzahl pro Tag und Feiertage. Am Wochenende plant es nie.
 
-Die Arbeit läuft in zwei Schritten:
+Es gibt zwei Wege, die denselben Code nutzen und sich mischen lassen:
 
-1. `Planen.ps1` sucht die Termine und schreibt eine Vorschau als CSV. Im Kalender passiert dabei nichts.
-2. Du prüfst die Vorschau in Excel und änderst oder streichst Zeilen.
-3. `Senden.ps1` prüft jede Zeile noch einmal, legt die Termine an und verschickt die Einladungen.
+- **Browser-Oberfläche:** `Start-Terminplaner.cmd` doppelklicken. Konfiguration im Formular, Teilnehmerliste per Drag & Drop, Vorschau im Browser bearbeiten, Senden mit Fortschrittsanzeige. Siehe [Oberfläche](#oberfläche).
+- **Kommandozeile:** `Planen.ps1` sucht die Termine und schreibt eine Vorschau als CSV, die du in Excel prüfst. `Senden.ps1` prüft jede Zeile noch einmal, legt die Termine an und verschickt die Einladungen.
+
+In beiden Fällen passiert im Kalender erst etwas, wenn du ausdrücklich sendest.
+
+## Oberfläche
+
+```
+Start-Terminplaner.cmd          normal, mit Microsoft 365
+Start-Terminplaner.cmd -Demo    zum Ausprobieren ohne Microsoft 365
+```
+
+Ein PowerShell-Fenster öffnet sich und startet einen kleinen Webserver, danach öffnet sich der Browser. Das PowerShell-Fenster muss offen bleiben, solange du arbeitest. Beenden mit dem Knopf „Beenden“ oben rechts oder mit Strg+C im PowerShell-Fenster.
+
+Die vier Schritte:
+
+1. **Konfiguration:** alle Parameter aus der Tabelle unten als Formular. Fehler erscheinen direkt am Feld. „JSON speichern“ und „JSON laden“ verwenden dieselbe Datei wie `Planen.ps1`.
+2. **Teilnehmer:** die CSV-Datei auf die Fläche ziehen. Warnungen zu Dubletten, ungültigen oder eigenen Adressen stehen darunter.
+3. **Planen & Vorschau:** Erst oben rechts bei Microsoft 365 anmelden, dann „Termine suchen“. In der Tabelle kannst du Termine abwählen und Datum, Startzeit und Betreff ändern. „Erneut prüfen“ zeigt, ob geänderte Termine noch frei sind und die Regeln einhalten. „CSV exportieren“ und „CSV importieren“ nutzen das Format von `Senden.ps1`.
+4. **Senden:** Vor dem Senden prüft das Tool alle ausgewählten Termine noch einmal gegen die aktuellen Kalender. Termine mit Konflikt bleiben liegen, außer du setzt das Häkchen „trotzdem senden“. Termine am Wochenende werden nie gesendet. Der Fortschritt erscheint live, „Stopp“ hält nach dem laufenden Termin an. Bereits gesendete Termine tragen eine EventId und werden nicht doppelt verschickt.
+
+Deine Eingaben speichert der Browser lokal. Nach einem Neustart ist alles wieder da.
+
+**Sicherheit.** Der Server ist nur auf diesem Rechner erreichbar (`http://localhost`). Jede Sitzung bekommt ein zufälliges Token, das in der Adresse aus dem PowerShell-Fenster steckt. Anfragen ohne dieses Token, von fremden Webseiten oder über fremde Hostnamen lehnt der Server ab.
+
+**Warum nicht einfach eine HTML-Datei?** Eine per Doppelklick geöffnete HTML-Datei (`file://`) kann sich nicht bei Microsoft 365 anmelden. Microsoft erlaubt als Rückleitungsadresse nur `https://` oder `http://localhost`. Ein reines Browser-Tool bräuchte zudem eine eigene App-Registrierung vom Typ „Single-Page-Application“. Der kleine lokale Server umgeht beides und nutzt dieselbe Anmeldung wie die Skripte.
+
+**Ausführungsrichtlinie.** `Start-Terminplaner.cmd` startet PowerShell mit `-ExecutionPolicy Bypass`, nur für diesen Aufruf. Verbietet eine Gruppenrichtlinie das, braucht es eine Freigabe der IT oder signierte Skripte. Ist der Port 8765 belegt, nimmt der Server den nächsten freien und meldet die Adresse im PowerShell-Fenster.
 
 ## Voraussetzungen
 
@@ -78,7 +103,7 @@ Beispiel: `"Betreff": "Monatsgespräch {Monat} {Jahr} – {Vorname} {Name}"` erg
 
 Das Tool berechnet die gesetzlichen Feiertage ohne Internetzugriff. Es kennt alle bundesweiten Feiertage und die Feiertage der 16 Länder (Heilige Drei Könige, Frauentag, Fronleichnam, Mariä Himmelfahrt im Saarland, Weltkindertag, Reformationstag, Allerheiligen, Buß- und Bettag). Feiertage, die nur in einzelnen Gemeinden gelten, kennt es nicht, etwa Mariä Himmelfahrt in Teilen Bayerns oder das Augsburger Friedensfest. Diese trägst du als `ZusaetzlicheSperrtage` ein.
 
-## Schritt 1: Planen
+## Kommandozeile, Schritt 1: Planen
 
 ```powershell
 .\Planen.ps1 -Konfiguration .\config.json -Teilnehmer .\liste.csv
@@ -92,7 +117,7 @@ Wichtig für die Suche:
 - Bei externen Adressen oder Postfächern ohne Frei/Belegt-Freigabe prüft es nur deinen Kalender. In der Spalte `Hinweis` steht dann ein Vermerk.
 - Startzeiten, die schon vorbei sind, plant es nicht.
 
-## Schritt 2: Vorschau prüfen
+## Kommandozeile, Schritt 2: Vorschau prüfen
 
 | Spalte | Bedeutung |
 | --- | --- |
@@ -106,7 +131,7 @@ Für eine `KEIN_SLOT`-Zeile trägst du `Datum` und `Start` von Hand ein und setz
 
 Speichere die Datei wieder als CSV, nicht als .xlsx.
 
-## Schritt 3: Senden
+## Kommandozeile, Schritt 3: Senden
 
 Zuerst ein Probelauf, der nur anzeigt, was angelegt würde:
 
@@ -150,14 +175,19 @@ Die Tests laufen mit Pester 5 oder neuer:
 Invoke-Pester -Path .\tests
 ```
 
-Sie decken Feiertage, Konfigurationsprüfung, CSV-Import, Variablen, die Planungsregeln, die Graph-Abfragen (mit nachgebautem Graph) und einen Ablauf von Planen bis Senden ab.
+Sie decken Feiertage, Konfigurationsprüfung, CSV-Import, Variablen, die Planungsregeln, die Graph-Abfragen (mit nachgebautem Graph), einen Ablauf von Planen bis Senden sowie API und Zugriffsschutz der Oberfläche ab.
 
 ## Aufbau
 
 ```
-Planen.ps1          Schritt 1
-Senden.ps1          Schritt 3
+Start-Terminplaner.cmd  Doppelklick-Start der Oberfläche
+Oberflaeche.ps1     lokaler Webserver der Oberfläche (-Demo, -Port, -KeinBrowser)
+web/                Oberfläche (HTML, CSS, JavaScript, ohne externe Abhängigkeiten)
+Planen.ps1          Kommandozeile, Schritt 1
+Senden.ps1          Kommandozeile, Schritt 3
 src/
+  Ablauf.ps1        gemeinsamer Ablauf: planen, erneut prüfen, senden
+  Api.ps1           JSON-API und Zugriffsschutz der Oberfläche
   Konfiguration.ps1 config.json lesen und prüfen, Zeiträume bilden
   CsvImport.ps1     Teilnehmerliste lesen, Vorschau schreiben und lesen
   Feiertage.ps1     Feiertage je Bundesland

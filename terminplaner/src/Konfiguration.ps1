@@ -162,6 +162,22 @@ function ConvertTo-TerminKonfiguration {
     return [pscustomobject]$k
 }
 
+function Test-TerminKonfiguration {
+    <# Prüft eine Roh-Konfiguration und liefert die Fehler als Liste von @{ Feld; Meldung } (leer = gültig). #>
+    param([Parameter(Mandatory)]$Roh)
+    try {
+        $null = ConvertTo-TerminKonfiguration -Roh $Roh
+        return
+    } catch {
+        $text = $_.Exception.Message
+        $zeilen = @($text -split "`n" | ForEach-Object { $_ -replace '^\s*-\s*', '' } | Where-Object { $_ -and $_ -notmatch '^Konfiguration ist fehlerhaft' })
+        foreach ($z in $zeilen) {
+            $feld = if ($z -match '^([A-Za-zÄÖÜäöü]+(\.[A-Za-zÄÖÜäöü]+)?)') { $Matches[1] } else { '' }
+            [pscustomobject]@{ Feld = $feld; Meldung = $z }
+        }
+    }
+}
+
 function Import-TerminKonfiguration {
     param([Parameter(Mandatory)][string]$Pfad)
     if (-not (Test-Path -LiteralPath $Pfad)) { throw "Konfigurationsdatei nicht gefunden: $Pfad" }
