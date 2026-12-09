@@ -1,0 +1,14 @@
+{
+  "ich@firma.de": [
+    { "Start": "2027-01-04T09:00:00", "Ende": "2027-01-04T12:00:00" },
+    { "Start": "2027-01-11T09:00:00", "Ende": "2027-01-11T17:00:00" },
+    { "Start": "2027-01-13T13:00:00", "Ende": "2027-01-13T14:00:00" }
+  ],
+  "anna.mueller@firma.de": [
+    { "Start": "2027-01-04T12:00:00", "Ende": "2027-01-04T16:00:00" }
+  ],
+  "joerg.schaefer@firma.de": [
+    { "Start": "2027-01-07T00:00:00", "Ende": "2027-01-09T00:00:00" }
+  ],
+  "OhneVerfuegbarkeit": ["deniz.yilmaz@partner-extern.de"]
+}

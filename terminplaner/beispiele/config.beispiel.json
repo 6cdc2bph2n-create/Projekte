@@ -1,0 +1,33 @@
+{
+  "Modus": "Monatlich",
+  "Einmalig":  { "Von": "2027-01-11", "Bis": "2027-01-29" },
+  "Monatlich": { "Jahr": 2027, "StartMonat": 1, "AnzahlMonate": 12 },
+
+  "DauerMinuten": 30,
+  "PufferMinuten": 15,
+  "MaxTermineProTag": 4,
+  "SlotRasterMinuten": 15,
+
+  "Wochentage": {
+    "Montag":     { "FruehesterStart": "09:00", "SpaetesterStart": "15:00" },
+    "Mittwoch":   { "FruehesterStart": "13:00", "SpaetesterStart": "16:30" },
+    "Donnerstag": { "FruehesterStart": "10:00", "SpaetesterStart": "14:00" },
+    "Freitag":    { "FruehesterStart": "09:00", "SpaetesterStart": "11:00" }
+  },
+
+  "Bundesland": "NW",
+  "ZusaetzlicheSperrtage": ["2027-12-24", "2027-12-31"],
+
+  "Verteilung": "Gleichmaessig",
+  "VorlaeufigGiltAlsBelegt": true,
+  "Zeitzone": "W. Europe Standard Time",
+
+  "Betreff": "Monatsgespräch {Monat} {Jahr} – {Vorname} {Name}",
+  "Text": "Hallo {Vorname},\n\nhier ist unser Monatsgespräch für {Monat} {Jahr} am {Wochentag}, {Datum} um {Uhrzeit} Uhr.\nPasst der Termin nicht, schlag gern eine andere Zeit vor.\n\nViele Grüße",
+  "TeamsBesprechung": true,
+  "Kategorie": "Terminplaner",
+  "ErinnerungMinuten": 15,
+
+  "ClientId": null,
+  "TenantId": null
+}
