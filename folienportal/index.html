@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folienportal</title>
+<meta name="description" content="Die zentrale Präsentation ansehen, vorführen, herunterladen und einzelne Folien als eigene PowerPoint mitnehmen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Hanken+Grotesk:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./app.css">
+<script src="./config.js"></script>
+</head>
+<body>
+<a class="btn skip" href="#main">Zum Inhalt springen</a>
+
+<header class="bar">
+  <div class="bar__inner">
+    <a class="wordmark" href="#" id="wordmark">Folienportal</a>
+    <div class="menu" id="version-menu" hidden>
+      <button class="btn btn--bare version-btn" type="button" id="version-toggle" aria-expanded="false" aria-controls="version-list"><span id="version-label"></span><span aria-hidden="true">▾</span></button>
+      <ul class="menu__list menu__list--left" id="version-list" hidden></ul>
+    </div>
+    <p class="bar__status" id="status" role="status" aria-live="polite"></p>
+    <nav class="tabs" id="tabs" aria-label="Bereiche" hidden>
+      <a href="#folien" data-tab="folien" aria-current="page">Folien</a>
+      <a href="#verwaltung" data-tab="verwaltung">Verwaltung</a>
+    </nav>
+    <div class="bar__actions">
+      <span class="demo-switch" id="demo-switch" hidden>
+        <span class="tag">Demo</span>
+        <label><span class="visually-hidden">Rolle</span>
+          <select id="demo-role" class="field field--sm"><option value="admin">als Admin</option><option value="user">als User</option></select>
+        </label>
+      </span>
+      <span class="who" id="who"></span>
+      <button class="btn btn--quiet" type="button" id="download-original" disabled>Original herunterladen</button>
+      <button class="btn" type="button" id="present-all" disabled>Präsentieren</button>
+    </div>
+  </div>
+</header>
+
+<div class="banner" id="banner" role="region" aria-label="Neue Version" hidden>
+  <div class="banner__inner">
+    <p><strong id="banner-title"></strong> <span id="banner-note"></span></p>
+    <button class="btn btn--bare" type="button" id="banner-close">Verstanden</button>
+  </div>
+</div>
+
+<main id="main" tabindex="-1">
+  <!-- Folien -->
+  <section class="view" id="view-folien" aria-labelledby="deck-title">
+    <div class="deckhead">
+      <div>
+        <p class="eyebrow" id="deck-meta"></p>
+        <h1 id="deck-title">Präsentation wird geladen</h1>
+      </div>
+    </div>
+
+    <div class="toolbar" id="toolbar" hidden>
+      <label class="toolbar__search">
+        <span class="visually-hidden">Folien nach Titel suchen</span>
+        <input class="field" type="search" id="search" placeholder="Titel suchen" autocomplete="off">
+      </label>
+      <form class="toolbar__range" id="range-form">
+        <label for="range">Folien wählen</label>
+        <input class="field field--num" id="range" placeholder="z. B. 1-5, 12, 40-42" autocomplete="off" aria-describedby="range-help">
+        <button class="btn btn--quiet" type="submit">Übernehmen</button>
+      </form>
+      <div class="toolbar__sel">
+        <button class="btn btn--bare" type="button" id="select-all">Alle</button>
+        <button class="btn btn--bare" type="button" id="select-none">Keine</button>
+      </div>
+      <p class="help" id="range-help"></p>
+    </div>
+
+    <div class="state" id="state">
+      <span class="skel skel--title"></span><span class="skel"></span><span class="skel skel--short"></span>
+      <noscript><p>Das Folienportal braucht JavaScript.</p></noscript>
+    </div>
+
+    <ol class="grid" id="grid" aria-label="Folien"></ol>
+
+    <div class="selbar" id="selbar" hidden>
+      <div class="selbar__inner">
+        <p><span class="num" id="sel-count">0</span> <span id="sel-word">Folien</span> ausgewählt</p>
+        <button class="btn btn--bare" type="button" id="sel-clear">Auswahl aufheben</button>
+        <button class="btn btn--quiet" type="button" id="sel-present">Auswahl präsentieren</button>
+        <button class="btn" type="button" id="sel-download">Auswahl als PowerPoint</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Verwaltung -->
+  <section class="view" id="view-verwaltung" aria-labelledby="admin-title" hidden>
+    <div class="deckhead"><div><p class="eyebrow">Nur für Admins</p><h1 id="admin-title">Neue Version veröffentlichen</h1></div></div>
+
+    <div class="admin">
+      <form class="sheet" id="publish-form" novalidate>
+        <ol class="steps">
+          <li>
+            <h2>PowerPoint</h2>
+            <label class="drop" for="file-pptx">
+              <input type="file" id="file-pptx" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation">
+              <span class="drop__label" id="pptx-label">.pptx auswählen oder hierher ziehen</span>
+            </label>
+            <p class="help" id="pptx-help"></p>
+          </li>
+          <li>
+            <h2>PDF-Fassung derselben Datei</h2>
+            <p class="hint">In PowerPoint: Datei › Exportieren › PDF/XPS-Dokument erstellen. Daraus entsteht die Ansicht im Portal.</p>
+            <label class="drop" for="file-pdf">
+              <input type="file" id="file-pdf" accept=".pdf,application/pdf">
+              <span class="drop__label" id="pdf-label">.pdf auswählen oder hierher ziehen</span>
+            </label>
+            <button class="btn btn--bare" type="button" id="convert-pdf" hidden>PDF vom Server erzeugen lassen (nur bis 2 MB)</button>
+            <p class="help" id="pdf-help"></p>
+          </li>
+          <li>
+            <h2>Was ist neu?</h2>
+            <label class="visually-hidden" for="note">Änderungsnotiz</label>
+            <textarea class="field" id="note" rows="4" placeholder="z. B. Folien 12–15 mit neuen Zahlen Q4, Folie 40 entfernt"></textarea>
+          </li>
+        </ol>
+        <div class="check" id="check" hidden></div>
+        <div class="publish">
+          <button class="btn" type="submit" id="publish-btn" disabled>Als Version <span id="next-version">1</span> veröffentlichen</button>
+          <div class="progress" id="progress" hidden><span id="progress-bar"></span></div>
+          <p class="help" id="publish-help"></p>
+        </div>
+      </form>
+
+      <form class="sheet notify" id="notify-form" hidden>
+        <h2>Alle informieren</h2>
+        <p class="hint" id="recipients-info">Empfänger werden geladen …</p>
+        <div class="field-row">
+          <label class="chk"><input type="checkbox" id="notify-mail" checked> <span>E-Mail an alle User (BCC)</span></label>
+          <label class="chk"><input type="checkbox" id="notify-teams" checked> <span>Beitrag im Teams-Kanal</span></label>
+        </div>
+        <label class="lbl" for="notify-subject">Betreff</label>
+        <input class="field" id="notify-subject">
+        <label class="lbl" for="notify-body">Nachricht</label>
+        <textarea class="field" id="notify-body" rows="9"></textarea>
+        <div class="publish">
+          <button class="btn" type="submit" id="notify-btn">Benachrichtigung senden</button>
+          <button class="btn btn--bare" type="button" id="notify-skip">Nicht jetzt</button>
+        </div>
+        <ul class="log" id="notify-log" aria-live="polite"></ul>
+      </form>
+
+      <section class="sheet history" aria-labelledby="history-title">
+        <h2 id="history-title">Veröffentlichte Versionen</h2>
+        <table class="table" id="history">
+          <thead><tr><th scope="col">Version</th><th scope="col">Datum</th><th scope="col">Von</th><th scope="col" class="num">Folien</th><th scope="col">Was ist neu</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+    </div>
+  </section>
+</main>
+
+<div class="presenter" id="presenter" tabindex="-1" role="dialog" aria-modal="true" aria-roledescription="Präsentation" hidden>
+  <div class="presenter__stage"></div>
+  <div class="presenter__hud">
+    <button class="pbtn" type="button" data-act="prev" aria-label="Vorige Folie">‹</button>
+    <span class="num" data-counter></span>
+    <button class="pbtn" type="button" data-act="next" aria-label="Nächste Folie">›</button>
+    <span class="presenter__title" data-title></span>
+    <button class="pbtn" type="button" data-act="full" aria-label="Vollbild an oder aus">⛶</button>
+    <button class="pbtn" type="button" data-act="close" aria-label="Präsentation beenden">✕</button>
+  </div>
+  <p class="presenter__jump" data-jump hidden></p>
+</div>
+
+<div class="toast" id="toast" role="alert" hidden></div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
