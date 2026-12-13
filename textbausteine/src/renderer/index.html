@@ -5,6 +5,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'">
   <title>Textbausteine</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="themes.css">
+  <script src="theme-init.js"></script>
 </head>
 <body>
   <div class="app">
@@ -29,6 +31,13 @@
         <button class="link" id="btn-import">Importieren</button>
         <span aria-hidden="true">·</span>
         <button class="link" id="btn-export">Exportieren</button>
+        <label class="theme-pick"><span>Design</span>
+          <select id="theme">
+            <option value="">Standard</option>
+            <option value="nacht">Nacht</option>
+            <option value="karteikasten">Karteikasten</option>
+          </select>
+        </label>
         <p class="hint" id="hotkey-hint"></p>
       </div>
     </aside>

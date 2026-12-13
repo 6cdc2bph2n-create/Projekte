@@ -249,3 +249,6 @@ mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1
 .toast.error { background: var(--danger); }
 .toast button { border: 0; background: none; color: #9fe0c9; font-weight: 600; cursor: pointer; padding: 0; }
 @keyframes toast-in { from { transform: translateY(8px); opacity: 0; } }
+
+.theme-pick { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.theme-pick select { padding: 3px 6px; font-size: 12.5px; flex: 1; }

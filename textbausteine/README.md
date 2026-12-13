@@ -65,6 +65,16 @@ Dunkle Screenshots (Dark Mode) und kleine Bilder bereitet die App vor der Erkenn
 
 Hast du mehrere Prompts als Text, etwa aus einem Dokument, dann füge sie mit „Text aufteilen“ ein oder drück Strg+V im Fenster. Sie landen im selben Prüffenster wie die Bilder.
 
+## Designs
+
+Unten in der Seitenleiste wählst du unter „Design“ zwischen drei Gestaltungen. Die App merkt sich die Wahl. `designs/vergleich.png` zeigt alle drei nebeneinander.
+
+| Design | Gestaltung |
+| --- | --- |
+| **Standard** | Helles Papiergrau, Bausteine als Karten untereinander, Grün als Akzent |
+| **Nacht** | Dunkel und dicht wie eine Befehlspalette: große Suche, Bausteine als schmale Zeilen mit zwei Zeilen Vorschau, Gelbgrün als Akzent, Schlagwörter in Festbreitenschrift |
+| **Karteikasten** | Warmes Papier und dunkelgrüne Seitenleiste wie ein Registerkasten. Bausteine sind linierte Karteikarten im Raster, oben eine Kante in der Farbe der Kategorie. Überschriften in Serifenschrift, Rostrot als Akzent |
+
 ## Daten
 
 Alle Bausteine liegen in einer Datei `textbausteine.json` im Benutzerordner der App:
@@ -88,3 +98,4 @@ npm test    # Aufteilen, Speichern und eine echte Texterkennung am Beispielbild
 | `src/store.js` | Speichern und Laden der JSON-Datei |
 | `src/renderer/split.js` | Aufteilen in Bausteine und Kategorie-Vorschlag |
 | `src/renderer/app.js` | Oberfläche |
+| `src/renderer/themes.css` | Die Designs Nacht und Karteikasten |

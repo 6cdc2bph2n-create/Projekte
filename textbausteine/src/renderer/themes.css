@@ -1,0 +1,196 @@
+/*
+ * Zwei alternative Designs. Sie überschreiben nur Farben, Schriften und Anordnung;
+ * Aufbau und Verhalten der App bleiben gleich. Umschalten unten in der Seitenleiste.
+ */
+
+/* =====================================================================
+   NACHT – dunkel, dicht, wie eine Befehlspalette. Viele Bausteine auf
+   einen Blick, Suche im Mittelpunkt, ein leuchtendes Gelbgrün als Akzent.
+   ===================================================================== */
+[data-theme="nacht"] {
+  --paper: #15171b;
+  --panel: #1c1f24;
+  --side: #101215;
+  --line: #2e333b;
+  --line-soft: #24282f;
+  --ink: #ecebe6;
+  --ink-2: #b4b2ab;
+  --muted: #7c7a74;
+  --accent: #d2f05a;
+  --accent-ink: #14160f;
+  --accent-soft: rgba(210, 240, 90, .14);
+  --danger: #ff7a66;
+  --mark: rgba(210, 240, 90, .28);
+  --shadow: 0 2px 10px rgba(0, 0, 0, .35);
+  --mono: "Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace;
+  color-scheme: dark;
+}
+[data-theme="nacht"] .brand { font-family: var(--mono); font-size: 13px; font-weight: 600; letter-spacing: .02em; color: var(--accent); }
+[data-theme="nacht"] .brand::before { content: "› "; color: var(--muted); }
+[data-theme="nacht"] .sidebar { border-right-color: var(--line-soft); }
+[data-theme="nacht"] .actions { border-bottom-color: var(--line-soft); }
+[data-theme="nacht"] .nav-item:hover { background: rgba(255, 255, 255, .05); }
+[data-theme="nacht"] .nav-item.active { background: var(--panel); box-shadow: inset 2px 0 0 var(--accent); }
+[data-theme="nacht"] .nav-item .count, [data-theme="nacht"] .nav-head { font-family: var(--mono); }
+[data-theme="nacht"] .nav-head { letter-spacing: .1em; }
+[data-theme="nacht"] .sidebar-foot { border-top-color: var(--line-soft); }
+
+[data-theme="nacht"] .btn { background: var(--panel); border-color: var(--line); }
+[data-theme="nacht"] .btn:hover { background: #262a31; border-color: #3b414b; }
+[data-theme="nacht"] .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+[data-theme="nacht"] .btn.primary:hover { background: #e2ff73; }
+[data-theme="nacht"] .btn.ghost { background: transparent; border-color: transparent; }
+[data-theme="nacht"] .btn.ghost:hover { background: rgba(255, 255, 255, .06); }
+[data-theme="nacht"] .link { color: var(--ink-2); }
+[data-theme="nacht"] .icon-btn:hover, [data-theme="nacht"] .tool:hover, [data-theme="nacht"] .nav-item .more:hover { background: rgba(255, 255, 255, .08); }
+
+[data-theme="nacht"] .topbar { padding-top: 22px; }
+[data-theme="nacht"] .search { height: 48px; border-radius: 10px; background: #101215; }
+[data-theme="nacht"] .search input { font-size: 16px; }
+[data-theme="nacht"] kbd { font-family: var(--mono); border-color: var(--line); }
+[data-theme="nacht"] select { background: var(--panel); border-color: var(--line); }
+[data-theme="nacht"] .list-head h1 { font-family: var(--mono); font-size: 15px; font-weight: 600; letter-spacing: .02em; }
+[data-theme="nacht"] .list-head span { font-family: var(--mono); font-size: 12px; }
+
+/* Dichte Zeilen statt Karten */
+[data-theme="nacht"] .list { gap: 0; padding-top: 0; }
+[data-theme="nacht"] .card {
+  border: 0; border-bottom: 1px solid var(--line-soft); border-radius: 0; background: transparent;
+  padding: 10px 12px 10px 30px; gap: 2px 16px;
+}
+[data-theme="nacht"] .card::before {
+  left: 12px; top: 16px; bottom: auto; width: 8px; height: 8px; border-radius: 50%;
+}
+[data-theme="nacht"] .card:hover { background: rgba(255, 255, 255, .03); box-shadow: none; }
+[data-theme="nacht"] .card.selected { background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); }
+[data-theme="nacht"] .card.copied { animation: copied-nacht .7s ease; }
+@keyframes copied-nacht { 0% { background: rgba(210, 240, 90, .3); } 100% { background: transparent; } }
+[data-theme="nacht"] .card-text { -webkit-line-clamp: 2; font-size: 13px; color: var(--muted); }
+[data-theme="nacht"] .card-meta { font-family: var(--mono); font-size: 11px; margin-top: 2px; }
+[data-theme="nacht"] .chip { background: transparent; padding: 0; color: var(--ink-2); }
+[data-theme="nacht"] .chip .dot { display: none; }
+[data-theme="nacht"] .ph { color: var(--accent); font-family: var(--mono); font-size: .92em; }
+[data-theme="nacht"] .copy-hint { font-family: var(--mono); font-size: 11px; border-color: var(--line); }
+[data-theme="nacht"] .card-side { justify-content: center; flex-direction: row-reverse; align-items: center; }
+[data-theme="nacht"] .card:hover .copy-hint { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+[data-theme="nacht"] .tool.fav-on, [data-theme="nacht"] .card .fav-badge { color: var(--accent); }
+[data-theme="nacht"] mark { color: var(--ink); }
+
+[data-theme="nacht"] .dlg { box-shadow: 0 24px 80px rgba(0, 0, 0, .6); border: 1px solid var(--line); }
+[data-theme="nacht"] .dlg::backdrop { background: rgba(0, 0, 0, .55); }
+[data-theme="nacht"] .field input, [data-theme="nacht"] .field textarea, [data-theme="nacht"] .field select,
+[data-theme="nacht"] .chunk, [data-theme="nacht"] .chunk input[type=text], [data-theme="nacht"] .chunk select, [data-theme="nacht"] .chunk textarea {
+  background: #121418; border-color: var(--line);
+}
+[data-theme="nacht"] .review-image { background: #121418; border-color: var(--line); }
+[data-theme="nacht"] .toast { background: #ecebe6; color: #14160f; }
+[data-theme="nacht"] .toast button { color: #4d6b00; }
+[data-theme="nacht"] .drop-overlay { background: rgba(210, 240, 90, .08); }
+
+
+/* =====================================================================
+   KARTEIKASTEN – warmes Papier, Bausteine als Karteikarten im Raster,
+   Serifenschrift, dunkelgrüne Seitenleiste wie ein Registerkasten.
+   ===================================================================== */
+[data-theme="karteikasten"] {
+  --paper: #ece3d2;
+  --panel: #fffdf6;
+  --side: #263a30;
+  --line: #d6cab3;
+  --line-soft: #e6dcc8;
+  --ink: #2a241b;
+  --ink-2: #4f4638;
+  --muted: #8a7f6c;
+  --accent: #b4441f;
+  --accent-ink: #fff8ef;
+  --accent-soft: #f3dccf;
+  --mark: #f4d77a;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, Cambria, serif;
+  --side-ink: #e9e2cf;
+  --side-muted: #9fb2a5;
+  --shadow: 0 1px 0 rgba(80, 60, 30, .08), 0 6px 16px rgba(80, 60, 30, .10);
+}
+[data-theme="karteikasten"] .sidebar { color: var(--side-ink); border-right: 0; }
+[data-theme="karteikasten"] .brand { font-family: var(--serif); font-size: 21px; font-weight: 600; font-style: italic; color: #f6efdc; }
+[data-theme="karteikasten"] .actions { border-bottom-color: rgba(255, 255, 255, .12); }
+[data-theme="karteikasten"] .sidebar .btn { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .16); color: var(--side-ink); }
+[data-theme="karteikasten"] .sidebar .btn:hover { background: rgba(255, 255, 255, .14); }
+[data-theme="karteikasten"] .sidebar .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+[data-theme="karteikasten"] .sidebar .btn.primary:hover { background: #9c3a19; }
+[data-theme="karteikasten"] .sidebar .btn.ghost { background: transparent; border-color: transparent; }
+[data-theme="karteikasten"] .nav-item { color: var(--side-ink); }
+[data-theme="karteikasten"] .nav-item .glyph, [data-theme="karteikasten"] .nav-item .count, [data-theme="karteikasten"] .nav-item .more { color: var(--side-muted); }
+[data-theme="karteikasten"] .nav-item:hover { background: rgba(255, 255, 255, .07); }
+/* Aktive Kategorie als Registerreiter, der ins Papier übergeht */
+[data-theme="karteikasten"] .nav-item.active {
+  background: var(--paper); color: var(--ink); box-shadow: none;
+  margin-right: -12px; padding-right: 22px; border-radius: 6px 0 0 6px;
+}
+[data-theme="karteikasten"] .nav-item.active .count, [data-theme="karteikasten"] .nav-item.active .glyph { color: var(--muted); }
+[data-theme="karteikasten"] .nav-head { color: var(--side-muted); }
+[data-theme="karteikasten"] .icon-btn { color: var(--side-muted); }
+[data-theme="karteikasten"] .icon-btn:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+[data-theme="karteikasten"] .sidebar-foot { border-top-color: rgba(255, 255, 255, .12); color: var(--side-muted); }
+[data-theme="karteikasten"] .sidebar .link { color: var(--side-ink); }
+[data-theme="karteikasten"] .sidebar select { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .16); color: var(--side-ink); }
+[data-theme="karteikasten"] .sidebar select option { color: #2a241b; }
+[data-theme="karteikasten"] .sidebar .muted { color: var(--side-muted) !important; }
+
+[data-theme="karteikasten"] .search { border-radius: 99px; padding: 0 18px; }
+[data-theme="karteikasten"] .search input { font-family: var(--serif); font-size: 16px; }
+[data-theme="karteikasten"] .search input::placeholder { font-style: italic; }
+[data-theme="karteikasten"] .list-head h1 { font-family: var(--serif); font-size: 28px; font-weight: 600; }
+[data-theme="karteikasten"] .list-head span { font-family: var(--serif); font-style: italic; }
+[data-theme="karteikasten"] .btn.primary { background: var(--accent); border-color: var(--accent); }
+[data-theme="karteikasten"] .btn.primary:hover { background: #9c3a19; }
+
+/* Karteikarten im Raster */
+[data-theme="karteikasten"] .list { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; padding-top: 8px; }
+[data-theme="karteikasten"] .list > .empty { grid-column: 1 / -1; }
+[data-theme="karteikasten"] .card {
+  grid-template-columns: 1fr;
+  grid-template-areas: "title" "text" "meta" "side";
+  grid-template-rows: auto auto auto auto;
+  border: 0; border-radius: 3px; padding: 22px 18px 12px; gap: 8px;
+  box-shadow: var(--shadow);
+  /* Farbige Kopfkante in der Farbe der Kategorie */
+  background:
+    linear-gradient(var(--cat, var(--accent)), var(--cat, var(--accent))) top / 100% 5px no-repeat,
+    var(--panel);
+  transition: transform .14s, box-shadow .14s;
+}
+[data-theme="karteikasten"] .card::before { display: none; }
+[data-theme="karteikasten"] .card:hover { transform: translateY(-2px) rotate(-.3deg); box-shadow: 0 2px 0 rgba(80, 60, 30, .08), 0 12px 26px rgba(80, 60, 30, .16); }
+[data-theme="karteikasten"] .card.selected { box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
+[data-theme="karteikasten"] .card.copied { animation: copied-kk .7s ease; }
+@keyframes copied-kk { 0% { transform: scale(.98); } 100% { transform: none; } }
+[data-theme="karteikasten"] .card-title {
+  grid-area: title; font-family: var(--serif); font-size: 18px; min-height: 24px;
+  padding-bottom: 8px; margin: 0 -18px; padding-left: 18px; padding-right: 18px; border-bottom: 1px solid #e7b8a8;
+}
+/* Linierte Fläche: Zeilenhöhe und Linienabstand sind gleich, Höhe ist genau fünf Zeilen */
+[data-theme="karteikasten"] .card-text {
+  grid-area: text; display: block; -webkit-line-clamp: unset; overflow: hidden;
+  line-height: 22px; height: 110px; font-size: 14px;
+  background: repeating-linear-gradient(to bottom, transparent 0 21px, #dfe8ef 21px 22px);
+}
+[data-theme="karteikasten"] .card-meta { grid-area: meta; margin: 0; }
+[data-theme="karteikasten"] .card-side {
+  grid-area: side; flex-direction: row; align-items: center;
+  border-top: 1px dashed var(--line); padding-top: 8px;
+}
+[data-theme="karteikasten"] .card-tools { opacity: .0; }
+[data-theme="karteikasten"] .card:hover .card-tools { opacity: 1; }
+[data-theme="karteikasten"] .copy-hint { border: 0; padding: 4px 0; font-family: var(--serif); font-style: italic; font-size: 13px; order: 2; }
+[data-theme="karteikasten"] .card:hover .copy-hint { color: var(--accent); }
+[data-theme="karteikasten"] .chip { background: transparent; padding: 0; font-variant: small-caps; letter-spacing: .04em; font-size: 13px; }
+[data-theme="karteikasten"] .ph { color: var(--accent); font-style: italic; }
+[data-theme="karteikasten"] .card .fav-badge, [data-theme="karteikasten"] .tool.fav-on { color: #c0861a; }
+
+[data-theme="karteikasten"] .dlg { border-radius: 4px; }
+[data-theme="karteikasten"] .dlg h2 { font-family: var(--serif); font-size: 21px; }
+[data-theme="karteikasten"] .chunk { border-radius: 3px; border-top: 4px solid var(--accent); }
+[data-theme="karteikasten"] .chunk.off { border-top-color: var(--line); }
+[data-theme="karteikasten"] .chunk .c-title { font-family: var(--serif); font-size: 15px; }
+[data-theme="karteikasten"] .toast { background: var(--side); }
+[data-theme="karteikasten"] .drop-overlay { background: rgba(180, 68, 31, .1); border-color: var(--accent); }

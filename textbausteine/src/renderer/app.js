@@ -160,7 +160,8 @@ function renderList() {
   const words = norm(state.query).split(/\s+/).filter(Boolean);
   el.innerHTML = list.map((e) => {
     const cat = catById(e.categoryId);
-    const preview = highlight(e.text.length > 600 ? `${e.text.slice(0, 600)} …` : e.text, words)
+    const short = e.text.replace(/\n\s*\n+/g, '\n');
+    const preview = highlight(short.length > 600 ? `${short.slice(0, 600)} …` : short, words)
       .replace(/\{\{(.+?)\}\}/g, '<span class="ph">{{$1}}</span>');
     const hasPh = PLACEHOLDER.test(e.text); PLACEHOLDER.lastIndex = 0;
     return `
@@ -732,6 +733,13 @@ function bind() {
     }
     if (ev.key === 'Escape' && search.value) { ev.stopPropagation(); search.value = ''; state.query = ''; renderList(); }
   });
+
+  const theme = $('#theme');
+  theme.value = document.documentElement.dataset.theme || '';
+  theme.onchange = () => {
+    document.documentElement.dataset.theme = theme.value;
+    localStorage.setItem('theme', theme.value);
+  };
 
   const sort = $('#sort');
   sort.value = state.sort;
