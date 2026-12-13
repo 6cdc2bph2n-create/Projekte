@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>Textbausteine</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">Textbausteine</div>
+
+      <div class="actions">
+        <button class="btn primary" id="btn-new" title="Neuer Baustein (Strg+N)">Neuer Baustein</button>
+        <button class="btn" id="btn-image" title="Text aus Bildern erkennen (Strg+I)">Aus Bild erkennen</button>
+        <button class="btn ghost" id="btn-paste-split" title="Längeren Text in mehrere Bausteine aufteilen">Text aufteilen</button>
+      </div>
+
+      <nav class="nav" id="nav-fixed"></nav>
+
+      <div class="nav-head">
+        <span>Kategorien</span>
+        <button class="icon-btn" id="btn-add-cat" title="Kategorie anlegen" aria-label="Kategorie anlegen">+</button>
+      </div>
+      <nav class="nav cats" id="nav-cats"></nav>
+
+      <div class="sidebar-foot">
+        <button class="link" id="btn-import">Importieren</button>
+        <span aria-hidden="true">·</span>
+        <button class="link" id="btn-export">Exportieren</button>
+        <p class="hint" id="hotkey-hint"></p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="search">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
+          <input id="search" type="search" placeholder="Suchen in Titel, Text und Schlagwörtern …" autocomplete="off" spellcheck="false">
+          <kbd>Strg F</kbd>
+        </div>
+        <label class="sort">
+          <span>Sortierung</span>
+          <select id="sort">
+            <option value="uses">Am häufigsten</option>
+            <option value="recent">Zuletzt kopiert</option>
+            <option value="new">Neueste</option>
+            <option value="az">A–Z</option>
+          </select>
+        </label>
+      </header>
+
+      <div class="list-head">
+        <h1 id="view-title">Alle</h1>
+        <span id="view-count" class="muted"></span>
+      </div>
+
+      <section class="list" id="list" tabindex="-1" aria-label="Bausteine"></section>
+    </main>
+  </div>
+
+  <div class="drop-overlay" id="drop-overlay"><div>Bilder hier ablegen, um Text zu erkennen</div></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <!-- Baustein bearbeiten -->
+  <dialog id="dlg-edit" class="dlg">
+    <form method="dialog" id="form-edit">
+      <h2 id="edit-heading">Neuer Baustein</h2>
+      <label class="field"><span>Titel</span><input name="title" required maxlength="160"></label>
+      <div class="row">
+        <label class="field grow"><span>Kategorie</span><select name="categoryId"></select></label>
+        <label class="field grow"><span>Schlagwörter <em>durch Komma getrennt</em></span><input name="tags" placeholder="z. B. angebot, kunde"></label>
+      </div>
+      <label class="field"><span>Text <em>Platzhalter wie {{Name}} werden beim Kopieren abgefragt</em></span>
+        <textarea name="text" rows="12" required></textarea></label>
+      <div class="dlg-foot">
+        <button type="button" class="btn ghost" data-close>Abbrechen</button>
+        <button type="submit" class="btn primary" value="save">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Platzhalter ausfüllen -->
+  <dialog id="dlg-fill" class="dlg narrow">
+    <form method="dialog" id="form-fill">
+      <h2>Platzhalter ausfüllen</h2>
+      <div id="fill-fields"></div>
+      <div class="dlg-foot">
+        <button type="button" class="btn ghost" id="fill-raw">Ohne Ausfüllen kopieren</button>
+        <button type="submit" class="btn primary" value="ok">Kopieren</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Eingabe / Bestätigung -->
+  <dialog id="dlg-prompt" class="dlg narrow">
+    <form method="dialog" id="form-prompt">
+      <h2 id="prompt-title"></h2>
+      <p id="prompt-text" class="muted"></p>
+      <label class="field" id="prompt-field"><input id="prompt-input" maxlength="80"></label>
+      <div class="colors" id="prompt-colors"></div>
+      <div class="dlg-foot">
+        <button type="button" class="btn ghost" data-close>Abbrechen</button>
+        <button type="submit" class="btn primary" id="prompt-ok" value="ok">OK</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Text aufteilen -->
+  <dialog id="dlg-split" class="dlg">
+    <form method="dialog" id="form-split">
+      <h2>Text in Bausteine aufteilen</h2>
+      <p class="muted">Füge einen Text mit mehreren Prompts ein. Getrennt wird an Leerzeilen und an Nummerierungen wie „1.“, „2)“ oder „Prompt 3:“.</p>
+      <label class="field"><textarea id="split-input" rows="14" placeholder="Text hier einfügen …"></textarea></label>
+      <div class="dlg-foot">
+        <button type="button" class="btn ghost" data-close>Abbrechen</button>
+        <button type="submit" class="btn primary" value="ok">Aufteilen und prüfen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Erkennung prüfen -->
+  <dialog id="dlg-review" class="dlg wide">
+    <div class="review">
+      <div class="review-head">
+        <div>
+          <h2>Erkannte Bausteine prüfen</h2>
+          <p class="muted" id="review-status"></p>
+        </div>
+        <div class="review-bulk">
+          <label class="field inline"><span>Kategorie für alle</span><select id="review-cat-all"></select></label>
+          <button type="button" class="btn ghost small" id="review-suggest" title="Für jeden Baustein die passendste Kategorie vorschlagen">Kategorien vorschlagen</button>
+        </div>
+      </div>
+      <div class="review-body">
+        <div class="review-images" id="review-images"></div>
+        <div class="review-chunks" id="review-chunks"></div>
+      </div>
+      <div class="dlg-foot">
+        <button type="button" class="btn ghost" id="review-more">Weiteres Bild …</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn ghost" id="review-cancel">Abbrechen</button>
+        <button type="button" class="btn primary" id="review-save">Übernehmen</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="split.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
