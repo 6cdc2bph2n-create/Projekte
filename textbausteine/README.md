@@ -71,9 +71,9 @@ Unten in der Seitenleiste wählst du unter „Design“ zwischen drei Gestaltung
 
 | Design | Gestaltung |
 | --- | --- |
-| **Standard** | Helles Papiergrau, Bausteine als Karten untereinander, Grün als Akzent |
+| **Karteikasten** (Standard) | Warmes Papier und dunkelgrüne Seitenleiste wie ein Registerkasten. Bausteine sind linierte Karteikarten im Raster, oben eine Kante in der Farbe der Kategorie. Überschriften in Serifenschrift, Rostrot als Akzent |
 | **Nacht** | Dunkel und dicht wie eine Befehlspalette: große Suche, Bausteine als schmale Zeilen mit zwei Zeilen Vorschau, Gelbgrün als Akzent, Schlagwörter in Festbreitenschrift |
-| **Karteikasten** | Warmes Papier und dunkelgrüne Seitenleiste wie ein Registerkasten. Bausteine sind linierte Karteikarten im Raster, oben eine Kante in der Farbe der Kategorie. Überschriften in Serifenschrift, Rostrot als Akzent |
+| **Hell** | Helles Papiergrau, Bausteine als Karten untereinander, Grün als Akzent |
 
 ## Daten
 
@@ -98,4 +98,4 @@ npm test    # Aufteilen, Speichern und eine echte Texterkennung am Beispielbild
 | `src/store.js` | Speichern und Laden der JSON-Datei |
 | `src/renderer/split.js` | Aufteilen in Bausteine und Kategorie-Vorschlag |
 | `src/renderer/app.js` | Oberfläche |
-| `src/renderer/themes.css` | Die Designs Nacht und Karteikasten |
+| `src/renderer/themes.css` | Die Designs Karteikasten (Standard) und Nacht |

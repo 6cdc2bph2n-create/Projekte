@@ -735,7 +735,7 @@ function bind() {
   });
 
   const theme = $('#theme');
-  theme.value = document.documentElement.dataset.theme || '';
+  theme.value = document.documentElement.dataset.theme;
   theme.onchange = () => {
     document.documentElement.dataset.theme = theme.value;
     localStorage.setItem('theme', theme.value);

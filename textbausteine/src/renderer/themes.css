@@ -1,5 +1,7 @@
 /*
- * Zwei alternative Designs. Sie überschreiben nur Farben, Schriften und Anordnung;
+ * Karteikasten ist das Standard-Design (siehe theme-init.js). „Hell“ ist die Grundgestaltung
+ * aus styles.css ohne Überschreibungen.
+ * Zwei Designs. Sie überschreiben nur Farben, Schriften und Anordnung;
  * Aufbau und Verhalten der App bleiben gleich. Umschalten unten in der Seitenleiste.
  */
 

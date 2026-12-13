@@ -28,7 +28,7 @@ function createWindow() {
     minWidth: 760,
     minHeight: 480,
     title: 'Textbausteine',
-    backgroundColor: '#f4f2ee',
+    backgroundColor: '#ece3d2',
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
