@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+  <title>Terminplaner2</title>
+  <style>
+/* Terminplaner – ruhige Arbeitsoberfläche. Farben angelehnt an initiativen/tokens.css, Systemschriften (offline). */
+:root {
+  color-scheme: light;
+  --papier: oklch(97% 0.01 85);
+  --papier-2: oklch(93.5% 0.018 84);
+  --papier-3: oklch(88% 0.026 82);
+  --tinte: oklch(22% 0.012 60);
+  --tinte-2: oklch(34% 0.012 60);
+  --gedaempft: oklch(48% 0.014 62);
+  --linie: oklch(85% 0.02 84);
+  --akzent: oklch(38% 0.12 267);
+  --akzent-2: oklch(46% 0.13 267);
+  --akzent-hell: oklch(93% 0.03 267);
+  --fokus: oklch(50% 0.16 267);
+  --gut: oklch(48% 0.11 150);
+  --gut-hell: oklch(94% 0.04 150);
+  --warn: oklch(55% 0.13 70);
+  --warn-hell: oklch(95% 0.05 85);
+  --fehler: oklch(50% 0.18 27);
+  --fehler-hell: oklch(95% 0.03 27);
+  --schrift: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --schrift-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --r: 6px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 40px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--papier);
+  color: var(--tinte);
+  font: 15px/1.5 var(--schrift);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, legend { font-weight: 600; letter-spacing: -0.01em; }
+h1 { font-size: 1.35rem; margin: 0; }
+h2 { font-size: 1.2rem; margin: 0; }
+[hidden] { display: none !important; }
+.unsichtbar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+:focus-visible { outline: 2px solid var(--fokus); outline-offset: 2px; }
+
+/* Kopf */
+.kopf {
+  display: flex; flex-wrap: wrap; gap: var(--s4); align-items: center; justify-content: space-between;
+  padding: var(--s4) var(--s6); background: var(--papier); border-bottom: 1px solid var(--linie);
+}
+.kopf-unterzeile { margin: 2px 0 0; color: var(--gedaempft); font-size: 0.875rem; }
+.kopf-aktionen { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+.chip {
+  display: inline-flex; align-items: center; gap: var(--s1); padding: 3px 10px; border-radius: 999px;
+  background: var(--papier-2); color: var(--tinte-2); font-size: 0.8125rem;
+}
+.chip.angemeldet { background: var(--gut-hell); color: var(--gut); }
+.chip.angemeldet::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+/* Knöpfe */
+.knopf {
+  appearance: none; border: 1px solid var(--linie); background: #fff; color: var(--tinte);
+  font: inherit; font-size: 0.875rem; padding: 7px 14px; border-radius: var(--r); cursor: pointer;
+  transition: background 120ms, border-color 120ms;
+}
+.knopf:hover { border-color: var(--tinte-2); }
+.knopf:disabled { opacity: 0.5; cursor: not-allowed; }
+.knopf-haupt { background: var(--akzent); border-color: var(--akzent); color: #fff; font-weight: 600; }
+.knopf-haupt:hover { background: var(--akzent-2); border-color: var(--akzent-2); }
+.knopf-leise { background: transparent; }
+.datei-knopf { position: relative; display: inline-block; }
+.datei-knopf input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.datei-knopf:focus-within { outline: 2px solid var(--fokus); outline-offset: 2px; }
+.gruppe-knoepfe { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+
+/* Banner */
+.banner { margin: var(--s4) var(--s6) 0; padding: var(--s3) var(--s4); border-radius: var(--r); font-size: 0.9rem; }
+.banner-warnung { background: var(--warn-hell); color: oklch(38% 0.09 70); }
+.banner-fehler { background: var(--fehler-hell); color: var(--fehler); margin: 0 0 var(--s4); }
+.banner-fehler ul { margin: var(--s1) 0 0; padding-left: 1.2em; }
+
+/* Reiter */
+.reiter {
+  display: flex; gap: var(--s1); padding: var(--s4) var(--s6) 0; border-bottom: 1px solid var(--linie); overflow-x: auto;
+}
+.reiter [role="tab"] {
+  appearance: none; background: none; border: 0; border-bottom: 2px solid transparent; font: inherit; color: var(--gedaempft);
+  padding: var(--s2) var(--s3) var(--s3); cursor: pointer; white-space: nowrap; display: inline-flex; gap: var(--s2); align-items: center;
+}
+.reiter [role="tab"]:hover { color: var(--tinte); }
+.reiter [role="tab"][aria-selected="true"] { color: var(--tinte); border-bottom-color: var(--akzent); font-weight: 600; }
+.reiter .nr {
+  display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--papier-2); font-size: 0.75rem; font-weight: 600;
+}
+.reiter [aria-selected="true"] .nr { background: var(--akzent); color: #fff; }
+.zaehler { font-size: 0.75rem; color: var(--gedaempft); font-weight: 400; }
+
+/* Schritte */
+main { padding: var(--s5) var(--s6) var(--s6); max-width: 1440px; }
+.schritt-kopf { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; justify-content: space-between; margin-bottom: var(--s4); }
+.schritt-fuss { display: flex; justify-content: flex-end; margin-top: var(--s5); }
+
+/* Formular */
+.raster { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: var(--s4); }
+.karte {
+  background: #fff; border: 1px solid var(--linie); border-radius: var(--r); padding: var(--s4); margin: 0; min-width: 0;
+}
+.karte-breit { grid-column: 1 / -1; }
+legend { padding: 0 var(--s1); font-size: 0.95rem; }
+details.karte summary { cursor: pointer; font-weight: 600; font-size: 0.95rem; }
+details.karte[open] summary { margin-bottom: var(--s3); }
+.zeile { display: flex; flex-wrap: wrap; gap: var(--s3); }
+.zeile .feld { flex: 1 1 120px; }
+.feld { display: flex; flex-direction: column; gap: var(--s1); margin-bottom: var(--s3); }
+.feld label, .feld-titel { font-size: 0.8125rem; color: var(--tinte-2); font-weight: 500; }
+.feld.schalter, .schalter { flex-direction: row; align-items: center; gap: var(--s2); font-size: 0.9rem; }
+input[type="text"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
+  font: inherit; font-size: 0.9rem; color: var(--tinte); background: #fff;
+  border: 1px solid var(--linie); border-radius: var(--r); padding: 6px 9px; min-width: 0; width: 100%;
+}
+textarea { resize: vertical; font-family: inherit; }
+input:hover, select:hover, textarea:hover { border-color: var(--papier-3); }
+input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--fehler); background: var(--fehler-hell); }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--akzent); width: 16px; height: 16px; margin: 0; }
+.hilfe { margin: 0; color: var(--gedaempft); font-size: 0.8125rem; }
+.feldfehler { margin: 0; color: var(--fehler); font-size: 0.8125rem; }
+.feldfehler:empty { display: none; }
+.segment { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.segment label {
+  display: inline-flex; align-items: center; gap: var(--s2); padding: 6px 12px; border: 1px solid var(--linie);
+  border-radius: var(--r); cursor: pointer; font-size: 0.875rem; color: var(--tinte); font-weight: 400;
+}
+.segment label:has(input:checked) { border-color: var(--akzent); background: var(--akzent-hell); }
+.eingabe-mit-knopf { display: flex; gap: var(--s2); }
+.eingabe-mit-knopf input { flex: 1; }
+
+.wochentage { border-collapse: collapse; width: 100%; max-width: 560px; margin-top: var(--s2); }
+.wochentage th { text-align: left; font-size: 0.8125rem; color: var(--gedaempft); font-weight: 500; padding: var(--s1) var(--s2); }
+.wochentage td { padding: var(--s1) var(--s2); border-top: 1px solid var(--papier-2); }
+.wochentage tr.inaktiv input[type="time"] { opacity: 0.4; }
+.wochentage label { display: inline-flex; gap: var(--s2); align-items: center; }
+
+.marken { list-style: none; margin: var(--s2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
+.marken li {
+  display: inline-flex; align-items: center; gap: var(--s1); background: var(--papier-2); border-radius: 999px;
+  padding: 2px 4px 2px 10px; font-size: 0.8125rem;
+}
+.marken button { border: 0; background: none; cursor: pointer; font-size: 1rem; line-height: 1; padding: 2px 6px; color: var(--gedaempft); border-radius: 999px; }
+.marken button:hover { color: var(--fehler); }
+
+.variablen { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; margin-bottom: var(--s3); }
+#variablen-chips { display: inline-flex; flex-wrap: wrap; gap: var(--s1); }
+.var-chip {
+  border: 1px dashed var(--akzent); background: var(--akzent-hell); color: var(--akzent);
+  font: 0.8125rem var(--schrift-mono); padding: 2px 8px; border-radius: 999px; cursor: pointer;
+}
+.var-chip:hover { border-style: solid; }
+.vorschau-text { background: var(--papier); border-radius: var(--r); padding: var(--s3); }
+.vorschau-betreff { margin: var(--s1) 0; font-weight: 600; }
+.vorschau-text pre { margin: 0; white-space: pre-wrap; font: inherit; font-size: 0.875rem; color: var(--tinte-2); }
+
+/* Ablage */
+.ablage {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s1); text-align: center;
+  padding: var(--s6) var(--s4); border: 2px dashed var(--papier-3); border-radius: var(--r); background: #fff;
+  cursor: pointer; color: var(--tinte-2); transition: border-color 120ms, background 120ms;
+}
+.ablage span { color: var(--gedaempft); font-size: 0.875rem; }
+.ablage input { display: none; }
+.ablage.ziehen, .ablage:hover { border-color: var(--akzent); background: var(--akzent-hell); }
+
+.warnungen { list-style: none; padding: 0; margin: var(--s3) 0; display: grid; gap: var(--s1); }
+.warnungen li { background: var(--warn-hell); color: oklch(38% 0.09 70); padding: var(--s2) var(--s3); border-radius: var(--r); font-size: 0.875rem; }
+.leer { color: var(--gedaempft); font-size: 0.9rem; }
+
+/* Tabellen */
+.tabelle-rahmen { overflow-x: auto; margin-top: var(--s3); border: 1px solid var(--linie); border-radius: var(--r); background: #fff; }
+.tabelle-rahmen:has(tbody:empty) { display: none; }
+.tabelle { border-collapse: collapse; width: 100%; font-size: 0.875rem; }
+.tabelle th {
+  text-align: left; font-weight: 500; color: var(--gedaempft); font-size: 0.8125rem; padding: var(--s2) var(--s3);
+  background: var(--papier); border-bottom: 1px solid var(--linie); position: sticky; top: 0;
+}
+.tabelle td { padding: var(--s2) var(--s3); border-bottom: 1px solid var(--papier-2); vertical-align: middle; }
+.tabelle tr:last-child td { border-bottom: 0; }
+.tabelle tr.gruppe td { background: var(--papier); font-weight: 600; color: var(--tinte-2); font-size: 0.8125rem; padding-top: var(--s3); }
+.tabelle-vorschau input[type="date"] { width: 9.5em; }
+.tabelle-vorschau input[type="time"] { width: 8em; }
+.tabelle-vorschau td.datum { white-space: nowrap; }
+.tabelle-vorschau input[type="text"] { min-width: 16em; }
+.tabelle-vorschau tr.geaendert td:first-child { box-shadow: inset 3px 0 0 var(--warn); }
+.tabelle-vorschau tr.aus td:not(:first-child) { opacity: 0.45; }
+.tabelle-vorschau .person { white-space: nowrap; }
+.tabelle-vorschau .person small { display: block; color: var(--gedaempft); }
+.tabelle-vorschau .hinweis { color: var(--gedaempft); font-size: 0.8125rem; max-width: 28em; }
+.mono { font-family: var(--schrift-mono); font-size: 0.8125rem; }
+
+.status { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+.status-geplant { background: var(--akzent-hell); color: var(--akzent); }
+.status-gesendet { background: var(--gut-hell); color: var(--gut); }
+.status-konflikt, .status-fehler { background: var(--fehler-hell); color: var(--fehler); }
+.status-kein_slot { background: var(--warn-hell); color: oklch(42% 0.1 70); }
+
+.kennzahlen { display: flex; flex-wrap: wrap; gap: var(--s3); margin-bottom: var(--s3); }
+.kennzahl { background: #fff; border: 1px solid var(--linie); border-radius: var(--r); padding: var(--s2) var(--s4); min-width: 120px; }
+.kennzahl b { display: block; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.kennzahl span { color: var(--gedaempft); font-size: 0.8125rem; }
+.filter { margin-top: var(--s2); }
+
+/* Senden */
+#schritt-senden .karte { display: grid; gap: var(--s3); max-width: 720px; }
+#senden-zusammenfassung { margin: 0; font-size: 1rem; }
+.fortschritt-balken { height: 10px; background: var(--papier-2); border-radius: 999px; overflow: hidden; }
+#fortschritt-fuellung { height: 100%; width: 0; background: var(--akzent); transition: width 200ms; }
+#fortschritt-text { margin: var(--s2) 0 0; font-size: 0.875rem; color: var(--tinte-2); font-variant-numeric: tabular-nums; }
+.protokoll { list-style: none; padding: 0; margin: var(--s4) 0 0; max-width: 960px; display: grid; gap: 2px; }
+.protokoll li { display: flex; gap: var(--s3); align-items: baseline; padding: var(--s2) var(--s3); background: #fff; border-radius: var(--r); font-size: 0.875rem; }
+.protokoll li .status { flex: none; }
+
+/* Meldung und Wartefenster */
+.meldung {
+  position: fixed; bottom: var(--s5); left: 50%; transform: translateX(-50%); max-width: min(680px, 90vw);
+  background: var(--tinte); color: #fff; padding: var(--s3) var(--s4); border-radius: var(--r); font-size: 0.9rem;
+  box-shadow: 0 6px 24px oklch(20% 0.02 60 / 0.25); z-index: 50;
+}
+.meldung.fehler { background: var(--fehler); }
+.beschaeftigt { position: fixed; inset: 0; background: oklch(97% 0.01 85 / 0.7); display: grid; place-items: center; z-index: 40; }
+.beschaeftigt-box { display: flex; gap: var(--s3); align-items: center; background: #fff; border: 1px solid var(--linie); padding: var(--s4) var(--s5); border-radius: var(--r); }
+.kreisel { width: 18px; height: 18px; border: 2px solid var(--papier-3); border-top-color: var(--akzent); border-radius: 50%; animation: drehen 0.8s linear infinite; }
+@keyframes drehen { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .kreisel { animation-duration: 3s; } * { transition: none !important; } }
+
+@media (max-width: 720px) {
+  .kopf, .reiter, main { padding-left: var(--s4); padding-right: var(--s4); }
+  .banner { margin-left: var(--s4); margin-right: var(--s4); }
+  .raster { grid-template-columns: 1fr; }
+}
+
+/* ---------- Terminplaner2: Ergänzungen ---------- */
+.info { background: var(--akzent-hell); color: var(--tinte-2); border-radius: var(--r); padding: var(--s3) var(--s4); font-size: 0.9rem; max-width: 960px; }
+.info p { margin: 0 0 var(--s2); }
+.info p:last-child { margin-bottom: 0; }
+.info code, .befehl code { font-family: var(--schrift-mono); font-size: 0.8125rem; }
+.schritte-liste { margin: var(--s2) 0 0; padding-left: 1.3em; display: grid; gap: var(--s1); font-size: 0.9rem; }
+.zwei-spalten { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: var(--s4); margin-top: var(--s4); }
+.zwei-spalten .karte { display: grid; gap: var(--s3); align-content: start; }
+.karte h3 { margin: 0; font-size: 1rem; font-weight: 600; }
+.befehl { background: var(--papier); border: 1px solid var(--linie); border-radius: var(--r); padding: var(--s2) var(--s3); overflow-x: auto; white-space: nowrap; }
+.stand { display: grid; grid-template-columns: max-content 1fr; gap: var(--s1) var(--s4); margin: 0; font-size: 0.9rem; }
+.stand dt { color: var(--gedaempft); }
+.stand dd { margin: 0; }
+.ablage.klein { padding: var(--s5) var(--s4); }
+.chip.warn { background: var(--warn-hell); color: oklch(42% 0.1 70); }
+.trenner { border: 0; border-top: 1px solid var(--linie); margin: var(--s2) 0; width: 100%; }
+</style>
+</head>
+<body>
+  <header class="kopf">
+    <div class="kopf-titel">
+      <h1>Terminplaner2</h1>
+      <p class="kopf-unterzeile">1:1-Termine mit Microsoft 365 planen und versenden · alles in einer Datei</p>
+    </div>
+    <div class="kopf-aktionen">
+      <span id="kalenderstatus" class="chip">Kein Kalender geladen</span>
+      <button type="button" id="btn-zuruecksetzen" class="knopf knopf-leise">Alles zurücksetzen</button>
+    </div>
+  </header>
+
+  <div id="demo-hinweis" class="banner banner-warnung" hidden>
+    Demo: Die Kalenderdaten sind erfunden. „Senden“ wird nur simuliert. Für echte Termine in Schritt 3 das Kalender-Skript ausführen.
+  </div>
+
+  <nav class="reiter" role="tablist" aria-label="Arbeitsschritte">
+    <button type="button" role="tab" id="tab-konfiguration" aria-controls="schritt-konfiguration" aria-selected="true"><span class="nr">1</span> Konfiguration</button>
+    <button type="button" role="tab" id="tab-teilnehmer" aria-controls="schritt-teilnehmer" aria-selected="false"><span class="nr">2</span> Teilnehmer <span class="zaehler" id="zaehler-teilnehmer"></span></button>
+    <button type="button" role="tab" id="tab-kalender" aria-controls="schritt-kalender" aria-selected="false"><span class="nr">3</span> Kalender</button>
+    <button type="button" role="tab" id="tab-vorschau" aria-controls="schritt-vorschau" aria-selected="false"><span class="nr">4</span> Planen &amp; Vorschau <span class="zaehler" id="zaehler-vorschau"></span></button>
+    <button type="button" role="tab" id="tab-senden" aria-controls="schritt-senden" aria-selected="false"><span class="nr">5</span> Senden</button>
+  </nav>
+
+  <main>
+    <!-- 1 Konfiguration -->
+    <section id="schritt-konfiguration" role="tabpanel" aria-labelledby="tab-konfiguration" class="schritt">
+      <div class="schritt-kopf">
+        <h2>Konfiguration</h2>
+        <div class="gruppe-knoepfe">
+          <label class="knopf knopf-leise datei-knopf">JSON laden<input type="file" id="cfg-laden" accept=".json,application/json"></label>
+          <button type="button" id="cfg-speichern" class="knopf knopf-leise">JSON speichern</button>
+          <button type="button" id="cfg-standard" class="knopf knopf-leise">Standardwerte</button>
+        </div>
+      </div>
+      <div id="cfg-fehler" class="banner banner-fehler" hidden></div>
+      <form id="cfg-form" class="raster" novalidate>
+        <fieldset class="karte">
+          <legend>Zeitraum</legend>
+          <div class="feld">
+            <span class="feld-titel" id="lbl-modus">Modus</span>
+            <div class="segment" role="radiogroup" aria-labelledby="lbl-modus">
+              <label><input type="radio" name="Modus" value="Monatlich"> Jeden Monat</label>
+              <label><input type="radio" name="Modus" value="Einmalig"> Einmalig</label>
+            </div>
+            <p class="feldfehler" data-feld="Modus"></p>
+          </div>
+          <div class="nur-monatlich zeile">
+            <div class="feld"><label for="Monatlich.Jahr">Jahr</label><input type="number" id="Monatlich.Jahr" min="2000" max="2100"><p class="feldfehler" data-feld="Monatlich.Jahr"></p></div>
+            <div class="feld"><label for="Monatlich.StartMonat">ab Monat</label><select id="Monatlich.StartMonat"></select><p class="feldfehler" data-feld="Monatlich.StartMonat"></p></div>
+            <div class="feld"><label for="Monatlich.AnzahlMonate">Anzahl Monate</label><input type="number" id="Monatlich.AnzahlMonate" min="1" max="24"><p class="feldfehler" data-feld="Monatlich.AnzahlMonate"></p></div>
+          </div>
+          <div class="nur-einmalig zeile">
+            <div class="feld"><label for="Einmalig.Von">von</label><input type="date" id="Einmalig.Von"><p class="feldfehler" data-feld="Einmalig.Von"></p></div>
+            <div class="feld"><label for="Einmalig.Bis">bis</label><input type="date" id="Einmalig.Bis"><p class="feldfehler" data-feld="Einmalig.Bis"></p></div>
+          </div>
+        </fieldset>
+
+        <fieldset class="karte">
+          <legend>Termine</legend>
+          <div class="zeile">
+            <div class="feld"><label for="DauerMinuten">Dauer (Min.)</label><input type="number" id="DauerMinuten" min="5" max="480" step="5"><p class="feldfehler" data-feld="DauerMinuten"></p></div>
+            <div class="feld"><label for="PufferMinuten">Puffer (Min.)</label><input type="number" id="PufferMinuten" min="0" max="240" step="5"><p class="feldfehler" data-feld="PufferMinuten"></p></div>
+            <div class="feld"><label for="MaxTermineProTag">Max. pro Tag</label><input type="number" id="MaxTermineProTag" min="0" max="50"><p class="hilfe">0 = unbegrenzt</p><p class="feldfehler" data-feld="MaxTermineProTag"></p></div>
+            <div class="feld"><label for="SlotRasterMinuten">Raster (Min.)</label><select id="SlotRasterMinuten"><option>5</option><option>10</option><option>15</option><option>30</option><option>60</option></select><p class="feldfehler" data-feld="SlotRasterMinuten"></p></div>
+          </div>
+          <div class="feld">
+            <span class="feld-titel" id="lbl-verteilung">Verteilung</span>
+            <div class="segment" role="radiogroup" aria-labelledby="lbl-verteilung">
+              <label><input type="radio" name="Verteilung" value="Gleichmaessig"> Gleichmäßig über den Zeitraum</label>
+              <label><input type="radio" name="Verteilung" value="FruehestMoeglich"> Frühestmöglich</label>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="karte karte-breit">
+          <legend>Wochentage und Startzeiten</legend>
+          <p class="hilfe">Der späteste Start ist die letzte erlaubte Anfangszeit. Am Wochenende werden nie Termine geplant.</p>
+          <table class="wochentage">
+            <thead><tr><th scope="col">Tag</th><th scope="col">Frühester Start</th><th scope="col">Spätester Start</th></tr></thead>
+            <tbody id="wochentage-body"></tbody>
+          </table>
+          <p class="feldfehler" data-feld="Wochentage"></p>
+        </fieldset>
+
+        <fieldset class="karte">
+          <legend>Freie Tage</legend>
+          <div class="feld"><label for="Bundesland">Feiertage nach Bundesland</label><select id="Bundesland"></select><p class="feldfehler" data-feld="Bundesland"></p></div>
+          <div class="feld">
+            <label for="sperrtag-neu">Zusätzliche Sperrtage</label>
+            <div class="eingabe-mit-knopf"><input type="date" id="sperrtag-neu"><button type="button" id="sperrtag-add" class="knopf knopf-leise">Hinzufügen</button></div>
+            <ul id="sperrtage-liste" class="marken"></ul>
+            <p class="feldfehler" data-feld="ZusaetzlicheSperrtage"></p>
+          </div>
+        </fieldset>
+
+        <fieldset class="karte">
+          <legend>Einladung</legend>
+          <div class="feld schalter"><input type="checkbox" id="TeamsBesprechung"><label for="TeamsBesprechung">Teams-Besprechung anhängen</label></div>
+          <div class="feld schalter"><input type="checkbox" id="VorlaeufigGiltAlsBelegt"><label for="VorlaeufigGiltAlsBelegt">„Mit Vorbehalt“ gilt als belegt</label></div>
+          <div class="zeile">
+            <div class="feld"><label for="Kategorie">Outlook-Kategorie</label><input type="text" id="Kategorie"></div>
+            <div class="feld"><label for="ErinnerungMinuten">Erinnerung (Min.)</label><input type="number" id="ErinnerungMinuten" min="0" max="10080"></div>
+          </div>
+        </fieldset>
+
+        <fieldset class="karte karte-breit">
+          <legend>Betreff und Text</legend>
+          <div class="variablen" aria-label="Variablen einfügen">
+            <span class="hilfe">Variable einfügen:</span>
+            <span id="variablen-chips"></span>
+          </div>
+          <div class="feld"><label for="Betreff">Betreff</label><input type="text" id="Betreff"><p class="feldfehler" data-feld="Betreff"></p></div>
+          <div class="feld"><label for="Text">Einladungstext</label><textarea id="Text" rows="5"></textarea><p class="feldfehler" data-feld="Text"></p></div>
+          <div class="vorschau-text" aria-live="polite">
+            <p class="hilfe">Vorschau mit Beispieldaten</p>
+            <p id="betreff-vorschau" class="vorschau-betreff"></p>
+            <pre id="text-vorschau"></pre>
+          </div>
+        </fieldset>
+
+        <details class="karte karte-breit">
+          <summary>Erweitert: eigene App-Registrierung und Zeitzone</summary>
+          <div class="zeile">
+            <div class="feld"><label for="ClientId">ClientId</label><input type="text" id="ClientId" placeholder="leer = Microsoft Graph Command Line Tools"></div>
+            <div class="feld"><label for="TenantId">TenantId</label><input type="text" id="TenantId"></div>
+            <div class="feld"><label for="Zeitzone">Zeitzone</label><input type="text" id="Zeitzone"></div>
+          </div>
+        </details>
+      </form>
+      <div class="schritt-fuss"><button type="button" class="knopf knopf-haupt" data-weiter="teilnehmer">Weiter zu Teilnehmer</button></div>
+    </section>
+
+    <!-- 2 Teilnehmer -->
+    <section id="schritt-teilnehmer" role="tabpanel" aria-labelledby="tab-teilnehmer" class="schritt" hidden>
+      <div class="schritt-kopf">
+        <h2>Teilnehmer</h2>
+        <div class="gruppe-knoepfe">
+          <button type="button" id="tn-beispiel" class="knopf knopf-leise">Beispielliste laden</button>
+          <button type="button" id="tn-vorlage" class="knopf knopf-leise">Leere CSV-Vorlage</button>
+        </div>
+      </div>
+      <label id="ablage" class="ablage" for="tn-datei" tabindex="0">
+        <strong>CSV-Datei hierher ziehen</strong>
+        <span>oder klicken, um eine Datei zu wählen. Spalten: Name, Vorname, Email (Trennzeichen ; , oder Tab)</span>
+        <input type="file" id="tn-datei" accept=".csv,.txt,text/csv">
+      </label>
+      <ul id="tn-warnungen" class="warnungen"></ul>
+      <div class="tabelle-rahmen">
+        <table class="tabelle" id="tn-tabelle">
+          <thead><tr><th scope="col">Name</th><th scope="col">Vorname</th><th scope="col">E-Mail</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="tn-leer" class="leer">Noch keine Teilnehmer geladen.</p>
+      <div class="schritt-fuss"><button type="button" class="knopf knopf-haupt" data-weiter="kalender">Weiter zu Kalender</button></div>
+    </section>
+
+    <!-- 3 Kalender -->
+    <section id="schritt-kalender" role="tabpanel" aria-labelledby="tab-kalender" class="schritt" hidden>
+      <div class="schritt-kopf"><h2>Kalender lesen</h2></div>
+      <div class="info">
+        <p>Eine lokal geöffnete HTML-Datei darf sich nicht selbst bei Microsoft 365 anmelden. Deshalb erzeugt Terminplaner2 ein kleines PowerShell-Skript, das du mit deinem normalen Konto ausführst. Es liest nur Frei/Belegt (keine Inhalte) und ändert nichts.</p>
+        <ol class="schritte-liste">
+          <li>Skript herunterladen und per Rechtsklick „Mit PowerShell ausführen“ starten, <em>oder</em> kopieren und in ein PowerShell-Fenster einfügen.</li>
+          <li>Im Browserfenster von Microsoft anmelden.</li>
+          <li>Die erzeugte Datei <code>terminplaner2-kalender-….json</code> aus dem Download-Ordner hier ablegen.</li>
+        </ol>
+      </div>
+      <div class="zwei-spalten">
+        <div class="karte">
+          <h3>1. Kalender-Skript</h3>
+          <p id="kal-auftrag" class="hilfe"></p>
+          <div class="gruppe-knoepfe">
+            <button type="button" id="kal-skript-laden" class="knopf knopf-haupt">Skript herunterladen</button>
+            <button type="button" id="kal-skript-kopieren" class="knopf">Skript kopieren</button>
+          </div>
+          <p class="hilfe">Falls die Ausführung blockiert wird, im PowerShell-Fenster starten mit:</p>
+          <div class="befehl"><code>powershell -ExecutionPolicy Bypass -File "$HOME\Downloads\terminplaner2-kalender-lesen.ps1"</code></div>
+          <p class="hilfe">Voraussetzung: Modul <code>Microsoft.Graph.Authentication</code>. Fehlt es, bietet das Skript die Installation an.</p>
+        </div>
+        <div class="karte">
+          <h3>2. Ergebnis laden</h3>
+          <label id="kal-ablage" class="ablage klein" for="kal-datei" tabindex="0">
+            <strong>Kalender-Datei hierher ziehen</strong>
+            <span>terminplaner2-kalender-….json</span>
+            <input type="file" id="kal-datei" accept=".json,application/json">
+          </label>
+          <dl id="kal-stand" class="stand" hidden></dl>
+          <ul id="kal-warnungen" class="warnungen"></ul>
+          <hr class="trenner">
+          <p class="hilfe">Ohne Microsoft 365 ausprobieren:</p>
+          <div class="gruppe-knoepfe"><button type="button" id="kal-demo" class="knopf knopf-leise">Demo-Kalender erzeugen</button></div>
+        </div>
+      </div>
+      <div class="schritt-fuss"><button type="button" class="knopf knopf-haupt" data-weiter="vorschau">Weiter zu Planen</button></div>
+    </section>
+
+    <!-- 4 Planen & Vorschau -->
+    <section id="schritt-vorschau" role="tabpanel" aria-labelledby="tab-vorschau" class="schritt" hidden>
+      <div class="schritt-kopf">
+        <h2>Planen &amp; Vorschau</h2>
+        <div class="gruppe-knoepfe">
+          <button type="button" id="btn-planen" class="knopf knopf-haupt">Termine suchen</button>
+          <button type="button" id="btn-pruefen" class="knopf">Erneut prüfen</button>
+          <button type="button" id="btn-export" class="knopf knopf-leise">CSV exportieren</button>
+          <label class="knopf knopf-leise datei-knopf">CSV importieren<input type="file" id="vorschau-import" accept=".csv,text/csv"></label>
+        </div>
+      </div>
+      <div class="kennzahlen" id="kennzahlen"></div>
+      <ul id="plan-hinweise" class="warnungen"></ul>
+      <div class="filter">
+        <label class="schalter"><input type="checkbox" id="nur-probleme"> Nur Termine mit Problemen zeigen</label>
+      </div>
+      <div class="tabelle-rahmen">
+        <table class="tabelle tabelle-vorschau" id="vorschau-tabelle">
+          <thead><tr>
+            <th scope="col"><span class="unsichtbar">Senden</span><input type="checkbox" id="alle-senden" aria-label="Alle auswählen"></th>
+            <th scope="col">Status</th><th scope="col">Datum</th><th scope="col">Start</th><th scope="col">Ende</th>
+            <th scope="col">Teilnehmer</th><th scope="col">Betreff</th><th scope="col">Hinweis</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="vorschau-leer" class="leer">Noch keine Planung. Konfiguration, Teilnehmer und Kalender festlegen, dann „Termine suchen“.</p>
+      <div class="schritt-fuss"><button type="button" class="knopf knopf-haupt" data-weiter="senden">Weiter zu Senden</button></div>
+    </section>
+
+    <!-- 5 Senden -->
+    <section id="schritt-senden" role="tabpanel" aria-labelledby="tab-senden" class="schritt" hidden>
+      <div class="schritt-kopf"><h2>Senden</h2></div>
+      <div class="zwei-spalten">
+        <div class="karte">
+          <h3>1. Sende-Skript</h3>
+          <p id="senden-zusammenfassung"></p>
+          <label class="schalter"><input type="checkbox" id="erzwingen"> Termine mit Konflikt trotzdem senden (nie am Wochenende oder in der Vergangenheit)</label>
+          <div class="gruppe-knoepfe">
+            <button type="button" id="senden-skript-laden" class="knopf knopf-haupt">Skript herunterladen</button>
+            <button type="button" id="senden-skript-kopieren" class="knopf">Skript kopieren</button>
+            <button type="button" id="btn-simulieren" class="knopf" hidden>Senden simulieren (Demo)</button>
+            <button type="button" id="btn-stopp" class="knopf" hidden>Stopp</button>
+          </div>
+          <p class="hilfe">Das Skript prüft jeden Termin noch einmal gegen die aktuellen Kalender, zeigt die Liste und fragt vor dem Senden nach. Ein zweiter Lauf legt nichts doppelt an.</p>
+          <div class="befehl"><code>powershell -ExecutionPolicy Bypass -File "$HOME\Downloads\terminplaner2-senden.ps1"</code></div>
+          <div class="fortschritt" hidden id="fortschritt">
+            <div class="fortschritt-balken"><div id="fortschritt-fuellung"></div></div>
+            <p id="fortschritt-text" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="karte">
+          <h3>2. Ergebnis laden</h3>
+          <label id="erg-ablage" class="ablage klein" for="erg-datei" tabindex="0">
+            <strong>Ergebnis-Datei hierher ziehen</strong>
+            <span>terminplaner2-ergebnis-….json</span>
+            <input type="file" id="erg-datei" accept=".json,application/json">
+          </label>
+          <p class="hilfe">Danach zeigt die Vorschau, welche Termine gesendet wurden. Gesendete Termine werden in späteren Skripten nicht mehr angeboten.</p>
+        </div>
+      </div>
+      <ol id="senden-protokoll" class="protokoll"></ol>
+    </section>
+  </main>
+
+  <div id="meldung" class="meldung" role="status" aria-live="polite" hidden></div>
+
+  <script type="text/plain" id="ps-kalender">
+# Terminplaner2 – Schritt "Kalender lesen"
+# Liest Frei/Belegt für dich und alle Teilnehmer aus Microsoft 365 und speichert es als JSON-Datei
+# im Download-Ordner. Diese Datei ziehst du danach in Terminplaner2.html.
+# Es wird nichts im Kalender verändert.
+#
+# Start: Rechtsklick > "Mit PowerShell ausführen" oder den ganzen Text in ein PowerShell-Fenster einfügen.
+& {
+    param([string]$Ordner, [switch]$OhnePause)
+    # ---- Gemeinsame Hilfen (vom Build in beide Skripte eingefügt) ----
+    $ErrorActionPreference = 'Stop'
+    $GraphBasis = 'https://graph.microsoft.com/v1.0'
+
+    function Get-Wert($Objekt, [string]$Name) {
+        if ($null -eq $Objekt) { return $null }
+        if ($Objekt -is [System.Collections.IDictionary]) { return $Objekt[$Name] }
+        $p = $Objekt.PSObject.Properties[$Name]
+        if ($p) { return $p.Value }
+        return $null
+    }
+
+    function Get-Zielordner([string]$Ordner) {
+        if ($Ordner) { return $Ordner }
+        try {
+            $pfad = (New-Object -ComObject Shell.Application).NameSpace('shell:Downloads').Self.Path
+            if ($pfad -and (Test-Path $pfad)) { return $pfad }
+        } catch { }
+        $pfad = Join-Path $HOME 'Downloads'
+        if (Test-Path $pfad) { return $pfad }
+        return (Get-Location).Path
+    }
+
+    function Schreibe-Json([string]$Pfad, $Objekt) {
+        $json = $Objekt | ConvertTo-Json -Depth 8
+        [IO.File]::WriteAllText($Pfad, $json, (New-Object Text.UTF8Encoding $false))
+    }
+
+    function Verbinde-Graph($Auftrag) {
+        if (-not (Get-Command Connect-MgGraph -ErrorAction SilentlyContinue)) {
+            Import-Module Microsoft.Graph.Authentication -ErrorAction SilentlyContinue
+        }
+        if (-not (Get-Command Connect-MgGraph -ErrorAction SilentlyContinue)) {
+            Write-Host "Das PowerShell-Modul 'Microsoft.Graph.Authentication' fehlt." -ForegroundColor Yellow
+            $a = Read-Host 'Jetzt für deinen Benutzer installieren? (j/n)'
+            if ($a -notmatch '^[jJyY]') { throw "Abgebrochen. Installieren mit: Install-Module Microsoft.Graph.Authentication -Scope CurrentUser" }
+            Install-Module Microsoft.Graph.Authentication -Scope CurrentUser -Force -AllowClobber
+            Import-Module Microsoft.Graph.Authentication
+        }
+        $param = @{ Scopes = @('Calendars.ReadWrite', 'User.Read') }
+        if (Get-Wert $Auftrag 'ClientId') { $param.ClientId = [string](Get-Wert $Auftrag 'ClientId') }
+        if (Get-Wert $Auftrag 'TenantId') { $param.TenantId = [string](Get-Wert $Auftrag 'TenantId') }
+        if ((Get-Command Connect-MgGraph).Parameters.ContainsKey('NoWelcome')) { $param.NoWelcome = $true }
+        Write-Host 'Anmeldung bei Microsoft 365 (Browserfenster beachten) ...'
+        Connect-MgGraph @param | Out-Null
+        $ich = Invoke-Graph GET '/me?$select=displayName,mail,userPrincipalName'
+        $mail = Get-Wert $ich 'mail'
+        if (-not $mail) { $mail = Get-Wert $ich 'userPrincipalName' }
+        Write-Host "Angemeldet als $(Get-Wert $ich 'displayName') <$mail>" -ForegroundColor Green
+        return [pscustomobject]@{ Name = [string](Get-Wert $ich 'displayName'); Email = ([string]$mail).ToLowerInvariant() }
+    }
+
+    function Get-HttpStatus($Fehler) {
+        $ex = $Fehler.Exception
+        while ($ex) {
+            $r = $null
+            try { $r = $ex.Response } catch { }
+            if ($r -and $r.StatusCode) { return [int]$r.StatusCode }
+            $ex = $ex.InnerException
+        }
+        $text = [string]$Fehler
+        if ($text -match '\b(429|503|504)\b') { return [int]$Matches[1] }
+        if ($text -match 'TooManyRequests') { return 429 }
+        return 0
+    }
+
+    function Invoke-Graph([string]$Methode, [string]$Pfad, $Body, [hashtable]$Header = @{}) {
+        $param = @{ Method = $Methode; Uri = "$GraphBasis$Pfad"; Headers = $Header }
+        if ($null -ne $Body) {
+            $param.Body = ($Body | ConvertTo-Json -Depth 10 -Compress)
+            $param.ContentType = 'application/json; charset=utf-8'
+        }
+        for ($versuch = 1; ; $versuch++) {
+            try { return Invoke-MgGraphRequest @param }
+            catch {
+                $status = Get-HttpStatus $_
+                if ($status -in 429, 503, 504 -and $versuch -lt 5) {
+                    $warten = [int][math]::Pow(2, $versuch)
+                    Write-Warning "Microsoft 365 meldet $status, neuer Versuch in $warten s."
+                    Start-Sleep -Seconds $warten
+                    continue
+                }
+                throw
+            }
+        }
+    }
+
+    function ConvertFrom-Kompakt([string]$Text) {
+        # 'yyyyMMdd' oder 'yyyyMMddHHmm'
+        $format = if ($Text.Length -eq 8) { 'yyyyMMdd' } else { 'yyyyMMddHHmm' }
+        return [datetime]::ParseExact($Text, $format, [Globalization.CultureInfo]::InvariantCulture)
+    }
+
+    function ConvertFrom-GraphZeit($Text) {
+        if ($Text -is [datetime]) { return [datetime]::SpecifyKind($Text, [DateTimeKind]::Unspecified) }
+        $Text = [string]$Text
+        if ($Text.Length -gt 19) { $Text = $Text.Substring(0, 19) }
+        $formate = [string[]]@('yyyy-MM-ddTHH:mm:ss', 'yyyy-MM-ddTHH:mm')
+        return [datetime]::ParseExact($Text, $formate, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::None)
+    }
+
+    function Get-FreiBelegt([string[]]$Emails, [datetime]$Von, [datetime]$Bis, [string]$Zeitzone, [bool]$Vorlaeufig) {
+        # Ergebnis: @{ Belegt = @{ email -> List[{Start;Ende}] }; Fehler = @{ email -> Meldung } }
+        $belegtStatus = @('busy', 'oof', 'unknown')
+        if ($Vorlaeufig) { $belegtStatus += 'tentative' }
+        $belegt = @{}; $fehler = @{}
+        $liste = @($Emails | Where-Object { $_ } | ForEach-Object { $_.ToLowerInvariant() } | Select-Object -Unique)
+        foreach ($e in $liste) { $belegt[$e] = New-Object System.Collections.Generic.List[object] }
+        $header = @{ Prefer = "outlook.timezone=`"$Zeitzone`"" }
+        $start = $Von
+        while ($start -lt $Bis) {
+            $ende = $start.AddDays(31)
+            if ($ende -gt $Bis) { $ende = $Bis }
+            for ($i = 0; $i -lt $liste.Count; $i += 20) {
+                $block = @($liste[$i..([math]::Min($i + 20, $liste.Count) - 1)])
+                Write-Host ("  Frei/Belegt {0:dd.MM.yyyy} bis {1:dd.MM.yyyy}, {2} Postfächer" -f $start, $ende.AddDays(-1), $block.Count)
+                $body = @{
+                    schedules = $block
+                    startTime = @{ dateTime = $start.ToString('yyyy-MM-ddTHH:mm:ss'); timeZone = $Zeitzone }
+                    endTime   = @{ dateTime = $ende.ToString('yyyy-MM-ddTHH:mm:ss'); timeZone = $Zeitzone }
+                    availabilityViewInterval = 15
+                }
+                $antwort = Invoke-Graph POST '/me/calendar/getSchedule' $body $header
+                foreach ($info in @(Get-Wert $antwort 'value')) {
+                    $id = ([string](Get-Wert $info 'scheduleId')).ToLowerInvariant()
+                    $err = Get-Wert $info 'error'
+                    if ($err) { $fehler[$id] = [string](Get-Wert $err 'message'); continue }
+                    if (-not $belegt.ContainsKey($id)) { $belegt[$id] = New-Object System.Collections.Generic.List[object] }
+                    foreach ($item in @(Get-Wert $info 'scheduleItems')) {
+                        if (-not $item) { continue }
+                        if ($belegtStatus -notcontains ([string](Get-Wert $item 'status')).ToLowerInvariant()) { continue }
+                        $belegt[$id].Add([pscustomobject]@{
+                            Start = ConvertFrom-GraphZeit (Get-Wert (Get-Wert $item 'start') 'dateTime')
+                            Ende  = ConvertFrom-GraphZeit (Get-Wert (Get-Wert $item 'end') 'dateTime')
+                        })
+                    }
+                }
+            }
+            $start = $ende
+        }
+        return @{ Belegt = $belegt; Fehler = $fehler }
+    }
+    # ---- Ende gemeinsame Hilfen ----
+    try {
+        $auftrag = @'
+__DATEN__
+'@ | ConvertFrom-Json
+
+        Write-Host ''
+        Write-Host 'Terminplaner2 – Kalender lesen' -ForegroundColor Cyan
+        $ich = Verbinde-Graph $auftrag
+        $von = ConvertFrom-Kompakt $auftrag.Von
+        $bis = ConvertFrom-Kompakt $auftrag.Bis
+        $emails = @($auftrag.Emails) + $ich.Email
+        Write-Host ("Lese Frei/Belegt für {0} Postfächer, {1:dd.MM.yyyy} bis {2:dd.MM.yyyy} ..." -f $emails.Count, $von, $bis.AddDays(-1))
+        $fb = Get-FreiBelegt $emails $von $bis $auftrag.Zeitzone ([bool]$auftrag.VorlaeufigGiltAlsBelegt)
+
+        $ausgabe = [ordered]@{
+            _meta = [ordered]@{
+                organisator = $ich.Email; name = $ich.Name
+                von = $von.ToString('yyyy-MM-dd'); bis = $bis.ToString('yyyy-MM-dd')
+                erstellt = (Get-Date).ToString('yyyy-MM-ddTHH:mm:ss'); zeitzone = $auftrag.Zeitzone
+            }
+            OhneVerfuegbarkeit = [object[]]@($fb.Fehler.Keys | Sort-Object)
+        }
+        foreach ($e in ($fb.Belegt.Keys | Sort-Object)) {
+            if ($fb.Fehler.ContainsKey($e)) { continue }
+            $ausgabe[$e] = [object[]]@($fb.Belegt[$e] | ForEach-Object {
+                [ordered]@{ Start = $_.Start.ToString('yyyy-MM-ddTHH:mm:ss'); Ende = $_.Ende.ToString('yyyy-MM-ddTHH:mm:ss') }
+            })
+        }
+        foreach ($e in $fb.Fehler.Keys) { Write-Warning "Kein Frei/Belegt für ${e}: $($fb.Fehler[$e])" }
+
+        $pfad = Join-Path (Get-Zielordner $Ordner) ("terminplaner2-kalender-{0}.json" -f (Get-Date -Format 'yyyyMMdd-HHmm'))
+        Schreibe-Json $pfad $ausgabe
+        Write-Host ''
+        Write-Host "Fertig. Gespeichert: $pfad" -ForegroundColor Green
+        Write-Host 'Ziehe diese Datei jetzt in Terminplaner2 (Schritt 3 "Kalender").'
+    } catch {
+        Write-Host ''
+        Write-Host "Fehler: $($_.Exception.Message)" -ForegroundColor Red
+    }
+    if (-not $OhnePause) { [void](Read-Host 'Enter drücken zum Schließen') }
+} @args
+</script>
+  <script type="text/plain" id="ps-senden">
+# Terminplaner2 – Schritt "Senden"
+# Legt die in Terminplaner2 geplanten Termine in deinem Outlook-Kalender an und lädt die Teilnehmer ein.
+# Vorher prüft das Skript jeden Termin noch einmal gegen die aktuellen Kalender und lässt Konflikte aus.
+# Das Ergebnis landet als JSON-Datei im Download-Ordner. Ein zweiter Lauf legt nichts doppelt an.
+#
+# Start: Rechtsklick > "Mit PowerShell ausführen" oder den ganzen Text in ein PowerShell-Fenster einfügen.
+# Schalter: -Ja (ohne Rückfrage), -NurAnzeigen (nur prüfen, nichts anlegen), -Ordner <Pfad>
+& {
+    param([string]$Ordner, [switch]$Ja, [switch]$NurAnzeigen, [switch]$OhnePause)
+    # ---- Gemeinsame Hilfen (vom Build in beide Skripte eingefügt) ----
+    $ErrorActionPreference = 'Stop'
+    $GraphBasis = 'https://graph.microsoft.com/v1.0'
+
+    function Get-Wert($Objekt, [string]$Name) {
+        if ($null -eq $Objekt) { return $null }
+        if ($Objekt -is [System.Collections.IDictionary]) { return $Objekt[$Name] }
+        $p = $Objekt.PSObject.Properties[$Name]
+        if ($p) { return $p.Value }
+        return $null
+    }
+
+    function Get-Zielordner([string]$Ordner) {
+        if ($Ordner) { return $Ordner }
+        try {
+            $pfad = (New-Object -ComObject Shell.Application).NameSpace('shell:Downloads').Self.Path
+            if ($pfad -and (Test-Path $pfad)) { return $pfad }
+        } catch { }
+        $pfad = Join-Path $HOME 'Downloads'
+        if (Test-Path $pfad) { return $pfad }
+        return (Get-Location).Path
+    }
+
+    function Schreibe-Json([string]$Pfad, $Objekt) {
+        $json = $Objekt | ConvertTo-Json -Depth 8
+        [IO.File]::WriteAllText($Pfad, $json, (New-Object Text.UTF8Encoding $false))
+    }
+
+    function Verbinde-Graph($Auftrag) {
+        if (-not (Get-Command Connect-MgGraph -ErrorAction SilentlyContinue)) {
+            Import-Module Microsoft.Graph.Authentication -ErrorAction SilentlyContinue
+        }
+        if (-not (Get-Command Connect-MgGraph -ErrorAction SilentlyContinue)) {
+            Write-Host "Das PowerShell-Modul 'Microsoft.Graph.Authentication' fehlt." -ForegroundColor Yellow
+            $a = Read-Host 'Jetzt für deinen Benutzer installieren? (j/n)'
+            if ($a -notmatch '^[jJyY]') { throw "Abgebrochen. Installieren mit: Install-Module Microsoft.Graph.Authentication -Scope CurrentUser" }
+            Install-Module Microsoft.Graph.Authentication -Scope CurrentUser -Force -AllowClobber
+            Import-Module Microsoft.Graph.Authentication
+        }
+        $param = @{ Scopes = @('Calendars.ReadWrite', 'User.Read') }
+        if (Get-Wert $Auftrag 'ClientId') { $param.ClientId = [string](Get-Wert $Auftrag 'ClientId') }
+        if (Get-Wert $Auftrag 'TenantId') { $param.TenantId = [string](Get-Wert $Auftrag 'TenantId') }
+        if ((Get-Command Connect-MgGraph).Parameters.ContainsKey('NoWelcome')) { $param.NoWelcome = $true }
+        Write-Host 'Anmeldung bei Microsoft 365 (Browserfenster beachten) ...'
+        Connect-MgGraph @param | Out-Null
+        $ich = Invoke-Graph GET '/me?$select=displayName,mail,userPrincipalName'
+        $mail = Get-Wert $ich 'mail'
+        if (-not $mail) { $mail = Get-Wert $ich 'userPrincipalName' }
+        Write-Host "Angemeldet als $(Get-Wert $ich 'displayName') <$mail>" -ForegroundColor Green
+        return [pscustomobject]@{ Name = [string](Get-Wert $ich 'displayName'); Email = ([string]$mail).ToLowerInvariant() }
+    }
+
+    function Get-HttpStatus($Fehler) {
+        $ex = $Fehler.Exception
+        while ($ex) {
+            $r = $null
+            try { $r = $ex.Response } catch { }
+            if ($r -and $r.StatusCode) { return [int]$r.StatusCode }
+            $ex = $ex.InnerException
+        }
+        $text = [string]$Fehler
+        if ($text -match '\b(429|503|504)\b') { return [int]$Matches[1] }
+        if ($text -match 'TooManyRequests') { return 429 }
+        return 0
+    }
+
+    function Invoke-Graph([string]$Methode, [string]$Pfad, $Body, [hashtable]$Header = @{}) {
+        $param = @{ Method = $Methode; Uri = "$GraphBasis$Pfad"; Headers = $Header }
+        if ($null -ne $Body) {
+            $param.Body = ($Body | ConvertTo-Json -Depth 10 -Compress)
+            $param.ContentType = 'application/json; charset=utf-8'
+        }
+        for ($versuch = 1; ; $versuch++) {
+            try { return Invoke-MgGraphRequest @param }
+            catch {
+                $status = Get-HttpStatus $_
+                if ($status -in 429, 503, 504 -and $versuch -lt 5) {
+                    $warten = [int][math]::Pow(2, $versuch)
+                    Write-Warning "Microsoft 365 meldet $status, neuer Versuch in $warten s."
+                    Start-Sleep -Seconds $warten
+                    continue
+                }
+                throw
+            }
+        }
+    }
+
+    function ConvertFrom-Kompakt([string]$Text) {
+        # 'yyyyMMdd' oder 'yyyyMMddHHmm'
+        $format = if ($Text.Length -eq 8) { 'yyyyMMdd' } else { 'yyyyMMddHHmm' }
+        return [datetime]::ParseExact($Text, $format, [Globalization.CultureInfo]::InvariantCulture)
+    }
+
+    function ConvertFrom-GraphZeit($Text) {
+        if ($Text -is [datetime]) { return [datetime]::SpecifyKind($Text, [DateTimeKind]::Unspecified) }
+        $Text = [string]$Text
+        if ($Text.Length -gt 19) { $Text = $Text.Substring(0, 19) }
+        $formate = [string[]]@('yyyy-MM-ddTHH:mm:ss', 'yyyy-MM-ddTHH:mm')
+        return [datetime]::ParseExact($Text, $formate, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::None)
+    }
+
+    function Get-FreiBelegt([string[]]$Emails, [datetime]$Von, [datetime]$Bis, [string]$Zeitzone, [bool]$Vorlaeufig) {
+        # Ergebnis: @{ Belegt = @{ email -> List[{Start;Ende}] }; Fehler = @{ email -> Meldung } }
+        $belegtStatus = @('busy', 'oof', 'unknown')
+        if ($Vorlaeufig) { $belegtStatus += 'tentative' }
+        $belegt = @{}; $fehler = @{}
+        $liste = @($Emails | Where-Object { $_ } | ForEach-Object { $_.ToLowerInvariant() } | Select-Object -Unique)
+        foreach ($e in $liste) { $belegt[$e] = New-Object System.Collections.Generic.List[object] }
+        $header = @{ Prefer = "outlook.timezone=`"$Zeitzone`"" }
+        $start = $Von
+        while ($start -lt $Bis) {
+            $ende = $start.AddDays(31)
+            if ($ende -gt $Bis) { $ende = $Bis }
+            for ($i = 0; $i -lt $liste.Count; $i += 20) {
+                $block = @($liste[$i..([math]::Min($i + 20, $liste.Count) - 1)])
+                Write-Host ("  Frei/Belegt {0:dd.MM.yyyy} bis {1:dd.MM.yyyy}, {2} Postfächer" -f $start, $ende.AddDays(-1), $block.Count)
+                $body = @{
+                    schedules = $block
+                    startTime = @{ dateTime = $start.ToString('yyyy-MM-ddTHH:mm:ss'); timeZone = $Zeitzone }
+                    endTime   = @{ dateTime = $ende.ToString('yyyy-MM-ddTHH:mm:ss'); timeZone = $Zeitzone }
+                    availabilityViewInterval = 15
+                }
+                $antwort = Invoke-Graph POST '/me/calendar/getSchedule' $body $header
+                foreach ($info in @(Get-Wert $antwort 'value')) {
+                    $id = ([string](Get-Wert $info 'scheduleId')).ToLowerInvariant()
+                    $err = Get-Wert $info 'error'
+                    if ($err) { $fehler[$id] = [string](Get-Wert $err 'message'); continue }
+                    if (-not $belegt.ContainsKey($id)) { $belegt[$id] = New-Object System.Collections.Generic.List[object] }
+                    foreach ($item in @(Get-Wert $info 'scheduleItems')) {
+                        if (-not $item) { continue }
+                        if ($belegtStatus -notcontains ([string](Get-Wert $item 'status')).ToLowerInvariant()) { continue }
+                        $belegt[$id].Add([pscustomobject]@{
+                            Start = ConvertFrom-GraphZeit (Get-Wert (Get-Wert $item 'start') 'dateTime')
+                            Ende  = ConvertFrom-GraphZeit (Get-Wert (Get-Wert $item 'end') 'dateTime')
+                        })
+                    }
+                }
+            }
+            $start = $ende
+        }
+        return @{ Belegt = $belegt; Fehler = $fehler }
+    }
+    # ---- Ende gemeinsame Hilfen ----
+    function Get-TransaktionsId([string]$Text) {
+        $md5 = [Security.Cryptography.MD5]::Create()
+        try { $hash = $md5.ComputeHash([Text.Encoding]::UTF8.GetBytes($Text)) } finally { $md5.Dispose() }
+        return (New-Object Guid (, $hash)).ToString()
+    }
+    function Test-Ueberschneidung($Liste, [datetime]$Von, [datetime]$Bis) {
+        foreach ($b in $Liste) { if ($b.Start -lt $Bis -and $Von -lt $b.Ende) { return $true } }
+        return $false
+    }
+
+    try {
+        $auftrag = @'
+__DATEN__
+'@ | ConvertFrom-Json
+
+        Write-Host ''
+        Write-Host 'Terminplaner2 – Einladungen senden' -ForegroundColor Cyan
+        $termine = @($auftrag.Termine)
+        $ziel = Get-Zielordner $Ordner
+        $ergebnisPfad = Join-Path $ziel ("terminplaner2-ergebnis-{0}.json" -f $auftrag.LaufId)
+
+        # Ergebnis eines früheren Laufs übernehmen
+        $ergebnis = [ordered]@{}
+        if (Test-Path $ergebnisPfad) {
+            $alt = [IO.File]::ReadAllText($ergebnisPfad) | ConvertFrom-Json
+            foreach ($e in @($alt.Ergebnisse)) { $ergebnis[[string]$e.Id] = $e }
+            Write-Host "Früheren Lauf gefunden: $ergebnisPfad"
+        }
+        $speichern = {
+            Schreibe-Json $ergebnisPfad ([ordered]@{
+                _meta = [ordered]@{ laufId = $auftrag.LaufId; organisator = $ich.Email; erstellt = (Get-Date).ToString('yyyy-MM-ddTHH:mm:ss') }
+                Ergebnisse = [object[]]@($ergebnis.Values)
+            })
+        }
+
+        $ich = Verbinde-Graph $auftrag
+        $puffer = [int]$auftrag.PufferMinuten
+        foreach ($t in $termine) {
+            $t | Add-Member -NotePropertyName StartZeit -NotePropertyValue (ConvertFrom-Kompakt $t.Start) -Force
+            $t | Add-Member -NotePropertyName EndeZeit -NotePropertyValue ($t.StartZeit.AddMinutes([int]$t.Dauer)) -Force
+        }
+        $offen = @($termine | Where-Object { -not ($ergebnis.Contains([string]$_.Id) -and $ergebnis[[string]$_.Id].Status -eq 'GESENDET') })
+        $schon = $termine.Count - $offen.Count
+        if ($schon) { Write-Host "$schon Termine wurden bereits angelegt und werden übersprungen." }
+        if (-not $offen.Count) { Write-Host 'Nichts mehr zu tun.' -ForegroundColor Green }
+        else {
+            # Erneute Prüfung gegen die aktuellen Kalender
+            $von = ($offen | ForEach-Object { $_.StartZeit } | Measure-Object -Minimum).Minimum.Date
+            $bis = ($offen | ForEach-Object { $_.EndeZeit } | Measure-Object -Maximum).Maximum.Date.AddDays(1)
+            Write-Host 'Prüfe die Termine gegen die aktuellen Kalender ...'
+            $fb = Get-FreiBelegt (@($offen | ForEach-Object { $_.Email }) + $ich.Email) $von $bis $auftrag.Zeitzone ([bool]$auftrag.VorlaeufigGiltAlsBelegt)
+            $frei = New-Object System.Collections.Generic.List[object]
+            foreach ($t in $offen) {
+                $grund = @()
+                if ($t.StartZeit -le (Get-Date)) { $grund += 'liegt in der Vergangenheit' }
+                if ($t.StartZeit.DayOfWeek -in 'Saturday', 'Sunday') { $grund += 'Wochenende' }
+                $e = ([string]$t.Email).ToLowerInvariant()
+                if (-not $auftrag.Erzwingen) {
+                    if (Test-Ueberschneidung $fb.Belegt[$ich.Email] $t.StartZeit.AddMinutes(-$puffer) $t.EndeZeit.AddMinutes($puffer)) { $grund += 'du bist belegt (inkl. Puffer)' }
+                    if (-not $fb.Fehler.ContainsKey($e) -and (Test-Ueberschneidung $fb.Belegt[$e] $t.StartZeit $t.EndeZeit)) { $grund += 'Teilnehmer belegt' }
+                }
+                $zeile = '{0:ddd dd.MM.yyyy HH:mm}  {1,-28} {2}' -f $t.StartZeit, ("$($t.Vorname) $($t.Name)").Trim(), $t.Betreff
+                if ($grund.Count) {
+                    Write-Host "  KONFLIKT $zeile  ($($grund -join ', '))" -ForegroundColor Yellow
+                    $ergebnis[[string]$t.Id] = [ordered]@{ Id = $t.Id; Status = 'KONFLIKT: ' + ($grund -join '; '); EventId = '' }
+                } else {
+                    Write-Host "  OK       $zeile"
+                    $frei.Add($t)
+                }
+            }
+            & $speichern
+            Write-Host ''
+            Write-Host ("{0} Termine frei, {1} mit Konflikt." -f $frei.Count, ($offen.Count - $frei.Count))
+            if ($NurAnzeigen) { Write-Host 'Nur Anzeige (-NurAnzeigen): es wurde nichts angelegt.' }
+            elseif ($frei.Count) {
+                $los = $Ja
+                if (-not $los) { $los = (Read-Host "$($frei.Count) Einladungen jetzt senden? (j/n)") -match '^[jJyY]' }
+                if (-not $los) { Write-Host 'Abgebrochen, es wurde nichts angelegt.' }
+                else {
+                    $n = 0; $ok = 0
+                    foreach ($t in $frei) {
+                        $n++
+                        $body = [ordered]@{
+                            subject = [string]$t.Betreff
+                            body = @{ contentType = 'text'; content = [string]$t.Text }
+                            start = @{ dateTime = $t.StartZeit.ToString('yyyy-MM-ddTHH:mm:ss'); timeZone = $auftrag.Zeitzone }
+                            end   = @{ dateTime = $t.EndeZeit.ToString('yyyy-MM-ddTHH:mm:ss'); timeZone = $auftrag.Zeitzone }
+                            attendees = @(@{ emailAddress = @{ address = [string]$t.Email; name = ("$($t.Vorname) $($t.Name)").Trim() }; type = 'required' })
+                            showAs = 'busy'
+                            isReminderOn = $true
+                            reminderMinutesBeforeStart = [int]$auftrag.ErinnerungMinuten
+                            responseRequested = $true
+                            allowNewTimeProposals = $true
+                            transactionId = Get-TransaktionsId ("{0}|{1}|{2}" -f ([string]$t.Email).ToLowerInvariant(), $t.StartZeit.ToString('s'), $t.Betreff)
+                        }
+                        if ($auftrag.Kategorie) { $body.categories = @([string]$auftrag.Kategorie) }
+                        if ($auftrag.TeamsBesprechung) { $body.isOnlineMeeting = $true; $body.onlineMeetingProvider = 'teamsForBusiness' }
+                        try {
+                            $antwort = Invoke-Graph POST '/me/events' $body
+                            $ergebnis[[string]$t.Id] = [ordered]@{ Id = $t.Id; Status = 'GESENDET'; EventId = [string](Get-Wert $antwort 'id') }
+                            $ok++
+                            Write-Host ("  [{0}/{1}] gesendet: {2:dd.MM.yyyy HH:mm} {3} {4}" -f $n, $frei.Count, $t.StartZeit, $t.Vorname, $t.Name) -ForegroundColor Green
+                        } catch {
+                            $ergebnis[[string]$t.Id] = [ordered]@{ Id = $t.Id; Status = 'FEHLER: ' + $_.Exception.Message; EventId = '' }
+                            Write-Host ("  [{0}/{1}] FEHLER: {2}" -f $n, $frei.Count, $_.Exception.Message) -ForegroundColor Red
+                        }
+                        & $speichern
+                    }
+                    Write-Host ''
+                    Write-Host "$ok von $($frei.Count) Einladungen gesendet." -ForegroundColor Green
+                }
+            }
+        }
+        if (Test-Path $ergebnisPfad) {
+            Write-Host "Ergebnis: $ergebnisPfad"
+            Write-Host 'Ziehe diese Datei in Terminplaner2 (Schritt 5 "Senden"), damit die Vorschau den Stand zeigt.'
+        }
+    } catch {
+        Write-Host ''
+        Write-Host "Fehler: $($_.Exception.Message)" -ForegroundColor Red
+    }
+    if (-not $OhnePause) { [void](Read-Host 'Enter drücken zum Schließen') }
+} @args
+</script>
+  <script>
+/* Terminplaner2 – Planungslogik ohne Oberfläche. Läuft im Browser und in Node (Tests). */
+'use strict';
+
+const T2 = (() => {
+  const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+  const TAGE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+  const WERKTAGE = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag'];
+  const VARIABLEN = ['Monat', 'MonatZahl', 'Jahr', 'Datum', 'Uhrzeit', 'Wochentag', 'Vorname', 'Name', 'Email'];
+  const LAENDER = ['BW', 'BY', 'BE', 'BB', 'HB', 'HH', 'HE', 'MV', 'NI', 'NW', 'RP', 'SL', 'SN', 'ST', 'SH', 'TH', 'DE'];
+  const SPALTEN = ['Aktion', 'Status', 'Periode', 'Datum', 'Wochentag', 'Start', 'Ende', 'Vorname', 'Name', 'Email', 'Betreff', 'Hinweis', 'EventId'];
+  const WT_ALIAS = {
+    montag: 1, monday: 1, mo: 1, dienstag: 2, tuesday: 2, di: 2, mittwoch: 3, wednesday: 3, mi: 3,
+    donnerstag: 4, thursday: 4, do: 4, freitag: 5, friday: 5, fr: 5, samstag: 6, saturday: 6, sa: 6, sonntag: 0, sunday: 0, so: 0
+  };
+  const MIN = 60000;
+
+  // ---------- Datum und Zeit (Wanduhrzeit der konfigurierten Zeitzone) ----------
+  const z2 = (n) => String(n).padStart(2, '0');
+  const tagKey = (d) => `${d.getFullYear()}-${z2(d.getMonth() + 1)}-${z2(d.getDate())}`;
+  const datumDe = (d) => `${z2(d.getDate())}.${z2(d.getMonth() + 1)}.${d.getFullYear()}`;
+  const uhr = (d) => `${z2(d.getHours())}:${z2(d.getMinutes())}`;
+  const nurTag = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const plusTage = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, d.getHours(), d.getMinutes());
+  const plusMin = (d, n) => new Date(d.getTime() + n * MIN);
+
+  function parseDatum(s) {
+    if (s instanceof Date) return nurTag(s);
+    s = String(s ?? '').trim();
+    let m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ].*)?$/.exec(s);
+    if (m) return gueltig(+m[1], +m[2], +m[3]);
+    m = /^(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})$/.exec(s);
+    if (m) return gueltig(m[3].length === 2 ? 2000 + +m[3] : +m[3], +m[2], +m[1]);
+    return null;
+  }
+  function gueltig(j, mo, t) {
+    const d = new Date(j, mo - 1, t);
+    return d.getFullYear() === j && d.getMonth() === mo - 1 && d.getDate() === t ? d : null;
+  }
+  function parseUhr(s) {
+    const m = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(String(s ?? '').trim());
+    if (!m || +m[1] > 23 || +m[2] > 59) return null;
+    return +m[1] * 60 + +m[2];
+  }
+  function parseZeit(s) {
+    // 'yyyy-MM-ddTHH:mm[:ss[.fffffff]]' als Wanduhrzeit
+    const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(String(s ?? ''));
+    return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : null;
+  }
+  const mitUhr = (tag, minuten) => new Date(tag.getFullYear(), tag.getMonth(), tag.getDate(), Math.floor(minuten / 60), minuten % 60);
+
+  // ---------- Feiertage ----------
+  function ostersonntag(j) {
+    const a = j % 19, b = Math.floor(j / 100), c = j % 100, d = Math.floor(b / 4), e = b % 4;
+    const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const monat = Math.floor((h + l - 7 * m + 114) / 31), tag = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(j, monat - 1, tag);
+  }
+  function feiertage(j, land) {
+    land = String(land || '').toUpperCase();
+    if (!LAENDER.includes(land)) throw new Error(`Unbekanntes Bundesland '${land}'`);
+    const o = ostersonntag(j);
+    const f = (m, t) => new Date(j, m - 1, t);
+    const l = [];
+    const neu = (d, n) => l.push({ datum: d, name: n });
+    neu(f(1, 1), 'Neujahr'); neu(plusTage(o, -2), 'Karfreitag'); neu(plusTage(o, 1), 'Ostermontag');
+    neu(f(5, 1), 'Tag der Arbeit'); neu(plusTage(o, 39), 'Christi Himmelfahrt'); neu(plusTage(o, 50), 'Pfingstmontag');
+    neu(f(10, 3), 'Tag der Deutschen Einheit'); neu(f(12, 25), '1. Weihnachtstag'); neu(f(12, 26), '2. Weihnachtstag');
+    if (['BW', 'BY', 'ST'].includes(land)) neu(f(1, 6), 'Heilige Drei Könige');
+    if ((land === 'BE' && j >= 2019) || (land === 'MV' && j >= 2023)) neu(f(3, 8), 'Internationaler Frauentag');
+    if (land === 'BB') { neu(o, 'Ostersonntag'); neu(plusTage(o, 49), 'Pfingstsonntag'); }
+    if (['BW', 'BY', 'HE', 'NW', 'RP', 'SL'].includes(land)) neu(plusTage(o, 60), 'Fronleichnam');
+    if (land === 'SL') neu(f(8, 15), 'Mariä Himmelfahrt');
+    if (land === 'TH' && j >= 2019) neu(f(9, 20), 'Weltkindertag');
+    if (['BB', 'MV', 'SN', 'ST', 'TH'].includes(land) || (['HB', 'HH', 'NI', 'SH'].includes(land) && j >= 2018)) neu(f(10, 31), 'Reformationstag');
+    if (['BW', 'BY', 'NW', 'RP', 'SL'].includes(land)) neu(f(11, 1), 'Allerheiligen');
+    if (land === 'SN') { let d = f(11, 22); while (d.getDay() !== 3) d = plusTage(d, -1); neu(d, 'Buß- und Bettag'); }
+    return l.sort((a, b) => a.datum - b.datum);
+  }
+
+  // ---------- Vorlagen ----------
+  function unbekannteVariablen(text) {
+    return [...String(text || '').matchAll(/\{([^{}]*)\}/g)].map((m) => m[1]).filter((n) => !VARIABLEN.includes(n));
+  }
+  function vorlagenWerte(t, d) {
+    return {
+      Monat: MONATE[d.getMonth()], MonatZahl: z2(d.getMonth() + 1), Jahr: String(d.getFullYear()), Datum: datumDe(d),
+      Uhrzeit: uhr(d), Wochentag: TAGE[d.getDay()], Vorname: t.Vorname || '', Name: t.Name || '', Email: t.Email || ''
+    };
+  }
+  function vorlage(text, werte) {
+    return String(text || '').replace(/\{([^{}]*)\}/g, (ganz, n) => (n in werte ? werte[n] : ganz));
+  }
+
+  // ---------- Konfiguration ----------
+  /** Prüft und normalisiert. Liefert { k, fehler: [{feld, meldung}] }; k ist null bei Fehlern. */
+  function pruefeKonfiguration(roh) {
+    const fehler = [];
+    const F = (feld, meldung) => fehler.push({ feld, meldung });
+    roh = roh || {};
+    const k = {};
+    const modus = String(roh.Modus || '').toLowerCase();
+    if (modus === 'einmalig') k.Modus = 'Einmalig';
+    else if (modus === 'monatlich') k.Modus = 'Monatlich';
+    else F('Modus', `Modus muss 'Einmalig' oder 'Monatlich' sein.`);
+    if (k.Modus === 'Einmalig') {
+      k.Von = parseDatum(roh.Einmalig?.Von); k.Bis = parseDatum(roh.Einmalig?.Bis);
+      if (!k.Von) F('Einmalig.Von', 'Startdatum fehlt.');
+      if (!k.Bis) F('Einmalig.Bis', 'Enddatum fehlt.');
+      if (k.Von && k.Bis && k.Bis < k.Von) F('Einmalig.Bis', 'Das Enddatum liegt vor dem Startdatum.');
+    }
+    if (k.Modus === 'Monatlich') {
+      k.Jahr = Number(roh.Monatlich?.Jahr); k.StartMonat = Number(roh.Monatlich?.StartMonat ?? 1); k.AnzahlMonate = Number(roh.Monatlich?.AnzahlMonate ?? 12);
+      if (!(k.Jahr >= 2000 && k.Jahr <= 2100)) F('Monatlich.Jahr', 'Jahr fehlt oder ist ungültig.');
+      if (!(k.StartMonat >= 1 && k.StartMonat <= 12)) F('Monatlich.StartMonat', 'Startmonat muss zwischen 1 und 12 liegen.');
+      if (!(k.AnzahlMonate >= 1 && k.AnzahlMonate <= 24)) F('Monatlich.AnzahlMonate', 'Anzahl Monate muss zwischen 1 und 24 liegen.');
+    }
+    const zahl = (n, std) => (roh[n] === undefined || roh[n] === null || roh[n] === '' ? std : Number(roh[n]));
+    k.DauerMinuten = zahl('DauerMinuten', 0); k.PufferMinuten = zahl('PufferMinuten', 0);
+    k.MaxTermineProTag = zahl('MaxTermineProTag', 0); k.SlotRasterMinuten = zahl('SlotRasterMinuten', 15);
+    if (!(k.DauerMinuten >= 1 && k.DauerMinuten <= 480)) F('DauerMinuten', 'Dauer muss zwischen 1 und 480 Minuten liegen.');
+    if (!(k.PufferMinuten >= 0)) F('PufferMinuten', 'Puffer darf nicht negativ sein.');
+    if (!(k.MaxTermineProTag >= 0)) F('MaxTermineProTag', 'Höchstzahl darf nicht negativ sein (0 = unbegrenzt).');
+    if (!(k.SlotRasterMinuten >= 5 && k.SlotRasterMinuten <= 120)) F('SlotRasterMinuten', 'Raster muss zwischen 5 und 120 Minuten liegen.');
+
+    k.Wochentage = {};
+    const wt = roh.Wochentage || {};
+    if (!Object.keys(wt).length) F('Wochentage', 'Mindestens ein Wochentag mit frühestem und spätestem Start ist nötig.');
+    for (const [name, w] of Object.entries(wt)) {
+      const tag = WT_ALIAS[name.trim().toLowerCase()];
+      if (tag === undefined) { F('Wochentage', `'${name}' ist kein Wochentag.`); continue; }
+      if (tag === 0 || tag === 6) { F('Wochentage', `'${name}' ist Wochenende. Termine am Wochenende sind nicht erlaubt.`); continue; }
+      const fr = parseUhr(w?.FruehesterStart), sp = parseUhr(w?.SpaetesterStart);
+      if (fr === null || sp === null) { F(`Wochentage.${name}`, `${name}: frühesten und spätesten Start als HH:mm angeben.`); continue; }
+      if (sp < fr) { F(`Wochentage.${name}`, `${name}: spätester Start liegt vor dem frühesten.`); continue; }
+      if (sp + k.DauerMinuten > 24 * 60) { F(`Wochentage.${name}`, `${name}: Termin würde nach Mitternacht enden.`); continue; }
+      k.Wochentage[tag] = { frueh: fr, spaet: sp };
+    }
+    k.Bundesland = String(roh.Bundesland || 'DE').trim().toUpperCase();
+    if (!LAENDER.includes(k.Bundesland)) F('Bundesland', `Bundesland '${k.Bundesland}' ist unbekannt.`);
+    k.Sperrtage = new Set();
+    for (const s of roh.ZusaetzlicheSperrtage || []) {
+      const d = parseDatum(s); if (d) k.Sperrtage.add(tagKey(d)); else F('ZusaetzlicheSperrtage', `'${s}' ist kein Datum.`);
+    }
+    const vert = String(roh.Verteilung || 'Gleichmaessig').toLowerCase();
+    if (/^gleichm(ae|ä)(ss|ß)ig$/.test(vert)) k.Verteilung = 'Gleichmaessig';
+    else if (/^fr(ue|ü)hestm(oe|ö)glich$/.test(vert)) k.Verteilung = 'FruehestMoeglich';
+    else F('Verteilung', `Verteilung muss 'Gleichmaessig' oder 'FruehestMoeglich' sein.`);
+    k.VorlaeufigGiltAlsBelegt = roh.VorlaeufigGiltAlsBelegt !== false;
+    k.Zeitzone = roh.Zeitzone || 'W. Europe Standard Time';
+    k.TeamsBesprechung = roh.TeamsBesprechung !== false;
+    k.Kategorie = roh.Kategorie ?? 'Terminplaner';
+    k.ErinnerungMinuten = zahl('ErinnerungMinuten', 15);
+    k.ClientId = roh.ClientId || null; k.TenantId = roh.TenantId || null;
+    k.Betreff = String(roh.Betreff || ''); k.Text = String(roh.Text || '');
+    if (!k.Betreff.trim()) F('Betreff', 'Betreff fehlt.');
+    for (const feld of ['Betreff', 'Text']) {
+      const u = unbekannteVariablen(k[feld]);
+      if (u.length) F(feld, `Unbekannte Variable(n) ${u.map((x) => `{${x}}`).join(', ')}.`);
+    }
+    return { k: fehler.length ? null : k, fehler };
+  }
+
+  function perioden(k, jetzt) {
+    const l = [];
+    if (k.Modus === 'Einmalig') l.push({ bez: 'Einmalig', von: k.Von, bis: k.Bis });
+    else for (let i = 0; i < k.AnzahlMonate; i++) {
+      const von = new Date(k.Jahr, k.StartMonat - 1 + i, 1);
+      l.push({ bez: `${von.getFullYear()}-${z2(von.getMonth() + 1)}`, von, bis: new Date(von.getFullYear(), von.getMonth() + 1, 0) });
+    }
+    return l.filter((p) => p.bis >= nurTag(jetzt));
+  }
+  /** Gesamter Zeitraum, für den Kalenderdaten gebraucht werden: [von, bis) */
+  function zeitraum(k, jetzt) {
+    const p = perioden(k, jetzt);
+    if (!p.length) return null;
+    const von = p[0].von < nurTag(jetzt) ? nurTag(jetzt) : p[0].von;
+    return { von, bis: plusTage(p[p.length - 1].bis, 1), perioden: p };
+  }
+
+  // ---------- Kalenderdaten ----------
+  /** Liest die JSON-Ausgabe des Kalender-Skripts. */
+  function leseKalender(obj) {
+    if (!obj || typeof obj !== 'object') throw new Error('Keine Kalenderdaten.');
+    const meta = obj._meta || {};
+    const belegt = {};
+    const ohne = (obj.OhneVerfuegbarkeit || []).map((e) => String(e).toLowerCase());
+    for (const [schluessel, liste] of Object.entries(obj)) {
+      if (schluessel === '_meta' || schluessel === 'OhneVerfuegbarkeit') continue;
+      belegt[schluessel.toLowerCase()] = (Array.isArray(liste) ? liste : []).map((i) => ({ start: parseZeit(i.Start), ende: parseZeit(i.Ende) }))
+        .filter((i) => i.start && i.ende && i.ende > i.start);
+    }
+    return {
+      organisator: String(meta.organisator || '').toLowerCase(), name: meta.name || '',
+      von: parseDatum(meta.von), bis: parseDatum(meta.bis), erstellt: meta.erstellt || '', demo: !!meta.demo, belegt, ohne
+    };
+  }
+
+  // ---------- Planung ----------
+  function kontext(k, kal, jetzt) {
+    const ctx = { k, org: kal.organisator, jetzt, index: new Map(), tage: new Map(), feiertage: new Map(), jahre: new Set(), unbekannt: new Set(kal.ohne), bekannt: new Set(Object.keys(kal.belegt)) };
+    for (const [email, liste] of Object.entries(kal.belegt)) for (const i of liste) belege(ctx, email, i.start, i.ende);
+    return ctx;
+  }
+  function belege(ctx, email, s, e) {
+    email = email.toLowerCase();
+    for (let t = nurTag(s); t < e; t = plusTage(t, 1)) {
+      const key = `${email}|${tagKey(t)}`;
+      if (!ctx.index.has(key)) ctx.index.set(key, []);
+      ctx.index.get(key).push([s.getTime(), e.getTime()]);
+    }
+  }
+  function frei(ctx, email, s, e) {
+    email = email.toLowerCase();
+    const a = s.getTime(), b = e.getTime();
+    for (let t = nurTag(s); t < e; t = plusTage(t, 1)) {
+      const l = ctx.index.get(`${email}|${tagKey(t)}`);
+      if (l) for (const [x, y] of l) if (x < b && a < y) return false;
+    }
+    return true;
+  }
+  function sperrgrund(ctx, d) {
+    const w = d.getDay();
+    if (w === 0 || w === 6) return 'Wochenende';
+    if (!ctx.k.Wochentage[w]) return `${TAGE[w]} ist kein erlaubter Wochentag`;
+    if (!ctx.jahre.has(d.getFullYear())) {
+      for (const f of feiertage(d.getFullYear(), ctx.k.Bundesland)) ctx.feiertage.set(tagKey(f.datum), f.name);
+      ctx.jahre.add(d.getFullYear());
+    }
+    const key = tagKey(d);
+    if (ctx.feiertage.has(key)) return `Feiertag (${ctx.feiertage.get(key)})`;
+    if (ctx.k.Sperrtage.has(key)) return 'Sperrtag';
+    return null;
+  }
+  /** Teilnehmer ohne Frei/Belegt: im Abzug als nicht verfügbar markiert oder gar nicht enthalten. */
+  const ohneKalender = (ctx, email) => ctx.unbekannt.has(email.toLowerCase()) || !ctx.bekannt.has(email.toLowerCase());
+
+  function pruefeSlot(ctx, start, email) {
+    const k = ctx.k, v = [];
+    const ende = plusMin(start, k.DauerMinuten);
+    if (start <= ctx.jetzt) v.push('Termin liegt in der Vergangenheit');
+    const g = sperrgrund(ctx, start);
+    if (g) v.push(g);
+    else {
+      const f = k.Wochentage[start.getDay()], m = start.getHours() * 60 + start.getMinutes();
+      if (m < f.frueh || m > f.spaet) v.push(`Start außerhalb ${hhmm(f.frueh)}–${hhmm(f.spaet)}`);
+    }
+    if (k.MaxTermineProTag > 0 && (ctx.tage.get(tagKey(start)) || 0) >= k.MaxTermineProTag) v.push(`Tageslimit von ${k.MaxTermineProTag} Terminen erreicht`);
+    if (!frei(ctx, ctx.org, plusMin(start, -k.PufferMinuten), plusMin(ende, k.PufferMinuten))) v.push('Organisator belegt (inkl. Puffer)');
+    if (!ohneKalender(ctx, email) && !frei(ctx, email, start, ende)) v.push('Teilnehmer belegt');
+    return v;
+  }
+  const hhmm = (m) => `${z2(Math.floor(m / 60))}:${z2(m % 60)}`;
+  function vormerken(ctx, start, email) {
+    const ende = plusMin(start, ctx.k.DauerMinuten);
+    belege(ctx, ctx.org, start, ende);
+    if (email.toLowerCase() !== ctx.org) belege(ctx, email, start, ende);
+    const key = tagKey(start); ctx.tage.set(key, (ctx.tage.get(key) || 0) + 1);
+  }
+
+  function zeile(t, periode, start, k, status, hinweis) {
+    const z = { Aktion: 'senden', Status: status, Periode: periode, Datum: '', Wochentag: '', Start: '', Ende: '', Vorname: t.Vorname, Name: t.Name, Email: t.Email, Betreff: '', Hinweis: hinweis || '', EventId: '' };
+    if (start) {
+      z.Datum = datumDe(start); z.Wochentag = TAGE[start.getDay()]; z.Start = uhr(start); z.Ende = uhr(plusMin(start, k.DauerMinuten));
+      z.Betreff = vorlage(k.Betreff, vorlagenWerte(t, start));
+    } else z.Aktion = 'weglassen';
+    return z;
+  }
+
+  /** Plant je Teilnehmer und Zeitraum einen Termin. */
+  function plane(k, kal, teilnehmer, jetzt) {
+    const ctx = kontext(k, kal, jetzt);
+    const zeilen = [];
+    for (const p of perioden(k, jetzt)) {
+      const tage = [];
+      for (let d = p.von < nurTag(jetzt) ? nurTag(jetzt) : p.von; d <= p.bis; d = plusTage(d, 1)) if (!sperrgrund(ctx, d)) tage.push(d);
+      for (const t of teilnehmer) {
+        const ohne = ohneKalender(ctx, t.Email);
+        const hinweis = ohne ? 'Frei/Belegt des Teilnehmers nicht verfügbar, nur eigener Kalender geprüft' : '';
+        if (!tage.length) { zeilen.push(zeile(t, p.bez, null, k, 'KEIN_SLOT', 'Keine erlaubten Tage im Zeitraum (Wochentage, Feiertage, Sperrtage, Vergangenheit)')); continue; }
+        const reihe = k.Verteilung === 'Gleichmaessig'
+          ? [...tage].sort((a, b) => (ctx.tage.get(tagKey(a)) || 0) - (ctx.tage.get(tagKey(b)) || 0) || a - b) : tage;
+        let gefunden = null, nLimit = 0, nOrg = 0, nTn = 0;
+        for (const d of reihe) {
+          if (k.MaxTermineProTag > 0 && (ctx.tage.get(tagKey(d)) || 0) >= k.MaxTermineProTag) { nLimit++; continue; }
+          const f = k.Wochentage[d.getDay()];
+          for (let m = f.frueh; m <= f.spaet; m += k.SlotRasterMinuten) {
+            const s = mitUhr(d, m);
+            if (s <= jetzt) continue;
+            const e = plusMin(s, k.DauerMinuten);
+            if (!frei(ctx, ctx.org, plusMin(s, -k.PufferMinuten), plusMin(e, k.PufferMinuten))) { nOrg++; continue; }
+            if (!ohne && !frei(ctx, t.Email, s, e)) { nTn++; continue; }
+            gefunden = s; break;
+          }
+          if (gefunden) break;
+        }
+        if (gefunden) { vormerken(ctx, gefunden, t.Email); zeilen.push(zeile(t, p.bez, gefunden, k, 'GEPLANT', hinweis)); }
+        else {
+          const teile = [];
+          if (nOrg) teile.push(`${nOrg} Slots Organisator belegt`);
+          if (nTn) teile.push(`${nTn} Slots Teilnehmer belegt`);
+          if (nLimit) teile.push(`${nLimit} Tage am Tageslimit`);
+          let g = 'Kein gemeinsamer freier Slot' + (teile.length ? ': ' + teile.join(', ') : '');
+          if (hinweis) g += '. ' + hinweis;
+          zeilen.push(zeile(t, p.bez, null, k, 'KEIN_SLOT', g));
+        }
+      }
+    }
+    return zeilen;
+  }
+
+  const startVon = (z) => { const d = parseDatum(z.Datum), m = parseUhr(z.Start); return d && m !== null ? mitUhr(d, m) : null; };
+  const zumSenden = (z) => String(z.Aktion).toLowerCase() === 'senden' && !z.EventId && z.Datum && z.Start;
+
+  /**
+   * Prüft alle Zeilen zum Senden erneut gegen Kalender und Regeln (in zeitlicher Reihenfolge).
+   * Setzt Status KONFLIKT/FEHLER bzw. GEPLANT. Liefert die zulässigen Zeilen.
+   */
+  function pruefeZeilen(k, kal, zeilen, jetzt, erzwingen = false) {
+    const ctx = kontext(k, kal, jetzt);
+    for (const z of zeilen) if (z.EventId) { const d = parseDatum(z.Datum); if (d) ctx.tage.set(tagKey(d), (ctx.tage.get(tagKey(d)) || 0) + 1); }
+    const auftrag = [];
+    for (const z of zeilen.filter(zumSenden)) {
+      const s = startVon(z);
+      if (!s) { z.Status = `FEHLER: Datum '${z.Datum}' oder Start '${z.Start}' unlesbar`; continue; }
+      if (!/^[^@\s;,<>"]+@[^@\s;,<>"]+\.[^@\s;,<>"]{2,}$/.test(z.Email)) { z.Status = 'FEHLER: ungültige E-Mail'; continue; }
+      auftrag.push({ z, s });
+    }
+    auftrag.sort((a, b) => a.s - b.s);
+    const ok = [];
+    for (const { z, s } of auftrag) {
+      if (s.getDay() === 0 || s.getDay() === 6) { z.Status = 'KONFLIKT: Wochenende'; continue; }
+      const v = pruefeSlot(ctx, s, z.Email);
+      if (v.length && !erzwingen) { z.Status = 'KONFLIKT: ' + v.join('; '); continue; }
+      vormerken(ctx, s, z.Email);
+      if (/^(KONFLIKT|FEHLER|KEIN_SLOT)/.test(z.Status || '')) z.Status = 'GEPLANT';
+      ok.push(z);
+    }
+    return ok;
+  }
+
+  // ---------- CSV ----------
+  function dekodiere(bytes) {
+    bytes = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    if (bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) return new TextDecoder('utf-8').decode(bytes.subarray(3));
+    if (bytes[0] === 0xFF && bytes[1] === 0xFE) return new TextDecoder('utf-16le').decode(bytes.subarray(2));
+    if (bytes[0] === 0xFE && bytes[1] === 0xFF) return new TextDecoder('utf-16be').decode(bytes.subarray(2));
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+    catch (e) { return new TextDecoder('windows-1252').decode(bytes); }
+  }
+  function parseCsv(text) {
+    let zeilen = String(text).replace(/^﻿/, '').split(/\r?\n/);
+    let trenn;
+    const erste = zeilen.findIndex((z) => z.trim() !== '');
+    if (erste < 0) return [];
+    zeilen = zeilen.slice(erste);
+    const sep = /^sep=(.)$/.exec(zeilen[0]);
+    if (sep) { trenn = sep[1]; zeilen = zeilen.slice(1); }
+    else {
+      const kopf = zeilen[0], zaehle = (c) => kopf.split(c).length - 1;
+      trenn = [';', ',', '\t'].reduce((best, c) => (zaehle(c) > zaehle(best) ? c : best), ';');
+    }
+    const text2 = zeilen.join('\n');
+    const reihen = []; let feld = '', reihe = [], inQ = false;
+    for (let i = 0; i < text2.length; i++) {
+      const c = text2[i];
+      if (inQ) {
+        if (c === '"') { if (text2[i + 1] === '"') { feld += '"'; i++; } else inQ = false; }
+        else feld += c;
+      } else if (c === '"') inQ = true;
+      else if (c === trenn) { reihe.push(feld); feld = ''; }
+      else if (c === '\n') { reihe.push(feld); reihen.push(reihe); reihe = []; feld = ''; }
+      else feld += c;
+    }
+    reihe.push(feld); reihen.push(reihe);
+    const nichtLeer = reihen.filter((r) => r.some((f) => f.trim() !== '') && !/^#TYPE/.test(r[0]));
+    if (!nichtLeer.length) return [];
+    const kopf = nichtLeer[0].map((h) => h.trim());
+    return nichtLeer.slice(1).map((r) => Object.fromEntries(kopf.map((h, i) => [h, (r[i] ?? '').trim()])));
+  }
+  const ALIAS = {
+    name: 'Name', nachname: 'Name', lastname: 'Name', surname: 'Name', vorname: 'Vorname', firstname: 'Vorname', givenname: 'Vorname',
+    email: 'Email', 'e-mail': 'Email', mail: 'Email', emailadresse: 'Email', 'e-mail-adresse': 'Email', 'e-mailadresse': 'Email'
+  };
+  const emailOk = (e) => /^[^@\s;,<>"]+@[^@\s;,<>"]+\.[^@\s;,<>"]{2,}$/.test(e);
+  /** Teilnehmerliste lesen. Liefert { teilnehmer, warnungen }. */
+  function leseTeilnehmer(bytes, eigeneEmail) {
+    const reihen = parseCsv(dekodiere(bytes));
+    if (!reihen.length) throw new Error('Die Teilnehmerliste ist leer.');
+    const zu = {};
+    for (const h of Object.keys(reihen[0])) { const n = ALIAS[h.toLowerCase().replace(/\s/g, '')]; if (n) zu[n] = h; }
+    const fehlt = ['Name', 'Vorname', 'Email'].filter((s) => !zu[s]);
+    if (fehlt.length) throw new Error(`Spalte(n) ${fehlt.join(', ')} fehlen. Gefunden: ${Object.keys(reihen[0]).join(', ')}`);
+    const gesehen = new Set(), teilnehmer = [], warnungen = [];
+    reihen.forEach((r, i) => {
+      const nr = i + 2, t = { Name: r[zu.Name] || '', Vorname: r[zu.Vorname] || '', Email: r[zu.Email] || '' };
+      if (!t.Name && !t.Vorname && !t.Email) return;
+      const e = t.Email.toLowerCase();
+      if (!emailOk(t.Email)) warnungen.push(`Zeile ${nr}: ungültige E-Mail '${t.Email}' (${t.Vorname} ${t.Name}), übersprungen.`);
+      else if (eigeneEmail && e === eigeneEmail.toLowerCase()) warnungen.push(`Zeile ${nr}: '${t.Email}' ist deine eigene Adresse, übersprungen.`);
+      else if (gesehen.has(e)) warnungen.push(`Zeile ${nr}: '${t.Email}' kommt doppelt vor, übersprungen.`);
+      else { gesehen.add(e); teilnehmer.push(t); }
+    });
+    if (!teilnehmer.length) throw new Error('Die Teilnehmerliste enthält keine gültigen Einträge.');
+    return { teilnehmer, warnungen };
+  }
+  function vorschauCsv(zeilen) {
+    const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    return '﻿' + [SPALTEN.map(q).join(';'), ...zeilen.map((z) => SPALTEN.map((s) => q(z[s])).join(';'))].join('\r\n') + '\r\n';
+  }
+  function leseVorschau(bytes) {
+    return parseCsv(dekodiere(bytes)).map((r) => {
+      const z = {};
+      for (const s of SPALTEN) { const h = Object.keys(r).find((x) => x.replace(/"/g, '').trim() === s); z[s] = h ? r[h] : ''; }
+      return z;
+    });
+  }
+
+  // ---------- Daten für die PowerShell-Skripte ----------
+  const kompakt = (d) => `${d.getFullYear()}${z2(d.getMonth() + 1)}${z2(d.getDate())}`;
+  function kalenderAuftrag(k, teilnehmer, jetzt) {
+    const zr = zeitraum(k, jetzt);
+    if (!zr) throw new Error('Alle Zeiträume der Konfiguration liegen in der Vergangenheit.');
+    return {
+      Von: kompakt(zr.von), Bis: kompakt(zr.bis), Zeitzone: k.Zeitzone, VorlaeufigGiltAlsBelegt: k.VorlaeufigGiltAlsBelegt,
+      ClientId: k.ClientId, TenantId: k.TenantId, Emails: teilnehmer.map((t) => t.Email)
+    };
+  }
+  function sendeAuftrag(k, zeilen, laufId) {
+    return {
+      LaufId: laufId, Zeitzone: k.Zeitzone, TeamsBesprechung: k.TeamsBesprechung, Kategorie: k.Kategorie || '',
+      ErinnerungMinuten: k.ErinnerungMinuten, PufferMinuten: k.PufferMinuten, VorlaeufigGiltAlsBelegt: k.VorlaeufigGiltAlsBelegt,
+      ClientId: k.ClientId, TenantId: k.TenantId,
+      Termine: zeilen.map((z) => {
+        const s = startVon(z);
+        return {
+          Id: z.Id, Email: z.Email, Vorname: z.Vorname, Name: z.Name,
+          Start: `${kompakt(s)}${z2(s.getHours())}${z2(s.getMinutes())}`, Dauer: k.DauerMinuten,
+          Betreff: z.Betreff || vorlage(k.Betreff, vorlagenWerte(z, s)), Text: vorlage(k.Text, vorlagenWerte(z, s))
+        };
+      })
+    };
+  }
+
+  return {
+    MONATE, TAGE, WERKTAGE, VARIABLEN, LAENDER, SPALTEN,
+    parseDatum, parseUhr, parseZeit, tagKey, datumDe, uhr, plusTage, plusMin, mitUhr, nurTag,
+    ostersonntag, feiertage, unbekannteVariablen, vorlagenWerte, vorlage,
+    pruefeKonfiguration, perioden, zeitraum, leseKalender, plane, pruefeZeilen, pruefeSlot, kontext, startVon, zumSenden,
+    dekodiere, parseCsv, leseTeilnehmer, vorschauCsv, leseVorschau, kalenderAuftrag, sendeAuftrag
+  };
+})();
+
+if (typeof module !== 'undefined') module.exports = T2;
+</script>
+  <script>
+/* Terminplaner2 – Oberfläche. Läuft komplett im Browser; Microsoft 365 wird über erzeugte PowerShell-Skripte angesprochen. */
+'use strict';
+
+const SPEICHER = 'terminplaner2.v1';
+const SPEICHER_KALENDER = 'terminplaner2.kalender.v1';
+const { MONATE, TAGE, WERKTAGE, VARIABLEN } = T2;
+const LAENDER = [
+  ['DE', 'Nur bundesweite Feiertage'], ['BW', 'Baden-Württemberg'], ['BY', 'Bayern'], ['BE', 'Berlin'], ['BB', 'Brandenburg'],
+  ['HB', 'Bremen'], ['HH', 'Hamburg'], ['HE', 'Hessen'], ['MV', 'Mecklenburg-Vorpommern'], ['NI', 'Niedersachsen'],
+  ['NW', 'Nordrhein-Westfalen'], ['RP', 'Rheinland-Pfalz'], ['SL', 'Saarland'], ['SN', 'Sachsen'], ['ST', 'Sachsen-Anhalt'],
+  ['SH', 'Schleswig-Holstein'], ['TH', 'Thüringen']
+];
+
+const $ = (id) => document.getElementById(id);
+const jetzt = () => new Date();
+
+let zustand = ladeZustand();
+let kalenderRoh = ladeKalender();      // Inhalt der Kalender-JSON
+let kalender = null;                   // gelesene Form (T2.leseKalender)
+let simulationLaeuft = false;
+let stoppAngefordert = false;
+
+// ---------- Zustand ----------
+function standardKonfiguration() {
+  const heute = new Date();
+  const naechsterMonat = new Date(heute.getFullYear(), heute.getMonth() + 1, 1);
+  const montag = new Date(heute);
+  montag.setDate(heute.getDate() + ((8 - heute.getDay()) % 7 || 7));
+  const bis = new Date(montag); bis.setDate(montag.getDate() + 11);
+  return {
+    Modus: 'Monatlich',
+    Einmalig: { Von: T2.tagKey(montag), Bis: T2.tagKey(bis) },
+    Monatlich: { Jahr: naechsterMonat.getFullYear(), StartMonat: naechsterMonat.getMonth() + 1, AnzahlMonate: 12 },
+    DauerMinuten: 30, PufferMinuten: 15, MaxTermineProTag: 4, SlotRasterMinuten: 15,
+    Wochentage: {
+      Montag: { FruehesterStart: '09:00', SpaetesterStart: '15:00' },
+      Mittwoch: { FruehesterStart: '13:00', SpaetesterStart: '16:00' },
+      Donnerstag: { FruehesterStart: '09:00', SpaetesterStart: '15:00' }
+    },
+    Bundesland: 'NW', ZusaetzlicheSperrtage: [],
+    Verteilung: 'Gleichmaessig', VorlaeufigGiltAlsBelegt: true, Zeitzone: 'W. Europe Standard Time',
+    Betreff: 'Monatsgespräch {Monat} {Jahr} – {Vorname} {Name}',
+    Text: 'Hallo {Vorname},\n\nhier ist unser Monatsgespräch für {Monat} {Jahr} am {Wochentag}, {Datum} um {Uhrzeit} Uhr.\nPasst der Termin nicht, schlag gern eine andere Zeit vor.\n\nViele Grüße',
+    TeamsBesprechung: true, Kategorie: 'Terminplaner', ErinnerungMinuten: 15, ClientId: null, TenantId: null
+  };
+}
+function leererZustand() {
+  return { konfiguration: standardKonfiguration(), teilnehmer: [], warnungen: [], zeilen: [], hinweise: [], tab: 'konfiguration', laufId: '' };
+}
+function ladeZustand() {
+  try {
+    const z = JSON.parse(localStorage.getItem(SPEICHER));
+    if (z && z.konfiguration) return Object.assign(leererZustand(), z);
+  } catch (e) { /* neu anfangen */ }
+  return leererZustand();
+}
+function speichere() {
+  try { localStorage.setItem(SPEICHER, JSON.stringify(zustand)); } catch (e) { /* Speicher voll oder gesperrt */ }
+}
+function ladeKalender() {
+  try { return JSON.parse(localStorage.getItem(SPEICHER_KALENDER)); } catch (e) { return null; }
+}
+function speichereKalender() {
+  try {
+    if (kalenderRoh) localStorage.setItem(SPEICHER_KALENDER, JSON.stringify(kalenderRoh));
+    else localStorage.removeItem(SPEICHER_KALENDER);
+    return true;
+  } catch (e) { return false; }
+}
+
+// ---------- Hilfen ----------
+function deZuIso(s) { const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(s || ''); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; }
+function isoZuDe(s) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? `${m[3]}.${m[2]}.${m[1]}` : ''; }
+function el(tag, attrs = {}, ...kinder) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k in e && typeof v !== 'string') e[k] = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kind of kinder.flat()) if (kind !== null && kind !== undefined) e.append(kind);
+  return e;
+}
+function herunterladen(name, inhalt, typ) {
+  const blob = new Blob([inhalt], { type: typ });
+  const a = el('a', { href: URL.createObjectURL(blob), download: name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+async function kopieren(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* Fallback */ }
+  const ta = el('textarea', { style: 'position:fixed;left:-9999px;top:0' });
+  ta.value = text; document.body.append(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  ta.remove();
+  return ok;
+}
+let meldungTimer;
+function melde(text, fehler = false) {
+  const m = $('meldung');
+  m.textContent = text; m.classList.toggle('fehler', fehler); m.hidden = false;
+  clearTimeout(meldungTimer); meldungTimer = setTimeout(() => { m.hidden = true; }, fehler ? 8000 : 4000);
+}
+function statusKlasse(s) {
+  const k = (s || '').split(':')[0].trim().toLowerCase();
+  return 'status status-' + (['geplant', 'gesendet', 'konflikt', 'fehler', 'kein_slot'].includes(k) ? k : 'geplant');
+}
+function statusText(s) {
+  const k = (s || '').split(':')[0].trim();
+  return { GEPLANT: 'Geplant', GESENDET: 'Gesendet', KONFLIKT: 'Konflikt', FEHLER: 'Fehler', KEIN_SLOT: 'Kein Termin' }[k] || k || 'Neu';
+}
+function statusDetail(s) { const i = (s || '').indexOf(':'); return i > 0 ? s.slice(i + 1).trim() : ''; }
+function stempel() { const d = new Date(); return `${T2.tagKey(d).replace(/-/g, '')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}${String(d.getSeconds()).padStart(2, '0')}`; }
+function leseJsonDatei(text) { return JSON.parse(String(text).replace(/^﻿/, '')); }
+function ablage(id, eingabe, verarbeite) {
+  const a = $(id);
+  ['dragenter', 'dragover'].forEach((t) => a.addEventListener(t, (e) => { e.preventDefault(); a.classList.add('ziehen'); }));
+  ['dragleave', 'drop'].forEach((t) => a.addEventListener(t, () => a.classList.remove('ziehen')));
+  a.addEventListener('drop', (e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) verarbeite(f); });
+  a.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $(eingabe).click(); } });
+  $(eingabe).addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) verarbeite(f); });
+}
+
+// ---------- Reiter ----------
+const REITER = ['konfiguration', 'teilnehmer', 'kalender', 'vorschau', 'senden'];
+function zeigeReiter(name) {
+  zustand.tab = name; speichere();
+  for (const r of REITER) {
+    $('tab-' + r).setAttribute('aria-selected', String(r === name));
+    $('tab-' + r).tabIndex = r === name ? 0 : -1;
+    $('schritt-' + r).hidden = r !== name;
+  }
+  if (name === 'kalender') zeichneKalender();
+  if (name === 'senden') zeichneSendenZusammenfassung();
+}
+function initReiter() {
+  REITER.forEach((r, i) => {
+    const tab = $('tab-' + r);
+    tab.addEventListener('click', () => zeigeReiter(r));
+    tab.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const n = REITER[(i + (e.key === 'ArrowRight' ? 1 : REITER.length - 1)) % REITER.length];
+      zeigeReiter(n); $('tab-' + n).focus();
+    });
+  });
+  document.querySelectorAll('[data-weiter]').forEach((b) => b.addEventListener('click', () => {
+    zeigeReiter(b.dataset.weiter); window.scrollTo({ top: 0 });
+  }));
+  zeigeReiter(REITER.includes(zustand.tab) ? zustand.tab : 'konfiguration');
+}
+
+// ---------- Konfiguration ----------
+function initKonfiguration() {
+  const monat = $('Monatlich.StartMonat');
+  MONATE.forEach((m, i) => monat.append(el('option', { value: String(i + 1) }, m)));
+  const land = $('Bundesland');
+  LAENDER.forEach(([k, n]) => land.append(el('option', { value: k }, `${n} (${k})`)));
+  const body = $('wochentage-body');
+  for (const tag of WERKTAGE) {
+    body.append(el('tr', { 'data-tag': tag },
+      el('td', {}, el('label', {}, el('input', { type: 'checkbox', class: 'wt-aktiv', 'aria-label': `${tag} aktiv` }), ' ', tag)),
+      el('td', {}, el('input', { type: 'time', class: 'wt-frueh', step: '300', 'aria-label': `${tag} frühester Start` })),
+      el('td', {}, el('input', { type: 'time', class: 'wt-spaet', step: '300', 'aria-label': `${tag} spätester Start` }))
+    ));
+  }
+  const chips = $('variablen-chips');
+  let letztesFeld = $('Betreff');
+  ['Betreff', 'Text'].forEach((id) => $(id).addEventListener('focus', () => { letztesFeld = $(id); }));
+  for (const v of VARIABLEN) {
+    chips.append(el('button', { type: 'button', class: 'var-chip', onclick: () => {
+      const f = letztesFeld; const ein = `{${v}}`;
+      const a = f.selectionStart ?? f.value.length; const b = f.selectionEnd ?? f.value.length;
+      f.value = f.value.slice(0, a) + ein + f.value.slice(b);
+      f.focus(); f.setSelectionRange(a + ein.length, a + ein.length);
+      formularGeaendert();
+    } }, `{${v}}`));
+  }
+  $('cfg-form').addEventListener('input', formularGeaendert);
+  $('cfg-form').addEventListener('change', formularGeaendert);
+  $('sperrtag-add').addEventListener('click', () => {
+    const v = $('sperrtag-neu').value; if (!v) return;
+    const liste = zustand.konfiguration.ZusaetzlicheSperrtage || [];
+    if (!liste.includes(v)) liste.push(v);
+    liste.sort(); zustand.konfiguration.ZusaetzlicheSperrtage = liste; $('sperrtag-neu').value = '';
+    zeichneSperrtage(); speichere(); pruefeKonfiguration();
+  });
+  $('cfg-speichern').addEventListener('click', () => herunterladen('config.json', JSON.stringify(zustand.konfiguration, null, 2), 'application/json'));
+  $('cfg-laden').addEventListener('change', async (e) => {
+    const datei = e.target.files[0]; e.target.value = ''; if (!datei) return;
+    try {
+      const k = leseJsonDatei(await datei.text());
+      zustand.konfiguration = Object.assign(standardKonfiguration(), k);
+      fuelleFormular(); speichere(); pruefeKonfiguration(); melde(`Konfiguration „${datei.name}“ geladen.`);
+    } catch (err) { melde('Die Datei ist keine gültige JSON-Konfiguration.', true); }
+  });
+  $('cfg-standard').addEventListener('click', () => {
+    if (!confirm('Alle Einstellungen auf Standardwerte zurücksetzen?')) return;
+    zustand.konfiguration = standardKonfiguration(); fuelleFormular(); speichere(); pruefeKonfiguration();
+  });
+  fuelleFormular();
+}
+
+function fuelleFormular() {
+  const k = zustand.konfiguration;
+  document.querySelectorAll('input[name="Modus"]').forEach((r) => { r.checked = r.value === k.Modus; });
+  document.querySelectorAll('input[name="Verteilung"]').forEach((r) => { r.checked = r.value === k.Verteilung; });
+  $('Monatlich.Jahr').value = k.Monatlich?.Jahr ?? '';
+  $('Monatlich.StartMonat').value = String(k.Monatlich?.StartMonat ?? 1);
+  $('Monatlich.AnzahlMonate').value = k.Monatlich?.AnzahlMonate ?? 12;
+  $('Einmalig.Von').value = k.Einmalig?.Von ?? '';
+  $('Einmalig.Bis').value = k.Einmalig?.Bis ?? '';
+  for (const id of ['DauerMinuten', 'PufferMinuten', 'MaxTermineProTag', 'Bundesland', 'Betreff', 'Text', 'Kategorie', 'ErinnerungMinuten', 'Zeitzone']) {
+    $(id).value = k[id] ?? '';
+  }
+  $('SlotRasterMinuten').value = String(k.SlotRasterMinuten ?? 15);
+  $('ClientId').value = k.ClientId || ''; $('TenantId').value = k.TenantId || '';
+  $('TeamsBesprechung').checked = !!k.TeamsBesprechung;
+  $('VorlaeufigGiltAlsBelegt').checked = k.VorlaeufigGiltAlsBelegt !== false;
+  const wt = k.Wochentage || {};
+  document.querySelectorAll('#wochentage-body tr').forEach((tr) => {
+    const w = wt[tr.dataset.tag];
+    tr.querySelector('.wt-aktiv').checked = !!w;
+    tr.querySelector('.wt-frueh').value = w?.FruehesterStart || '09:00';
+    tr.querySelector('.wt-spaet').value = w?.SpaetesterStart || '15:00';
+    tr.classList.toggle('inaktiv', !w);
+  });
+  zeichneSperrtage(); zeigeModusFelder(); zeichneTextVorschau();
+}
+
+function leseFormular() {
+  const k = zustand.konfiguration;
+  const zahl = (id) => { const v = $(id).value; return v === '' ? 0 : Number(v); };
+  k.Modus = document.querySelector('input[name="Modus"]:checked')?.value || 'Monatlich';
+  k.Verteilung = document.querySelector('input[name="Verteilung"]:checked')?.value || 'Gleichmaessig';
+  k.Monatlich = { Jahr: zahl('Monatlich.Jahr'), StartMonat: Number($('Monatlich.StartMonat').value), AnzahlMonate: zahl('Monatlich.AnzahlMonate') };
+  k.Einmalig = { Von: $('Einmalig.Von').value, Bis: $('Einmalig.Bis').value };
+  k.DauerMinuten = zahl('DauerMinuten'); k.PufferMinuten = zahl('PufferMinuten');
+  k.MaxTermineProTag = zahl('MaxTermineProTag'); k.SlotRasterMinuten = Number($('SlotRasterMinuten').value);
+  k.Bundesland = $('Bundesland').value; k.Betreff = $('Betreff').value; k.Text = $('Text').value;
+  k.Kategorie = $('Kategorie').value; k.ErinnerungMinuten = zahl('ErinnerungMinuten'); k.Zeitzone = $('Zeitzone').value || 'W. Europe Standard Time';
+  k.ClientId = $('ClientId').value.trim() || null; k.TenantId = $('TenantId').value.trim() || null;
+  k.TeamsBesprechung = $('TeamsBesprechung').checked; k.VorlaeufigGiltAlsBelegt = $('VorlaeufigGiltAlsBelegt').checked;
+  const wt = {};
+  document.querySelectorAll('#wochentage-body tr').forEach((tr) => {
+    const aktiv = tr.querySelector('.wt-aktiv').checked;
+    tr.classList.toggle('inaktiv', !aktiv);
+    if (aktiv) wt[tr.dataset.tag] = { FruehesterStart: tr.querySelector('.wt-frueh').value, SpaetesterStart: tr.querySelector('.wt-spaet').value };
+  });
+  k.Wochentage = wt;
+}
+
+function formularGeaendert() {
+  leseFormular(); speichere(); zeigeModusFelder(); zeichneTextVorschau(); pruefeKonfiguration();
+}
+function zeigeModusFelder() {
+  const m = zustand.konfiguration.Modus;
+  document.querySelectorAll('.nur-monatlich').forEach((e) => { e.hidden = m !== 'Monatlich'; });
+  document.querySelectorAll('.nur-einmalig').forEach((e) => { e.hidden = m !== 'Einmalig'; });
+}
+function zeichneSperrtage() {
+  const ul = $('sperrtage-liste'); ul.replaceChildren();
+  for (const d of zustand.konfiguration.ZusaetzlicheSperrtage || []) {
+    ul.append(el('li', {}, isoZuDe(d), el('button', { type: 'button', 'aria-label': `Sperrtag ${isoZuDe(d)} entfernen`, onclick: () => {
+      zustand.konfiguration.ZusaetzlicheSperrtage = zustand.konfiguration.ZusaetzlicheSperrtage.filter((x) => x !== d);
+      zeichneSperrtage(); speichere(); pruefeKonfiguration();
+    } }, '×')));
+  }
+}
+function zeichneTextVorschau() {
+  const k = zustand.konfiguration;
+  const tn = zustand.teilnehmer[0] || { Vorname: 'Anna', Name: 'Müller', Email: 'anna.mueller@firma.de' };
+  const w = T2.vorlagenWerte(tn, beispielTermin(k));
+  $('betreff-vorschau').textContent = T2.vorlage(k.Betreff, w);
+  $('text-vorschau').textContent = T2.vorlage(k.Text, w);
+}
+function beispielTermin(k) {
+  // erster erlaubter Wochentag im geplanten Zeitraum, zur frühesten Startzeit
+  let d = (k.Modus === 'Einmalig' ? T2.parseDatum(k.Einmalig?.Von) : null)
+    || (k.Monatlich?.Jahr ? new Date(k.Monatlich.Jahr, (k.Monatlich.StartMonat || 1) - 1, 1) : new Date());
+  d = new Date(d);
+  const wt = k.Wochentage || {};
+  for (let i = 0; i < 14; i++) {
+    const w = wt[TAGE[d.getDay()]];
+    if (w) { const m = T2.parseUhr(w.FruehesterStart) ?? 600; d.setHours(Math.floor(m / 60), m % 60, 0, 0); return d; }
+    d.setDate(d.getDate() + 1);
+  }
+  d.setHours(10, 0, 0, 0); return d;
+}
+
+/** Prüft die Konfiguration, markiert Felder. Liefert die normalisierte Konfiguration oder null. */
+function pruefeKonfiguration() {
+  const { k, fehler } = T2.pruefeKonfiguration(zustand.konfiguration);
+  document.querySelectorAll('.feldfehler').forEach((p) => { p.textContent = ''; });
+  document.querySelectorAll('#cfg-form [aria-invalid]').forEach((f) => f.removeAttribute('aria-invalid'));
+  const ohneFeld = [];
+  for (const f of fehler) {
+    const feld = f.feld || '';
+    const ziel = document.querySelector(`.feldfehler[data-feld="${CSS.escape(feld)}"]`)
+      || document.querySelector(`.feldfehler[data-feld="${CSS.escape(feld.split('.')[0])}"]`);
+    if (ziel) {
+      ziel.textContent = ziel.textContent ? ziel.textContent + ' ' + f.meldung : f.meldung;
+      const eingabe = $(feld) || $(feld.split('.')[0]);
+      if (eingabe && 'value' in eingabe) eingabe.setAttribute('aria-invalid', 'true');
+    } else ohneFeld.push(f.meldung);
+  }
+  const box = $('cfg-fehler');
+  box.hidden = fehler.length === 0;
+  box.replaceChildren(el('strong', {}, `Die Konfiguration hat ${fehler.length} Fehler.`),
+    ohneFeld.length ? el('ul', {}, ohneFeld.map((m) => el('li', {}, m))) : null);
+  return k;
+}
+
+// ---------- Teilnehmer ----------
+const BEISPIEL_CSV = 'Name;Vorname;Email\r\nMüller;Anna;anna.mueller@beispiel.de\r\nÖzdemir;Can;can.oezdemir@beispiel.de\r\nSchäfer;Jürgen;juergen.schaefer@beispiel.de\r\nWeiß;Lena;lena.weiss@beispiel.de\r\nKowalski;Piotr;piotr.kowalski@beispiel.de\r\n';
+function initTeilnehmer() {
+  ablage('ablage', 'tn-datei', async (f) => ladeTeilnehmer(new Uint8Array(await f.arrayBuffer()), f.name));
+  $('tn-beispiel').addEventListener('click', () => ladeTeilnehmer(new TextEncoder().encode(BEISPIEL_CSV), 'Beispielliste'));
+  $('tn-vorlage').addEventListener('click', () => herunterladen('teilnehmer.csv', '﻿Name;Vorname;Email\r\n', 'text/csv;charset=utf-8'));
+  zeichneTeilnehmer();
+}
+function ladeTeilnehmer(bytes, name) {
+  try {
+    const erg = T2.leseTeilnehmer(bytes, kalender?.organisator);
+    zustand.teilnehmer = erg.teilnehmer; zustand.warnungen = erg.warnungen;
+    speichere(); zeichneTeilnehmer(); zeichneTextVorschau(); zeichneKalender();
+    melde(`${zustand.teilnehmer.length} Teilnehmer aus „${name}“ geladen.`);
+  } catch (e) { melde(e.message, true); }
+}
+function zeichneTeilnehmer() {
+  const tb = $('tn-tabelle').querySelector('tbody'); tb.replaceChildren();
+  for (const t of zustand.teilnehmer) tb.append(el('tr', {}, el('td', {}, t.Name), el('td', {}, t.Vorname), el('td', { class: 'mono' }, t.Email)));
+  $('tn-warnungen').replaceChildren(...zustand.warnungen.map((w) => el('li', {}, w)));
+  $('tn-leer').hidden = zustand.teilnehmer.length > 0;
+  $('zaehler-teilnehmer').textContent = zustand.teilnehmer.length ? `(${zustand.teilnehmer.length})` : '';
+}
+
+// ---------- Kalender ----------
+function initKalender() {
+  ablage('kal-ablage', 'kal-datei', async (f) => {
+    try { setzeKalender(leseJsonDatei(await f.text()), f.name); } catch (e) { melde(`„${f.name}“ ist keine Kalender-Datei von Terminplaner2: ${e.message}`, true); }
+  });
+  $('kal-skript-laden').addEventListener('click', () => kalenderSkript(false));
+  $('kal-skript-kopieren').addEventListener('click', () => kalenderSkript(true));
+  $('kal-demo').addEventListener('click', () => {
+    const k = voraussetzungen(true, false); if (!k) return;
+    setzeKalender(demoKalender(k), 'Demo');
+  });
+  if (kalenderRoh) { try { kalender = T2.leseKalender(kalenderRoh); } catch (e) { kalenderRoh = null; } }
+  zeichneKalender();
+}
+function setzeKalender(roh, quelle) {
+  const k = T2.leseKalender(roh);
+  if (!k.organisator) throw new Error('Angabe zum Organisator fehlt.');
+  kalenderRoh = roh; kalender = k;
+  const dauerhaft = speichereKalender();
+  // eigene Adresse aus der Teilnehmerliste entfernen
+  const vorher = zustand.teilnehmer.length;
+  zustand.teilnehmer = zustand.teilnehmer.filter((t) => t.Email.toLowerCase() !== k.organisator);
+  if (zustand.teilnehmer.length < vorher) zustand.warnungen.push(`'${k.organisator}' ist deine eigene Adresse und wurde aus der Liste entfernt.`);
+  speichere(); zeichneTeilnehmer(); zeichneKalender();
+  melde(`Kalender geladen (${quelle}).` + (dauerhaft ? '' : ' Hinweis: zu groß zum Speichern im Browser, nach dem Neuladen erneut ablegen.'));
+}
+function abdeckung() {
+  // Warnungen: deckt der Kalender Zeitraum und Teilnehmer ab?
+  const w = [];
+  if (!kalender) return w;
+  const { k } = T2.pruefeKonfiguration(zustand.konfiguration);
+  if (k) {
+    const zr = T2.zeitraum(k, jetzt());
+    if (zr && kalender.von && kalender.bis && (zr.von < kalender.von || zr.bis > T2.plusTage(kalender.bis, 0))) {
+      w.push(`Der Kalender deckt ${T2.datumDe(kalender.von)}–${T2.datumDe(T2.plusTage(kalender.bis, -1))} ab, geplant wird ${T2.datumDe(zr.von)}–${T2.datumDe(T2.plusTage(zr.bis, -1))}. Außerhalb gelten alle als frei. Skript neu erzeugen und ausführen.`);
+    }
+  }
+  const fehlen = zustand.teilnehmer.filter((t) => !(t.Email.toLowerCase() in kalender.belegt) && !kalender.ohne.includes(t.Email.toLowerCase()));
+  if (fehlen.length) w.push(`${fehlen.length} Teilnehmer ${fehlen.length === 1 ? 'fehlt' : 'fehlen'} im Kalender (${fehlen.slice(0, 3).map((t) => t.Email).join(', ')}${fehlen.length > 3 ? ' …' : ''}). Für sie wird nur dein Kalender geprüft. Skript neu erzeugen und ausführen.`);
+  if (kalender.ohne.length) w.push(`Für ${kalender.ohne.length} Adresse${kalender.ohne.length === 1 ? '' : 'n'} lieferte Microsoft 365 kein Frei/Belegt (${kalender.ohne.slice(0, 3).join(', ')}${kalender.ohne.length > 3 ? ' …' : ''}). Für sie wird nur dein Kalender geprüft.`);
+  if (kalender.erstellt) {
+    const alter = (jetzt() - new Date(kalender.erstellt)) / 3600000;
+    if (alter > 24) w.push(`Die Kalenderdaten sind ${Math.round(alter / 24)} Tage alt. Für eine aktuelle Planung das Skript erneut ausführen.`);
+  }
+  return w;
+}
+function zeichneKalender() {
+  const chip = $('kalenderstatus');
+  $('demo-hinweis').hidden = !kalender?.demo;
+  const k = T2.pruefeKonfiguration(zustand.konfiguration).k;
+  let auftrag = 'Erst Konfiguration ohne Fehler und Teilnehmer festlegen.';
+  if (k && zustand.teilnehmer.length) {
+    const zr = T2.zeitraum(k, jetzt());
+    auftrag = zr ? `Liest Frei/Belegt für dich und ${zustand.teilnehmer.length} Teilnehmer, ${T2.datumDe(zr.von)} bis ${T2.datumDe(T2.plusTage(zr.bis, -1))}.` : 'Alle Zeiträume liegen in der Vergangenheit.';
+  }
+  $('kal-auftrag').textContent = auftrag;
+  if (!kalender) {
+    chip.textContent = 'Kein Kalender geladen'; chip.className = 'chip';
+    $('kal-stand').hidden = true; $('kal-warnungen').replaceChildren();
+    return;
+  }
+  const w = abdeckung();
+  chip.textContent = `${kalender.demo ? 'Demo-Kalender' : 'Kalender'}: ${kalender.organisator}`;
+  chip.className = 'chip ' + (w.length ? 'warn' : 'angemeldet');
+  const stand = $('kal-stand'); stand.hidden = false;
+  const zeile = (a, b) => [el('dt', {}, a), el('dd', {}, b)];
+  stand.replaceChildren(
+    ...zeile('Organisator', `${kalender.name ? kalender.name + ' ' : ''}<${kalender.organisator}>`),
+    ...zeile('Zeitraum', kalender.von && kalender.bis ? `${T2.datumDe(kalender.von)} – ${T2.datumDe(T2.plusTage(kalender.bis, -1))}` : 'unbekannt'),
+    ...zeile('Postfächer', String(Object.keys(kalender.belegt).length)),
+    ...zeile('Stand', kalender.erstellt ? kalender.erstellt.replace('T', ' ').slice(0, 16) : 'unbekannt')
+  );
+  $('kal-warnungen').replaceChildren(...w.map((x) => el('li', {}, x)));
+}
+function psSkript(id, daten) {
+  // Nicht-ASCII als \uXXXX, damit die Daten unabhängig von der Kodierung ankommen
+  const json = JSON.stringify(daten).replace(/[\u007f-￿]/g, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+  return $(id).textContent.replace(/^\s+/, '').replace('__DATEN__', () => json).replace(/\r?\n/g, '\r\n');
+}
+async function liefereSkript(name, text, kopie) {
+  if (kopie) {
+    if (await kopieren(text)) melde('Skript kopiert. PowerShell öffnen, mit Rechtsklick einfügen und Enter drücken.');
+    else melde('Kopieren nicht möglich. Bitte „Skript herunterladen“ verwenden.', true);
+  } else {
+    herunterladen(name, '﻿' + text, 'text/plain;charset=utf-8');
+    melde(`„${name}“ gespeichert. Im Download-Ordner per Rechtsklick „Mit PowerShell ausführen“.`);
+  }
+}
+function kalenderSkript(kopie) {
+  const k = voraussetzungen(true, false); if (!k) return;
+  let daten;
+  try { daten = T2.kalenderAuftrag(k, zustand.teilnehmer, jetzt()); } catch (e) { melde(e.message, true); return; }
+  liefereSkript('terminplaner2-kalender-lesen.ps1', psSkript('ps-kalender', daten), kopie);
+}
+function demoKalender(k) {
+  // erfundene Belegungen, reproduzierbar je Adresse
+  const zr = T2.zeitraum(k, jetzt());
+  if (!zr) throw new Error('Alle Zeiträume liegen in der Vergangenheit.');
+  const org = 'du@beispiel.de';
+  const roh = { _meta: { organisator: org, name: 'Demo-Organisator', von: T2.tagKey(zr.von), bis: T2.tagKey(zr.bis), erstellt: new Date().toISOString().slice(0, 19), demo: true }, OhneVerfuegbarkeit: [] };
+  const fmt = (d) => `${T2.tagKey(d)}T${T2.uhr(d)}:00`;
+  for (const email of [org, ...zustand.teilnehmer.map((t) => t.Email.toLowerCase())]) {
+    let s = [...email].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+    const zufall = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    const liste = [];
+    for (let d = zr.von; d < zr.bis; d = T2.plusTage(d, 1)) {
+      if (d.getDay() === 0 || d.getDay() === 6) continue;
+      const n = Math.floor(zufall() * (email === org ? 5 : 3));
+      for (let i = 0; i < n; i++) {
+        const start = T2.mitUhr(d, 8 * 60 + Math.floor(zufall() * 18) * 30);
+        liste.push({ Start: fmt(start), Ende: fmt(T2.plusMin(start, 30 * (1 + Math.floor(zufall() * 3)))) });
+      }
+    }
+    roh[email] = liste;
+  }
+  return roh;
+}
+
+// ---------- Planen & Vorschau ----------
+function initVorschau() {
+  $('btn-planen').addEventListener('click', planen);
+  $('btn-pruefen').addEventListener('click', () => pruefeZeilen(false, true));
+  $('btn-export').addEventListener('click', exportiereCsv);
+  $('vorschau-import').addEventListener('change', importiereCsv);
+  $('nur-probleme').addEventListener('change', zeichneVorschau);
+  $('alle-senden').addEventListener('change', (e) => {
+    for (const z of sichtbareZeilen()) if (!z.EventId && z.Datum) z.Aktion = e.target.checked ? 'senden' : 'weglassen';
+    speichere(); zeichneVorschau();
+  });
+  zeichneVorschau();
+}
+/** Prüft, was für den nächsten Schritt nötig ist. Liefert die normalisierte Konfiguration oder null. */
+function voraussetzungen(mitTeilnehmern, mitKalender) {
+  const k = pruefeKonfiguration();
+  if (!k) { zeigeReiter('konfiguration'); melde('Die Konfiguration hat Fehler.', true); return null; }
+  if (mitTeilnehmern && !zustand.teilnehmer.length) { zeigeReiter('teilnehmer'); melde('Bitte zuerst eine Teilnehmerliste laden.', true); return null; }
+  if (mitKalender && !kalender) { zeigeReiter('kalender'); melde('Bitte zuerst Kalenderdaten laden (Schritt 3).', true); return null; }
+  return k;
+}
+function planen() {
+  if (zustand.zeilen.some((z) => z.EventId) && !confirm('Die aktuelle Vorschau enthält bereits gesendete Termine. Trotzdem neu planen? (Exportiere die Vorschau vorher, falls du die EventIds brauchst.)')) return;
+  const k = voraussetzungen(true, true); if (!k) return;
+  try {
+    zustand.zeilen = T2.plane(k, kalender, zustand.teilnehmer, jetzt()).map((z) => Object.assign(z, { _auto: z.Betreff }));
+    zustand.hinweise = abdeckung();
+    zustand.laufId = '';
+    speichere(); zeichneVorschau();
+    const ohne = zustand.zeilen.filter((z) => z.Status === 'KEIN_SLOT').length;
+    melde(`${zustand.zeilen.length - ohne} Termine geplant${ohne ? `, ${ohne} ohne passenden Termin` : ''}.`);
+  } catch (e) { melde(e.message, true); }
+}
+/** Prüft die Zeilen zum Senden lokal gegen die geladenen Kalenderdaten. */
+function pruefeZeilen(erzwingen, mitMeldung) {
+  if (!zustand.zeilen.length) return [];
+  const k = voraussetzungen(false, true); if (!k) return null;
+  const ok = T2.pruefeZeilen(k, kalender, zustand.zeilen, jetzt(), erzwingen);
+  for (const z of zustand.zeilen) z.geaendert = false;
+  speichere(); zeichneVorschau();
+  if (mitMeldung) {
+    const konflikte = zustand.zeilen.filter((z) => T2.zumSenden(z) && /^(KONFLIKT|FEHLER)/.test(z.Status || '')).length;
+    melde(konflikte ? `${konflikte} Termine haben einen Konflikt.` : `Alle ${ok.length} Termine zum Senden sind frei (Stand der Kalenderdaten).`, konflikte > 0);
+  }
+  return ok;
+}
+function istProblem(z) { return /^(KONFLIKT|FEHLER|KEIN_SLOT)/.test(z.Status || '') || z.geaendert; }
+function sichtbareZeilen() { return $('nur-probleme').checked ? zustand.zeilen.filter(istProblem) : zustand.zeilen; }
+
+function zeileGeaendert(z) {
+  z.geaendert = true;
+  const d = T2.startVon(z);
+  if (d) {
+    const ende = T2.plusMin(d, zustand.konfiguration.DauerMinuten || 0);
+    z.Ende = T2.uhr(ende); z.Wochentag = TAGE[d.getDay()];
+    // automatisch erzeugten Betreff mitziehen, von Hand geänderten behalten
+    if (!z.Betreff || z.Betreff === z._auto) {
+      z.Betreff = T2.vorlage(zustand.konfiguration.Betreff, T2.vorlagenWerte(z, d)); z._auto = z.Betreff;
+    }
+    if (z.Status === 'KEIN_SLOT' && !z._manuell) { z.Aktion = 'senden'; z._manuell = true; }
+  }
+  speichere();
+}
+
+function zeichneVorschau() {
+  const tb = $('vorschau-tabelle').querySelector('tbody'); tb.replaceChildren();
+  const alle = zustand.zeilen;
+  const zaehle = (f) => alle.filter(f).length;
+  const kz = [
+    ['Geplant', zaehle((z) => z.Status === 'GEPLANT')],
+    ['Ohne Termin', zaehle((z) => z.Status === 'KEIN_SLOT')],
+    ['Konflikte', zaehle((z) => /^(KONFLIKT|FEHLER)/.test(z.Status || ''))],
+    ['Gesendet', zaehle((z) => z.Status === 'GESENDET')],
+    ['Zum Senden', zaehle(T2.zumSenden)]
+  ];
+  $('kennzahlen').replaceChildren(...(alle.length ? kz.map(([t, n]) => el('div', { class: 'kennzahl' }, el('b', {}, String(n)), el('span', {}, t))) : []));
+  $('plan-hinweise').replaceChildren(...(zustand.hinweise || []).map((h) => el('li', {}, h)));
+  $('vorschau-leer').hidden = alle.length > 0;
+  $('zaehler-vorschau').textContent = alle.length ? `(${alle.length})` : '';
+
+  let gruppe = null;
+  for (const z of sichtbareZeilen()) {
+    if (z.Periode !== gruppe) {
+      gruppe = z.Periode;
+      const m = /^(\d{4})-(\d{2})$/.exec(gruppe || '');
+      tb.append(el('tr', { class: 'gruppe' }, el('td', { colspan: '8' }, m ? `${MONATE[Number(m[2]) - 1]} ${m[1]}` : (gruppe || 'Termine'))));
+    }
+    const gesendet = !!z.EventId;
+    const tr = el('tr', { class: [z.geaendert ? 'geaendert' : '', z.Aktion !== 'senden' ? 'aus' : ''].join(' ').trim() });
+    const name = `${z.Vorname} ${z.Name}`.trim();
+    const datum = el('input', { type: 'date', value: deZuIso(z.Datum), disabled: gesendet, 'aria-label': `Datum für ${name}` });
+    const start = el('input', { type: 'time', step: '300', value: z.Start || '', disabled: gesendet, 'aria-label': `Start für ${name}` });
+    const betreff = el('input', { type: 'text', value: z.Betreff || '', disabled: gesendet, 'aria-label': `Betreff für ${name}` });
+    const haken = el('input', { type: 'checkbox', checked: z.Aktion === 'senden', disabled: gesendet || !z.Datum, 'aria-label': `${name} senden` });
+    haken.addEventListener('change', () => { z.Aktion = haken.checked ? 'senden' : 'weglassen'; speichere(); zeichneVorschau(); });
+    datum.addEventListener('change', () => { z.Datum = isoZuDe(datum.value); zeileGeaendert(z); zeichneVorschau(); });
+    start.addEventListener('change', () => { z.Start = start.value; zeileGeaendert(z); zeichneVorschau(); });
+    betreff.addEventListener('change', () => { z.Betreff = betreff.value; speichere(); });
+    const detail = statusDetail(z.Status);
+    tr.append(
+      el('td', {}, haken),
+      el('td', {}, el('span', { class: statusKlasse(z.Status), title: z.Status || '' }, statusText(z.Status))),
+      el('td', { class: 'datum' }, datum, z.Wochentag ? el('small', { class: 'hilfe' }, ' ' + z.Wochentag.slice(0, 2)) : null),
+      el('td', {}, start),
+      el('td', { class: 'mono' }, z.Ende || ''),
+      el('td', { class: 'person' }, name, el('small', {}, z.Email)),
+      el('td', {}, betreff),
+      el('td', { class: 'hinweis' }, [detail, z.Hinweis].filter(Boolean).join(' · '))
+    );
+    tb.append(tr);
+  }
+}
+
+function exportiereCsv() {
+  if (!zustand.zeilen.length) { melde('Keine Vorschau zum Exportieren.', true); return; }
+  herunterladen(`vorschau_${stempel()}.csv`, T2.vorschauCsv(zustand.zeilen), 'text/csv;charset=utf-8');
+}
+async function importiereCsv(e) {
+  const datei = e.target.files[0]; e.target.value = ''; if (!datei) return;
+  try {
+    const zeilen = T2.leseVorschau(new Uint8Array(await datei.arrayBuffer()));
+    if (!zeilen.length || !zeilen.some((z) => z.Email)) throw new Error('Keine Vorschau-Zeilen gefunden (Spalten wie beim Export erwartet).');
+    zustand.zeilen = zeilen.map((z) => Object.assign(z, { Aktion: z.Aktion || 'senden', _auto: z.Betreff })); zustand.hinweise = [];
+    speichere(); zeichneVorschau(); melde(`${zustand.zeilen.length} Zeilen aus „${datei.name}“ geladen.`);
+  } catch (err) { melde(err.message, true); }
+}
+
+// ---------- Senden ----------
+const schluessel = (z) => { const s = T2.startVon(z); return s ? `${z.Email.toLowerCase()}|${T2.tagKey(s).replace(/-/g, '')}${T2.uhr(s).replace(':', '')}` : ''; };
+function zeichneSendenZusammenfassung() {
+  const n = zustand.zeilen.filter(T2.zumSenden).length;
+  const konflikte = zustand.zeilen.filter((z) => T2.zumSenden(z) && /^(KONFLIKT|FEHLER)/.test(z.Status || '')).length;
+  $('senden-zusammenfassung').textContent = n
+    ? `${n} Einladung${n === 1 ? '' : 'en'} ausgewählt${konflikte ? `, davon ${konflikte} mit Konflikt` : ''}. Das Skript enthält nur Termine ohne Konflikt.`
+    : 'Keine Termine zum Senden. Plane zuerst Termine oder wähle in der Vorschau Termine aus.';
+  const demo = !!kalender?.demo;
+  $('senden-skript-laden').disabled = n === 0 || simulationLaeuft;
+  $('senden-skript-kopieren').disabled = n === 0 || simulationLaeuft;
+  $('btn-simulieren').hidden = !demo;
+  $('btn-simulieren').disabled = n === 0 || simulationLaeuft;
+}
+function initSenden() {
+  $('senden-skript-laden').addEventListener('click', () => sendeSkript(false));
+  $('senden-skript-kopieren').addEventListener('click', () => sendeSkript(true));
+  $('btn-simulieren').addEventListener('click', simuliereSenden);
+  $('btn-stopp').addEventListener('click', () => { stoppAngefordert = true; $('btn-stopp').disabled = true; });
+  ablage('erg-ablage', 'erg-datei', async (f) => {
+    try { uebernimmErgebnis(leseJsonDatei(await f.text()), f.name); } catch (e) { melde(`„${f.name}“ ist keine Ergebnis-Datei: ${e.message}`, true); }
+  });
+}
+function auftragZeilen() {
+  const erzwingen = $('erzwingen').checked;
+  const ok = pruefeZeilen(erzwingen, false);
+  if (ok === null) return null;
+  zeichneSendenZusammenfassung();
+  $('senden-protokoll').replaceChildren();
+  for (const z of zustand.zeilen.filter((x) => T2.zumSenden(x) && /^(KONFLIKT|FEHLER)/.test(x.Status || ''))) protokoll(z, statusDetail(z.Status));
+  if (!ok.length) { melde('Alle ausgewählten Termine haben Konflikte. Bitte in der Vorschau anpassen.', true); return null; }
+  return ok;
+}
+function sendeSkript(kopie) {
+  if (kalender?.demo && !confirm('Die Planung beruht auf Demo-Kalenderdaten. Trotzdem ein echtes Sende-Skript erzeugen?')) return;
+  const zeilen = auftragZeilen(); if (!zeilen) return;
+  const k = T2.pruefeKonfiguration(zustand.konfiguration).k;
+  zustand.laufId = zustand.laufId || stempel();
+  speichere();
+  const daten = T2.sendeAuftrag(k, zeilen.map((z) => Object.assign({}, z, { Id: schluessel(z) })), zustand.laufId);
+  daten.Erzwingen = $('erzwingen').checked;
+  liefereSkript('terminplaner2-senden.ps1', psSkript('ps-senden', daten), kopie);
+}
+function uebernimmErgebnis(roh, name) {
+  const liste = Array.isArray(roh.Ergebnisse) ? roh.Ergebnisse : (roh.Ergebnisse ? [roh.Ergebnisse] : null);
+  if (!liste) throw new Error('Eintrag „Ergebnisse“ fehlt.');
+  const nachId = new Map(liste.map((e) => [String(e.Id).toLowerCase(), e]));
+  let gesendet = 0, andere = 0;
+  $('senden-protokoll').replaceChildren();
+  for (const z of zustand.zeilen) {
+    const e = nachId.get(schluessel(z));
+    if (!e || z.EventId) continue;
+    z.Status = String(e.Status || '');
+    if (e.EventId) { z.EventId = String(e.EventId); gesendet++; } else andere++;
+    protokoll(z, statusDetail(z.Status));
+  }
+  speichere(); zeichneVorschau(); zeichneSendenZusammenfassung();
+  if (!gesendet && !andere) melde(`„${name}“ passt zu keinem Termin in der Vorschau.`, true);
+  else melde(`Ergebnis übernommen: ${gesendet} gesendet${andere ? `, ${andere} nicht gesendet` : ''}.`, andere > 0);
+}
+function protokoll(z, text) {
+  $('senden-protokoll').append(el('li', {}, el('span', { class: statusKlasse(z.Status) }, statusText(z.Status)),
+    el('span', {}, `${z.Datum} ${z.Start} · ${z.Vorname} ${z.Name}`), el('span', { class: 'hilfe' }, text || '')));
+}
+async function simuliereSenden() {
+  if (simulationLaeuft) return;
+  const auftrag = auftragZeilen(); if (!auftrag) return;
+  simulationLaeuft = true; stoppAngefordert = false;
+  zeichneSendenZusammenfassung();
+  $('btn-stopp').hidden = false; $('btn-stopp').disabled = false; $('fortschritt').hidden = false;
+  let ok = 0;
+  const fortschritt = (i) => {
+    $('fortschritt-fuellung').style.width = `${Math.round((i / auftrag.length) * 100)}%`;
+    $('fortschritt-text').textContent = `${i} von ${auftrag.length} verarbeitet · ${ok} gesendet (simuliert)`;
+  };
+  fortschritt(0);
+  for (let i = 0; i < auftrag.length; i++) {
+    if (stoppAngefordert) break;
+    await new Promise((r) => setTimeout(r, 120));
+    const z = auftrag[i];
+    z.Status = 'GESENDET'; z.EventId = `DEMO-${Date.now().toString(36)}-${i + 1}`; ok++;
+    speichere(); protokoll(z, 'simuliert'); fortschritt(i + 1);
+  }
+  simulationLaeuft = false;
+  $('btn-stopp').hidden = true;
+  zeichneVorschau(); zeichneSendenZusammenfassung();
+  melde(stoppAngefordert ? `Gestoppt. ${ok} Einladungen simuliert.` : `Fertig. ${ok} Einladungen simuliert, nichts wurde wirklich gesendet.`);
+}
+
+// ---------- Start ----------
+document.addEventListener('DOMContentLoaded', () => {
+  $('btn-zuruecksetzen').addEventListener('click', () => {
+    if (!confirm('Konfiguration, Teilnehmer, Kalenderdaten und Vorschau löschen?')) return;
+    localStorage.removeItem(SPEICHER); localStorage.removeItem(SPEICHER_KALENDER);
+    location.reload();
+  });
+  initKonfiguration(); initTeilnehmer(); initKalender(); initVorschau(); initSenden(); initReiter();
+  pruefeKonfiguration();
+});
+</script>
+</body>
+</html>
