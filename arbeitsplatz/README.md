@@ -8,7 +8,7 @@ Eine Browser-App mit Navigation nach Hauptkategorien: **Tools** mit Werkzeugen f
 
 ## Navigation
 
-- **Kopfleiste:** die Hauptkategorien. Derzeit *Tools*, *Informationen* und *Initiativen*. *Initiativen* öffnet die Initiativenplanung aus `../initiativen`.
+- **Kopfleiste:** die Hauptkategorien. Derzeit *Tools* und *Informationen*.
 - **Seitenfeld:** die Werkzeuge der gewählten Kategorie. Auf schmalen Bildschirmen wird es zu einer waagrechten Leiste.
 
 Jedes Werkzeug hat eine eigene Adresse, z. B. `Arbeitsplatz.html#/tools/verkleinern`, und lässt sich als Lesezeichen speichern.

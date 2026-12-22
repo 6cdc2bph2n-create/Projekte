@@ -33,11 +33,6 @@ const css = baseCss;
 html = html.replace('<link rel="stylesheet" href="./app.css">', () => `<style>\n${css}\n</style>`);
 html = html.replace(/<script src="\.\/([^"]+)"><\/script>/g, (_, p) => {
   let src = read(p);
-  if (p === 'app.js') {
-    const before = src;
-    src = src.replace("const INITIATIVEN_URL = '../initiativen/index.html';", "const INITIATIVEN_URL = '../../initiativen/dist/Initiativenplanung.html';");
-    if (src === before) throw new Error('Initiativen-Link nicht gefunden');
-  }
   return `<script>\n${safeScript(src)}\n</script>`;
 });
 html = html.replace('</body>', () => assetBlock + '\n</body>');

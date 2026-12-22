@@ -3,7 +3,6 @@
   const C = window.PdfCore;
 
   // Hauptkategorien mit ihren Funktionen. Weitere Module hängen sich über Arbeitsplatz.register() an.
-  const INITIATIVEN_URL = '../initiativen/index.html';
   const TOOLS = [
     { id: 'verkleinern', label: 'PDF verkleinern', blurb: 'Bilder neu komprimieren und die Datei aufräumen.', render: renderCompress },
     { id: 'zusammenfuehren', label: 'PDF zusammenführen', blurb: 'Mehrere PDFs in eine Datei, in beliebiger Reihenfolge.', render: renderMerge },
@@ -13,7 +12,6 @@
   const CATEGORIES = [
     { id: 'tools', label: 'Tools', intro: 'Werkzeuge für PDF-Dateien und Bilder. Sie laufen vollständig in diesem Browserfenster, nichts wird hochgeladen.', items: TOOLS },
     { id: 'informationen', label: 'Informationen', intro: 'Angaben zu Konto, Rechner und Arbeitsumgebung, gesammelt an einer Stelle.', items: [] },
-    { id: 'initiativen', label: 'Initiativen', href: INITIATIVEN_URL, external: true },
   ];
   const catById = (id) => CATEGORIES.find((c) => c.id === id && !c.external);
   const TOOL = (id) => TOOLS.find((t) => t.id === id);
