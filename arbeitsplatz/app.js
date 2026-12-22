@@ -3,16 +3,47 @@
   const C = window.PdfCore;
 
   // Hauptkategorien mit ihren Funktionen. Weitere Module hängen sich über Arbeitsplatz.register() an.
+  const G_EDIT = 'PDF bearbeiten', G_CHECK = 'PDF schützen und prüfen', G_READ = 'Text und Tabellen auslesen', G_CONVERT = 'Bilder und PDF';
   const TOOLS = [
-    { id: 'verkleinern', label: 'PDF verkleinern', blurb: 'Bilder neu komprimieren und die Datei aufräumen.', render: renderCompress },
-    { id: 'zusammenfuehren', label: 'PDF zusammenführen', blurb: 'Mehrere PDFs in eine Datei, in beliebiger Reihenfolge.', render: renderMerge },
-    { id: 'extrahieren', label: 'Seiten extrahieren', blurb: 'Gewählte Seiten als neue PDF oder einzeln als ZIP.', render: renderExtract },
-    { id: 'entsperren', label: 'PDF entsperren', blurb: 'Öffnen-Passwort und Bearbeitungssperren entfernen.', render: renderUnlock },
+    { id: 'verkleinern', group: G_EDIT, label: 'PDF verkleinern', blurb: 'Bilder neu komprimieren und die Datei aufräumen.', keywords: 'komprimieren kleiner dateigröße mail anhang', render: renderCompress },
+    { id: 'zusammenfuehren', group: G_EDIT, label: 'PDF zusammenführen', blurb: 'Mehrere PDFs in eine Datei, in beliebiger Reihenfolge.', keywords: 'verbinden kombinieren merge anhängen', render: renderMerge },
+    { id: 'extrahieren', group: G_EDIT, label: 'Seiten extrahieren', blurb: 'Gewählte Seiten als neue PDF oder einzeln als ZIP.', keywords: 'trennen teilen split auswählen herauslösen', render: renderExtract },
+    { id: 'entsperren', group: G_CHECK, label: 'PDF entsperren', blurb: 'Öffnen-Passwort und Bearbeitungssperren entfernen.', keywords: 'passwort kennwort schutz sperre drucken kopieren', render: renderUnlock },
   ];
+  // Gruppen bestimmen die Reihenfolge im Seitenfeld und in der Übersicht. Eine Funktion ohne bekannte Gruppe steht am Ende.
   const CATEGORIES = [
-    { id: 'tools', label: 'Tools', intro: 'Werkzeuge für PDF-Dateien und Bilder. Sie laufen vollständig in diesem Browserfenster, nichts wird hochgeladen.', items: TOOLS },
-    { id: 'informationen', label: 'Informationen', intro: 'Angaben zu Konto, Rechner und Arbeitsumgebung, gesammelt an einer Stelle.', items: [] },
+    { id: 'tools', label: 'Tools', intro: 'Werkzeuge für PDF-Dateien und Bilder. Sie laufen vollständig in diesem Browserfenster, nichts wird hochgeladen.', items: TOOLS, groups: [G_EDIT, G_CHECK, G_READ, G_CONVERT] },
+    { id: 'informationen', label: 'Informationen', intro: 'Angaben zu Konto, Rechner und Arbeitsumgebung, gesammelt an einer Stelle.', items: [], groups: ['Dieser Rechner', 'Weitergeben'] },
   ];
+  const ordered = (cat) => cat.items
+    .map((t, i) => [t, i, (cat.groups.indexOf(t.group) + 1 || 99)])
+    .sort((a, b) => a[2] - b[2] || a[1] - b[1]).map((x) => x[0]);
+  const grouped = (cat) => {
+    const out = [];
+    for (const t of ordered(cat)) {
+      let g = out[out.length - 1];
+      if (!g || g.name !== (t.group || '')) { g = { name: t.group || '', items: [] }; out.push(g); }
+      g.items.push(t);
+    }
+    return out;
+  };
+  const fold = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
+  const RECENT_KEY = 'arbeitsplatz.zuletzt.v1';
+  const recent = {
+    get() { try { return JSON.parse(localStorage.getItem(RECENT_KEY)) || []; } catch { return []; } },
+    add(key) { try { localStorage.setItem(RECENT_KEY, JSON.stringify([key, ...this.get().filter((k) => k !== key)].slice(0, 4))); } catch { /* Speicher gesperrt */ } },
+  };
+  let navQuery = '';
+  const search = (q) => {
+    const words = fold(q).split(/\s+/).filter(Boolean);
+    if (!words.length) return [];
+    return CATEGORIES.filter((c) => !c.external).flatMap((c) => ordered(c).map((t) => ({ cat: c, tool: t })))
+      .map((r) => {
+        const label = fold(r.tool.label), hay = fold([r.tool.label, r.tool.blurb, r.tool.keywords || '', r.tool.group || '', r.cat.label].join(' '));
+        if (!words.every((w) => hay.includes(w))) return null;
+        return { ...r, score: words.reduce((a, w) => a + (label.startsWith(w) ? 3 : label.includes(w) ? 2 : 1), 0) };
+      }).filter(Boolean).sort((a, b) => b.score - a.score);
+  };
   const catById = (id) => CATEGORIES.find((c) => c.id === id && !c.external);
   const TOOL = (id) => TOOLS.find((t) => t.id === id);
 
@@ -88,17 +119,43 @@
     $('#catnav').innerHTML = CATEGORIES.map((c) =>
       `<li><a href="${esc(c.external ? c.href : '#/' + c.id)}"${c.id === r.cat ? ' aria-current="page"' : ''}>${esc(c.label)}</a></li>`).join('');
     const cat = r.category || CATEGORIES[0];
-    $('#pane-title').textContent = cat.label;
-    $('#toollist').innerHTML = cat.items.map((t, i) =>
-      `<li><a href="#/${cat.id}/${t.id}"${r.tool && r.tool.id === t.id ? ' aria-current="page"' : ''}>
-        <span class="toollist__no num">${String(i + 1).padStart(2, '0')}</span>
-        <span class="toollist__label">${esc(t.label)}</span></a></li>`).join('');
+    $('#pane-title').textContent = navQuery ? 'Suchergebnis' : cat.label;
+    const link = (c, t, no, sub) => `<li><a href="#/${c.id}/${t.id}"${r.tool && r.tool.id === t.id && r.cat === c.id ? ' aria-current="page"' : ''}>
+        <span class="toollist__no num">${no}</span>
+        <span class="toollist__label">${esc(t.label)}${sub ? `<small>${esc(sub)}</small>` : ''}</span></a></li>`;
+    if (navQuery) {
+      const hits = search(navQuery);
+      $('#toolnav').innerHTML = hits.length
+        ? `<ul class="toollist toollist--hits">${hits.map((h) => link(h.cat, h.tool, '→', h.cat.label + (h.tool.group ? ' · ' + h.tool.group : ''))).join('')}</ul>`
+        : '<p class="navnone">Nichts gefunden. Probiere ein anderes Wort, z. B. „Seiten“, „Excel“ oder „IP“.</p>';
+      return;
+    }
+    let n = 0;
+    $('#toolnav').innerHTML = grouped(cat).map((g) =>
+      `<section class="toolgroup">${g.name ? `<h3 class="toolgroup__name">${esc(g.name)}</h3>` : ''}<ul class="toollist">${g.items.map((t) => link(cat, t, String(++n).padStart(2, '0'))).join('')}</ul></section>`).join('');
+  }
+
+  function bindSearch() {
+    const input = $('#nav-search');
+    input.addEventListener('input', () => { navQuery = input.value.trim(); renderNav(route()); });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { input.value = ''; navQuery = ''; renderNav(route()); input.blur(); }
+      if (e.key === 'Enter') { const first = search(navQuery)[0]; if (first) { location.hash = '#/' + first.cat.id + '/' + first.tool.id; input.value = ''; navQuery = ''; input.blur(); } }
+    });
+    $('#toolnav').addEventListener('click', (e) => { if (e.target.closest('a') && navQuery) { input.value = ''; navQuery = ''; } });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      e.preventDefault(); input.focus(); input.select();
+    });
   }
 
   let lastRoute = '';
   function onRoute() {
     const r = route();
     const key = r.cat + '/' + (r.tool ? r.tool.id : '');
+    document.body.dataset.view = r.tool ? 'tool' : 'overview';
     renderNav(r);
     if (key === lastRoute) return;
     const first = lastRoute === '';
@@ -106,6 +163,7 @@
     if (!r.category) { location.hash = '#/tools'; return; }
     if (r.tool) {
       document.title = r.tool.label + ' · Arbeitsplatz';
+      recent.add(r.cat + '/' + r.tool.id);
       r.tool.render();
     } else {
       document.title = r.category.label + ' · Arbeitsplatz';
@@ -118,7 +176,7 @@
   function head(tool) {
     const cat = CATEGORIES.find((c) => c.items && c.items.includes(tool)) || CATEGORIES[0];
     return `<header class="toolhead">
-      <p class="eyebrow"><a href="#/${cat.id}">${esc(cat.label)}</a></p>
+      <p class="eyebrow"><a href="#/${cat.id}">${esc(cat.label)}</a>${tool.group ? ` <span aria-hidden="true">/</span> <span>${esc(tool.group)}</span>` : ''}</p>
       <h1>${esc(tool.label)}</h1>
       <p class="lead">${esc(tool.blurb)}</p>
     </header>`;
@@ -176,16 +234,20 @@
 
   // ---------- Übersicht ----------
   function renderOverview(cat) {
+    let n = 0;
+    const row = (t, no) => `<li><a href="#/${cat.id}/${t.id}">
+        <span class="index__no num">${no}</span>
+        <span class="index__label">${esc(t.label)}</span>
+        <span class="index__blurb">${esc(t.blurb)}</span>
+        <span class="index__go" aria-hidden="true">→</span></a></li>`;
+    const last = recent.get().map((k) => k.split('/')).filter(([c, id]) => c === cat.id).map(([, id]) => cat.items.find((t) => t.id === id)).filter(Boolean);
     view.innerHTML = `<header class="toolhead">
         <p class="eyebrow">Kategorie</p>
         <h1>${esc(cat.label)}</h1>
         <p class="lead">${esc(cat.intro)}</p>
       </header>
-      <ol class="index">${cat.items.map((t, i) => `<li><a href="#/${cat.id}/${t.id}">
-        <span class="index__no num">${String(i + 1).padStart(2, '0')}</span>
-        <span class="index__label">${esc(t.label)}</span>
-        <span class="index__blurb">${esc(t.blurb)}</span>
-        <span class="index__go" aria-hidden="true">→</span></a></li>`).join('')}</ol>`;
+      ${last.length ? `<section class="indexgroup indexgroup--recent"><h2>Zuletzt verwendet</h2><ul class="recent">${last.map((t) => `<li><a class="recent__link" href="#/${cat.id}/${t.id}">${esc(t.label)}</a></li>`).join('')}</ul></section>` : ''}
+      ${grouped(cat).map((g) => `<section class="indexgroup">${g.name ? `<h2>${esc(g.name)}</h2>` : ''}<ol class="index">${g.items.map((t) => row(t, String(++n).padStart(2, '0'))).join('')}</ol></section>`).join('')}`;
   }
 
   // ---------- Verkleinern ----------
@@ -561,9 +623,10 @@
   // Schnittstelle für weitere Module (text-tools.js, info.js)
   window.Arbeitsplatz = {
     register(catId, item) { catById(catId).items.push(item); },
+    ordered: (id) => ordered(catById(id)),
     route, head, dropzone, bindDrop, fileCard, busy, showError, receipt, toast, blobUrl, dropUrls, errorText, esc, fmtSize, baseName, $, $$, view,
     isCurrent: (id) => route().tool?.id === id,
   };
   // Erst rendern, wenn alle Module geladen sind
-  document.addEventListener('DOMContentLoaded', onRoute);
+  document.addEventListener('DOMContentLoaded', () => { bindSearch(); onRoute(); });
 })();

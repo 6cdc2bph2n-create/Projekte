@@ -26,7 +26,11 @@
 <div class="layout">
   <nav class="pane" id="pane" aria-labelledby="pane-title">
     <h2 class="pane__title" id="pane-title"></h2>
-    <ul class="toollist" id="toollist"></ul>
+    <div class="navsearch">
+      <input class="field" id="nav-search" type="search" placeholder="Funktion suchen" aria-label="Funktion suchen, Taste Schrägstrich" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+    </div>
+    <div id="toolnav"></div>
   </nav>
 
   <main class="sheet" id="main" tabindex="-1">
@@ -45,7 +49,11 @@
 <script src="./pdf-core.js"></script>
 <script src="./text-core.js"></script>
 <script src="./app.js"></script>
+<script src="./tools-kit.js"></script>
 <script src="./text-tools.js"></script>
+<script src="./pdf-tools.js"></script>
+<script src="./convert-tools.js"></script>
 <script src="./info.js"></script>
+<script src="./report.js"></script>
 </body>
 </html>

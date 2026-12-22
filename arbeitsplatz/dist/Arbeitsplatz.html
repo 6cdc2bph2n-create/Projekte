@@ -394,6 +394,7 @@ h1 { font-size: 2.4rem; letter-spacing: var(--tracking-display); }
 .pane { background: transparent; }
 .toollist { border-top-width: 3px; }
 .toollist a[aria-current="page"] { background: var(--color-paper); box-shadow: inset 4px 0 0 var(--color-accent); }
+.toolgroup:first-child .toollist { border-top-width: 3px; }
 .toollist__label { font-weight: 600; }
 .sheet { border-left: 3px solid var(--color-ink); }
 .toolhead { border-bottom-width: 3px; }
@@ -419,6 +420,112 @@ h1 { font-size: 2.4rem; letter-spacing: var(--tracking-display); }
 .param__count { background: var(--color-accent); color: var(--color-accent-ink); }
 .doc__page { outline-color: var(--color-ink); }
 
+
+/* ---------- Navigation: Suche, Gruppen, Zuletzt verwendet ---------- */
+.navsearch { position: relative; margin-bottom: var(--space-lg); }
+.navsearch .field { padding-right: 2.5rem; font-size: var(--text-sm); }
+.navsearch .field::-webkit-search-cancel-button { appearance: none; }
+.navsearch kbd { position: absolute; right: var(--space-xs); top: 50%; transform: translateY(-50%); min-width: 1.5rem; padding: 1px 6px; border: 1px solid var(--color-rule); background: var(--color-paper); color: var(--color-muted); font: 500 var(--text-xs)/1.5 var(--font-outlier); text-align: center; pointer-events: none; }
+.navsearch .field:focus-visible ~ kbd { display: none; }
+.toolgroup + .toolgroup { margin-top: var(--space-lg); }
+.toolgroup__name { margin: 0 0 var(--space-xs); max-width: none; font: 600 var(--text-xs)/1.3 var(--font-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); }
+.toollist { border-top-width: 1px; border-top-color: var(--color-rule-ink); }
+.toolgroup:first-of-type .toollist { border-top-width: 3px; }
+.toollist__label small { display: block; margin-top: 1px; font-size: var(--text-xs); font-weight: 400; color: var(--color-muted); }
+.toollist--hits .toollist__no { color: var(--color-accent-text, var(--color-accent)); }
+.navnone { font-size: var(--text-sm); color: var(--color-muted); }
+
+.indexgroup { margin-bottom: var(--space-xl); }
+.indexgroup h2 { margin: 0 0 var(--space-xs); max-width: none; font: 600 var(--text-sm)/1.3 var(--font-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ink-2); }
+.indexgroup .index { border-top: 3px solid var(--color-ink); }
+.index a { padding-block: var(--space-md); }
+.recent { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: 0; padding: 0; list-style: none; }
+.recent__link { display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--space-md); border: 1px solid var(--color-ink); color: var(--color-ink); font-weight: 600; font-size: var(--text-sm); text-decoration: none; transition: background-color var(--dur-short) var(--ease-out); }
+.recent__link:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
+.recent__link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.eyebrow span:last-child { color: var(--color-muted); }
+
+@media (max-width: 60rem) {
+  .navsearch { margin-bottom: var(--space-sm); }
+  .navsearch kbd { display: none; }
+  #toolnav { display: flex; gap: var(--space-md); overflow-x: auto; padding-bottom: var(--space-2xs); }
+  .toolgroup { flex: none; }
+  .toolgroup + .toolgroup { margin-top: 0; }
+  .toolgroup__name { display: none; }
+  .toolgroup .toollist { border-top: 0 !important; border-bottom: 0; }
+  .toolgroup + .toolgroup { padding-left: var(--space-md); border-left: 1px solid var(--color-rule); }
+  .toollist--hits { flex-direction: column; }
+  body[data-view="overview"] #toolnav:not(:has(.toollist--hits)):not(:empty) { display: none; }
+  .sheet { border-left: 0; }
+  .toollist__label small { display: none; }
+}
+
+/* ---------- Gemeinsame Formularteile ---------- */
+.frow { margin-top: var(--space-lg); }
+.frow__label { display: grid; gap: var(--space-2xs); font-size: var(--text-sm); font-weight: 600; color: var(--color-ink-2); }
+.frow__label .field { font-weight: 400; }
+.frow__hint { margin: var(--space-2xs) 0 0; font-size: var(--text-xs); color: var(--color-muted); }
+.frow-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--space-md); margin-top: var(--space-xs); }
+.frow-grid--2 { margin-top: var(--space-lg); }
+.frow-grid .frow { margin-top: 0; }
+select.field { appearance: none; padding-right: 2rem; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 17px) 55%, calc(100% - 12px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
+textarea.field { resize: vertical; min-height: 5rem; }
+.group { margin: var(--space-xl) 0 0; padding: var(--space-md) var(--space-md) var(--space-md); border: 1px solid var(--color-rule); }
+.group legend { padding: 0 var(--space-xs); font-size: var(--text-sm); font-weight: 600; }
+.group .check { display: flex; }
+.group .frow-grid { margin-top: var(--space-xs); }
+.meta-ro { margin-top: var(--space-md); }
+
+/* ---------- Seiten ordnen ---------- */
+.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.75rem, 1fr)); gap: var(--space-lg) var(--space-md); margin: var(--space-lg) 0 0; padding: 0; list-style: none; }
+.pcard__page { position: relative; aspect-ratio: 1 / 1; background: var(--color-paper-2); outline: 1px solid var(--color-rule); overflow: hidden; }
+.pcard__page canvas { position: absolute; left: 50%; top: 50%; width: 70%; height: auto; background: #fff; transform: translate(-50%, -50%); transition: transform var(--dur-short) var(--ease-out); box-shadow: 0 0 0 1px var(--color-rule); }
+.pcard__page:not(.is-drawn) canvas { visibility: hidden; }
+.pcard__page:not(.is-drawn)::before { content: ""; position: absolute; inset: 22% 24%; background: repeating-linear-gradient(var(--color-paper-3) 0 2px, transparent 2px 10px); }
+.pcard__gone { position: absolute; inset: 0; display: none; place-items: center; background: color-mix(in oklch, var(--color-paper) 70%, transparent); font-weight: 700; color: var(--color-error); }
+.pcard.is-deleted .pcard__gone { display: grid; }
+.pcard.is-deleted canvas { opacity: 0.35; }
+.pcard__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-top: var(--space-2xs); }
+.pcard__no { flex: 1 0 100%; font-size: var(--text-xs); color: var(--color-muted); }
+.pcard__bar { gap: 0; }
+.pcard__bar .btn { min-width: 1.9rem; min-height: 2rem; padding: 0 var(--space-2xs); }
+
+/* ---------- Schwärzen ---------- */
+.redact__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); margin-top: var(--space-lg); }
+.redact__count { margin-left: auto; font-size: var(--text-sm); color: var(--color-muted); }
+.redact__stage { position: relative; width: min(100%, 46rem); margin-top: var(--space-md); background: var(--color-paper-2); outline: 1px solid var(--color-rule); touch-action: pan-y; }
+.redact__stage canvas { display: block; width: 100%; height: auto; background: #fff; }
+.redact__layer { position: absolute; inset: 0; cursor: crosshair; touch-action: none; }
+.redact__box { position: absolute; padding: 0; border: 2px solid var(--color-accent); background: rgba(0, 0, 0, 0.88); cursor: pointer; }
+.redact__box.is-new { background: rgba(0, 0, 0, 0.45); pointer-events: none; }
+.redact__box:hover { border-color: var(--color-error); }
+.redact__box:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+/* ---------- Vergleichen ---------- */
+.cmp__slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); margin-top: var(--space-lg); }
+.cmp__title { margin: 0 0 var(--space-xs); font-size: var(--text-sm); font-weight: 600; color: var(--color-ink-2); }
+.cmp__slot .drop { min-height: 8rem; }
+.cmp__slot .is-error { color: var(--color-error); }
+.cmp { margin: var(--space-lg) 0 0; padding: 0; list-style: none; border-top: 3px solid var(--color-ink); }
+.cmp__hunk { padding: var(--space-md) 0; border-bottom: 1px solid var(--color-rule); }
+.cmp__where { margin: 0 0 var(--space-xs); font-size: var(--text-xs); color: var(--color-muted); }
+.cmp__del, .cmp__ins { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); margin: 2px 0; padding: 2px var(--space-xs); max-width: none; overflow-wrap: anywhere; }
+.cmp__del { background: color-mix(in oklch, var(--color-error) 9%, var(--color-paper)); }
+.cmp__ins { background: color-mix(in oklch, var(--color-accent) 12%, var(--color-paper)); }
+.cmp__sign { font-weight: 700; font-family: var(--font-outlier); }
+.cmp mark { background: transparent; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; color: inherit; }
+.cmp__del mark { text-decoration-color: var(--color-error); }
+.cmp__ins mark { text-decoration-color: var(--color-accent); }
+
+/* ---------- Support-Bericht ---------- */
+.report__lead { margin-top: var(--space-lg); font-size: var(--text-sm); color: var(--color-ink-2); }
+.report__group { margin-top: var(--space-md); }
+.report__n { margin-left: var(--space-2xs); font-size: var(--text-xs); color: var(--color-muted); }
+.report__pre { margin: 0; padding: var(--space-md); max-height: 28rem; overflow: auto; font: 400 var(--text-sm)/1.55 var(--font-outlier); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--color-paper); }
+.report__gone a { color: var(--color-ink); }
+
+@media (max-width: 40rem) { .cmp__slots { grid-template-columns: minmax(0, 1fr); } }
+
 </style>
 </head>
 <body>
@@ -437,7 +544,11 @@ h1 { font-size: 2.4rem; letter-spacing: var(--tracking-display); }
 <div class="layout">
   <nav class="pane" id="pane" aria-labelledby="pane-title">
     <h2 class="pane__title" id="pane-title"></h2>
-    <ul class="toollist" id="toollist"></ul>
+    <div class="navsearch">
+      <input class="field" id="nav-search" type="search" placeholder="Funktion suchen" aria-label="Funktion suchen, Taste Schrägstrich" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+    </div>
+    <div id="toolnav"></div>
   </nav>
 
   <main class="sheet" id="main" tabindex="-1">
@@ -1495,16 +1606,47 @@ ${heading(1, 32, 360)}${heading(2, 26, 280)}${heading(3, 23, 200)}
   const C = window.PdfCore;
 
   // Hauptkategorien mit ihren Funktionen. Weitere Module hängen sich über Arbeitsplatz.register() an.
+  const G_EDIT = 'PDF bearbeiten', G_CHECK = 'PDF schützen und prüfen', G_READ = 'Text und Tabellen auslesen', G_CONVERT = 'Bilder und PDF';
   const TOOLS = [
-    { id: 'verkleinern', label: 'PDF verkleinern', blurb: 'Bilder neu komprimieren und die Datei aufräumen.', render: renderCompress },
-    { id: 'zusammenfuehren', label: 'PDF zusammenführen', blurb: 'Mehrere PDFs in eine Datei, in beliebiger Reihenfolge.', render: renderMerge },
-    { id: 'extrahieren', label: 'Seiten extrahieren', blurb: 'Gewählte Seiten als neue PDF oder einzeln als ZIP.', render: renderExtract },
-    { id: 'entsperren', label: 'PDF entsperren', blurb: 'Öffnen-Passwort und Bearbeitungssperren entfernen.', render: renderUnlock },
+    { id: 'verkleinern', group: G_EDIT, label: 'PDF verkleinern', blurb: 'Bilder neu komprimieren und die Datei aufräumen.', keywords: 'komprimieren kleiner dateigröße mail anhang', render: renderCompress },
+    { id: 'zusammenfuehren', group: G_EDIT, label: 'PDF zusammenführen', blurb: 'Mehrere PDFs in eine Datei, in beliebiger Reihenfolge.', keywords: 'verbinden kombinieren merge anhängen', render: renderMerge },
+    { id: 'extrahieren', group: G_EDIT, label: 'Seiten extrahieren', blurb: 'Gewählte Seiten als neue PDF oder einzeln als ZIP.', keywords: 'trennen teilen split auswählen herauslösen', render: renderExtract },
+    { id: 'entsperren', group: G_CHECK, label: 'PDF entsperren', blurb: 'Öffnen-Passwort und Bearbeitungssperren entfernen.', keywords: 'passwort kennwort schutz sperre drucken kopieren', render: renderUnlock },
   ];
+  // Gruppen bestimmen die Reihenfolge im Seitenfeld und in der Übersicht. Eine Funktion ohne bekannte Gruppe steht am Ende.
   const CATEGORIES = [
-    { id: 'tools', label: 'Tools', intro: 'Werkzeuge für PDF-Dateien und Bilder. Sie laufen vollständig in diesem Browserfenster, nichts wird hochgeladen.', items: TOOLS },
-    { id: 'informationen', label: 'Informationen', intro: 'Angaben zu Konto, Rechner und Arbeitsumgebung, gesammelt an einer Stelle.', items: [] },
+    { id: 'tools', label: 'Tools', intro: 'Werkzeuge für PDF-Dateien und Bilder. Sie laufen vollständig in diesem Browserfenster, nichts wird hochgeladen.', items: TOOLS, groups: [G_EDIT, G_CHECK, G_READ, G_CONVERT] },
+    { id: 'informationen', label: 'Informationen', intro: 'Angaben zu Konto, Rechner und Arbeitsumgebung, gesammelt an einer Stelle.', items: [], groups: ['Dieser Rechner', 'Weitergeben'] },
   ];
+  const ordered = (cat) => cat.items
+    .map((t, i) => [t, i, (cat.groups.indexOf(t.group) + 1 || 99)])
+    .sort((a, b) => a[2] - b[2] || a[1] - b[1]).map((x) => x[0]);
+  const grouped = (cat) => {
+    const out = [];
+    for (const t of ordered(cat)) {
+      let g = out[out.length - 1];
+      if (!g || g.name !== (t.group || '')) { g = { name: t.group || '', items: [] }; out.push(g); }
+      g.items.push(t);
+    }
+    return out;
+  };
+  const fold = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
+  const RECENT_KEY = 'arbeitsplatz.zuletzt.v1';
+  const recent = {
+    get() { try { return JSON.parse(localStorage.getItem(RECENT_KEY)) || []; } catch { return []; } },
+    add(key) { try { localStorage.setItem(RECENT_KEY, JSON.stringify([key, ...this.get().filter((k) => k !== key)].slice(0, 4))); } catch { /* Speicher gesperrt */ } },
+  };
+  let navQuery = '';
+  const search = (q) => {
+    const words = fold(q).split(/\s+/).filter(Boolean);
+    if (!words.length) return [];
+    return CATEGORIES.filter((c) => !c.external).flatMap((c) => ordered(c).map((t) => ({ cat: c, tool: t })))
+      .map((r) => {
+        const label = fold(r.tool.label), hay = fold([r.tool.label, r.tool.blurb, r.tool.keywords || '', r.tool.group || '', r.cat.label].join(' '));
+        if (!words.every((w) => hay.includes(w))) return null;
+        return { ...r, score: words.reduce((a, w) => a + (label.startsWith(w) ? 3 : label.includes(w) ? 2 : 1), 0) };
+      }).filter(Boolean).sort((a, b) => b.score - a.score);
+  };
   const catById = (id) => CATEGORIES.find((c) => c.id === id && !c.external);
   const TOOL = (id) => TOOLS.find((t) => t.id === id);
 
@@ -1580,17 +1722,43 @@ ${heading(1, 32, 360)}${heading(2, 26, 280)}${heading(3, 23, 200)}
     $('#catnav').innerHTML = CATEGORIES.map((c) =>
       `<li><a href="${esc(c.external ? c.href : '#/' + c.id)}"${c.id === r.cat ? ' aria-current="page"' : ''}>${esc(c.label)}</a></li>`).join('');
     const cat = r.category || CATEGORIES[0];
-    $('#pane-title').textContent = cat.label;
-    $('#toollist').innerHTML = cat.items.map((t, i) =>
-      `<li><a href="#/${cat.id}/${t.id}"${r.tool && r.tool.id === t.id ? ' aria-current="page"' : ''}>
-        <span class="toollist__no num">${String(i + 1).padStart(2, '0')}</span>
-        <span class="toollist__label">${esc(t.label)}</span></a></li>`).join('');
+    $('#pane-title').textContent = navQuery ? 'Suchergebnis' : cat.label;
+    const link = (c, t, no, sub) => `<li><a href="#/${c.id}/${t.id}"${r.tool && r.tool.id === t.id && r.cat === c.id ? ' aria-current="page"' : ''}>
+        <span class="toollist__no num">${no}</span>
+        <span class="toollist__label">${esc(t.label)}${sub ? `<small>${esc(sub)}</small>` : ''}</span></a></li>`;
+    if (navQuery) {
+      const hits = search(navQuery);
+      $('#toolnav').innerHTML = hits.length
+        ? `<ul class="toollist toollist--hits">${hits.map((h) => link(h.cat, h.tool, '→', h.cat.label + (h.tool.group ? ' · ' + h.tool.group : ''))).join('')}</ul>`
+        : '<p class="navnone">Nichts gefunden. Probiere ein anderes Wort, z. B. „Seiten“, „Excel“ oder „IP“.</p>';
+      return;
+    }
+    let n = 0;
+    $('#toolnav').innerHTML = grouped(cat).map((g) =>
+      `<section class="toolgroup">${g.name ? `<h3 class="toolgroup__name">${esc(g.name)}</h3>` : ''}<ul class="toollist">${g.items.map((t) => link(cat, t, String(++n).padStart(2, '0'))).join('')}</ul></section>`).join('');
+  }
+
+  function bindSearch() {
+    const input = $('#nav-search');
+    input.addEventListener('input', () => { navQuery = input.value.trim(); renderNav(route()); });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { input.value = ''; navQuery = ''; renderNav(route()); input.blur(); }
+      if (e.key === 'Enter') { const first = search(navQuery)[0]; if (first) { location.hash = '#/' + first.cat.id + '/' + first.tool.id; input.value = ''; navQuery = ''; input.blur(); } }
+    });
+    $('#toolnav').addEventListener('click', (e) => { if (e.target.closest('a') && navQuery) { input.value = ''; navQuery = ''; } });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      e.preventDefault(); input.focus(); input.select();
+    });
   }
 
   let lastRoute = '';
   function onRoute() {
     const r = route();
     const key = r.cat + '/' + (r.tool ? r.tool.id : '');
+    document.body.dataset.view = r.tool ? 'tool' : 'overview';
     renderNav(r);
     if (key === lastRoute) return;
     const first = lastRoute === '';
@@ -1598,6 +1766,7 @@ ${heading(1, 32, 360)}${heading(2, 26, 280)}${heading(3, 23, 200)}
     if (!r.category) { location.hash = '#/tools'; return; }
     if (r.tool) {
       document.title = r.tool.label + ' · Arbeitsplatz';
+      recent.add(r.cat + '/' + r.tool.id);
       r.tool.render();
     } else {
       document.title = r.category.label + ' · Arbeitsplatz';
@@ -1610,7 +1779,7 @@ ${heading(1, 32, 360)}${heading(2, 26, 280)}${heading(3, 23, 200)}
   function head(tool) {
     const cat = CATEGORIES.find((c) => c.items && c.items.includes(tool)) || CATEGORIES[0];
     return `<header class="toolhead">
-      <p class="eyebrow"><a href="#/${cat.id}">${esc(cat.label)}</a></p>
+      <p class="eyebrow"><a href="#/${cat.id}">${esc(cat.label)}</a>${tool.group ? ` <span aria-hidden="true">/</span> <span>${esc(tool.group)}</span>` : ''}</p>
       <h1>${esc(tool.label)}</h1>
       <p class="lead">${esc(tool.blurb)}</p>
     </header>`;
@@ -1668,16 +1837,20 @@ ${heading(1, 32, 360)}${heading(2, 26, 280)}${heading(3, 23, 200)}
 
   // ---------- Übersicht ----------
   function renderOverview(cat) {
+    let n = 0;
+    const row = (t, no) => `<li><a href="#/${cat.id}/${t.id}">
+        <span class="index__no num">${no}</span>
+        <span class="index__label">${esc(t.label)}</span>
+        <span class="index__blurb">${esc(t.blurb)}</span>
+        <span class="index__go" aria-hidden="true">→</span></a></li>`;
+    const last = recent.get().map((k) => k.split('/')).filter(([c, id]) => c === cat.id).map(([, id]) => cat.items.find((t) => t.id === id)).filter(Boolean);
     view.innerHTML = `<header class="toolhead">
         <p class="eyebrow">Kategorie</p>
         <h1>${esc(cat.label)}</h1>
         <p class="lead">${esc(cat.intro)}</p>
       </header>
-      <ol class="index">${cat.items.map((t, i) => `<li><a href="#/${cat.id}/${t.id}">
-        <span class="index__no num">${String(i + 1).padStart(2, '0')}</span>
-        <span class="index__label">${esc(t.label)}</span>
-        <span class="index__blurb">${esc(t.blurb)}</span>
-        <span class="index__go" aria-hidden="true">→</span></a></li>`).join('')}</ol>`;
+      ${last.length ? `<section class="indexgroup indexgroup--recent"><h2>Zuletzt verwendet</h2><ul class="recent">${last.map((t) => `<li><a class="recent__link" href="#/${cat.id}/${t.id}">${esc(t.label)}</a></li>`).join('')}</ul></section>` : ''}
+      ${grouped(cat).map((g) => `<section class="indexgroup">${g.name ? `<h2>${esc(g.name)}</h2>` : ''}<ol class="index">${g.items.map((t) => row(t, String(++n).padStart(2, '0'))).join('')}</ol></section>`).join('')}`;
   }
 
   // ---------- Verkleinern ----------
@@ -2053,11 +2226,132 @@ ${heading(1, 32, 360)}${heading(2, 26, 280)}${heading(3, 23, 200)}
   // Schnittstelle für weitere Module (text-tools.js, info.js)
   window.Arbeitsplatz = {
     register(catId, item) { catById(catId).items.push(item); },
+    ordered: (id) => ordered(catById(id)),
     route, head, dropzone, bindDrop, fileCard, busy, showError, receipt, toast, blobUrl, dropUrls, errorText, esc, fmtSize, baseName, $, $$, view,
     isCurrent: (id) => route().tool?.id === id,
   };
   // Erst rendern, wenn alle Module geladen sind
-  document.addEventListener('DOMContentLoaded', onRoute);
+  document.addEventListener('DOMContentLoaded', () => { bindSearch(); onRoute(); });
+})();
+
+</script>
+<script>
+// Gemeinsame Hilfen für die Tools: Seitenvorschauen, Bildlisten, Bilder lesen und schreiben, ZIP
+(function () {
+  'use strict';
+  const A = window.Arbeitsplatz, C = window.PdfCore;
+  const { $, $$, esc, fmtSize } = A;
+
+  const IMAGE_RE = /^image\/(png|jpe?g|webp|bmp|gif)$/i;
+  const IMAGE_EXT = /\.(png|jpe?g|webp|bmp|gif)$/i;
+  const isImage = (f) => IMAGE_RE.test(f.type) || IMAGE_EXT.test(f.name);
+  const IMAGE_ACCEPT = 'image/png,image/jpeg,image/webp,image/bmp,image/gif';
+
+  // Zeichnet Vorschauen, sobald sie sichtbar werden. entries: [{ canvas, pageNo }]. stale() beendet die Arbeit, wenn die Ansicht gewechselt hat.
+  function lazyThumbs(pdf, entries, cssWidth, { stale = () => false, onDrawn } = {}) {
+    const queue = [];
+    let running = 0;
+    const pump = () => {
+      while (running < 2 && queue.length) {
+        const e = queue.shift();
+        if (stale()) return;
+        running++;
+        C.renderThumb(pdf, e.pageNo, e.canvas, cssWidth).catch(() => {}).finally(() => { onDrawn?.(e); running--; pump(); });
+      }
+    };
+    const io = new IntersectionObserver((list) => {
+      for (const en of list) {
+        if (!en.isIntersecting) continue;
+        io.unobserve(en.target);
+        const e = entries.find((x) => x.canvas === en.target);
+        if (e && !stale() && document.contains(en.target)) { queue.push(e); pump(); }
+      }
+    }, { rootMargin: '400px 0px' });
+    entries.forEach((e) => io.observe(e.canvas));
+    return () => io.disconnect();
+  }
+
+  // ---------- Bildliste (Reihenfolge, Entfernen) ----------
+  function newImageState() { return { items: [], nextId: 1 }; }
+  function addImages(state, files) {
+    for (const f of files) state.items.push({ id: state.nextId++, file: f, url: URL.createObjectURL(f) });
+  }
+  function imageListHtml(state) {
+    return `<ol class="imglist">${state.items.map((it, i) => `<li class="imglist__item" data-id="${it.id}">
+        <img src="${it.url}" alt="" loading="lazy">
+        <span class="imglist__no num">${i + 1}</span>
+        <span class="imglist__name">${esc(it.file.name)}</span>
+        <span class="imglist__meta num" data-meta>${fmtSize(it.file.size)}</span>
+        <span class="stack__tools">
+          <button class="btn btn--bare" type="button" data-move="-1" aria-label="${esc(it.file.name)} nach oben"${i === 0 ? ' disabled' : ''}>↑</button>
+          <button class="btn btn--bare" type="button" data-move="1" aria-label="${esc(it.file.name)} nach unten"${i === state.items.length - 1 ? ' disabled' : ''}>↓</button>
+          <button class="btn btn--bare" type="button" data-remove aria-label="${esc(it.file.name)} entfernen">Entfernen</button>
+        </span></li>`).join('')}</ol>`;
+  }
+  function bindImageList(state, redraw) {
+    $$('.imglist__item').forEach((li) => {
+      const id = +li.dataset.id;
+      const idx = () => state.items.findIndex((x) => x.id === id);
+      $$('[data-move]', li).forEach((b) => b.addEventListener('click', () => {
+        const i = idx(), j = i + +b.dataset.move;
+        [state.items[i], state.items[j]] = [state.items[j], state.items[i]];
+        redraw();
+        $(`.imglist__item[data-id="${id}"] [data-move="${b.dataset.move}"]`)?.focus();
+      }));
+      $('[data-remove]', li).addEventListener('click', () => {
+        const [gone] = state.items.splice(idx(), 1);
+        URL.revokeObjectURL(gone.url);
+        redraw();
+      });
+    });
+  }
+
+  // ---------- Bilder ----------
+  function makeCanvas(w, h) {
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h));
+    return c;
+  }
+  // Liest ein Bild mit richtiger Drehung (EXIF). maxEdge = 0: Originalgröße. Fläche wird weiß hinterlegt, wenn background gesetzt ist.
+  async function imageToCanvas(file, { maxEdge = 0, background = '#fff' } = {}) {
+    let bmp;
+    try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+    catch { throw new Error('„' + file.name + '“ lässt sich nicht als Bild lesen.'); }
+    const long = Math.max(bmp.width, bmp.height);
+    const scale = maxEdge && long > maxEdge ? maxEdge / long : 1;
+    const c = makeCanvas(bmp.width * scale, bmp.height * scale);
+    const g = c.getContext('2d');
+    if (background) { g.fillStyle = background; g.fillRect(0, 0, c.width, c.height); }
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(bmp, 0, 0, c.width, c.height);
+    const sourceSize = [bmp.width, bmp.height];
+    bmp.close?.();
+    return Object.assign(c, { sourceSize });
+  }
+  function canvasBlob(canvas, type, quality) {
+    return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('Das Bild konnte nicht geschrieben werden.'))), type, quality));
+  }
+  function releaseCanvas(c) { c.width = c.height = 0; }
+  function supportsType(type) {
+    const c = makeCanvas(1, 1);
+    return c.toDataURL(type).startsWith('data:' + type);
+  }
+
+  // ---------- ZIP ----------
+  async function zip(files) {
+    const z = new JSZip();
+    for (const f of files) z.file(f.name, f.data);
+    return z.generateAsync({ type: 'blob', compression: 'STORE' });
+  }
+  function uniqueName(name, used) {
+    if (!used.has(name)) { used.add(name); return name; }
+    const dot = name.lastIndexOf('.');
+    const stem = dot > 0 ? name.slice(0, dot) : name, ext = dot > 0 ? name.slice(dot) : '';
+    for (let i = 2; ; i++) { const n = stem + '-' + i + ext; if (!used.has(n)) { used.add(n); return n; } }
+  }
+  const stem = (name) => name.replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]+/g, '-').trim() || 'datei';
+
+  window.ToolKit = { IMAGE_ACCEPT, isImage, IMAGE_EXT, lazyThumbs, newImageState, addImages, imageListHtml, bindImageList, makeCanvas, imageToCanvas, canvasBlob, releaseCanvas, supportsType, zip, uniqueName, stem };
 })();
 
 </script>
@@ -2126,7 +2420,7 @@ ${heading(1, 32, 360)}${heading(2, 26, 280)}${heading(3, 23, 200)}
 
   // ---------- PDF zu Word ----------
   const pdfState = { file: null, bytes: null, pages: 0, error: null, lang: 'deu', breaks: false };
-  const PDF_TOOL = { id: 'pdf-zu-word', label: 'Text aus PDF', blurb: 'Text einer PDF gegliedert als Word-Dokument, gescannte Seiten per Texterkennung.', render: renderPdf };
+  const PDF_TOOL = { id: 'pdf-zu-word', group: 'Text und Tabellen auslesen', keywords: 'docx ocr texterkennung scan umwandeln', label: 'Text aus PDF', blurb: 'Text einer PDF gegliedert als Word-Dokument, gescannte Seiten per Texterkennung.', render: renderPdf };
 
   async function loadPdf(file) {
     const s = pdfState;
@@ -2185,7 +2479,7 @@ ${heading(1, 32, 360)}${heading(2, 26, 280)}${heading(3, 23, 200)}
 
   // ---------- Bild zu Word ----------
   const imgState = { items: [], nextId: 1, lang: 'deu', breaks: false };
-  const IMG_TOOL = { id: 'bild-zu-word', label: 'Text aus Bild', blurb: 'Fotos und Scans per Texterkennung lesen und gegliedert als Word-Dokument ausgeben.', render: renderImg };
+  const IMG_TOOL = { id: 'bild-zu-word', group: 'Text und Tabellen auslesen', keywords: 'docx ocr texterkennung foto scan screenshot', label: 'Text aus Bild', blurb: 'Fotos und Scans per Texterkennung lesen und gegliedert als Word-Dokument ausgeben.', render: renderImg };
 
   function addImages(files) {
     for (const f of files) imgState.items.push({ id: imgState.nextId++, file: f, url: URL.createObjectURL(f) });
@@ -2265,54 +2559,1091 @@ ${heading(1, 32, 360)}${heading(2, 26, 280)}${heading(3, 23, 200)}
 
 </script>
 <script>
-// Informationen: Parameter zu Benutzer, Konto, OneDrive und Rechner
+// Tools: PDF-Seiten ordnen, Stempel und Seitenzahlen, Metadaten, Schwärzen, Vergleichen, Bilder zu PDF, PDF zu Bildern, Bilder verkleinern
+(function () {
+  'use strict';
+  const A = window.Arbeitsplatz, C = window.PdfCore, K = window.ToolKit;
+  const { PDFDocument, StandardFonts, rgb, degrees, PDFName } = PDFLib;
+  const { $, $$, esc, fmtSize, baseName } = A;
+  const G_EDIT = 'PDF bearbeiten', G_CHECK = 'PDF schützen und prüfen', G_CONVERT = 'Bilder und PDF';
+  const pages = (n) => n + (n === 1 ? ' Seite' : ' Seiten');
+  const NEEDS_UNLOCK = 'Die Datei ist mit einem Passwort geschützt. Bitte zuerst unter „PDF entsperren“ öffnen.';
+
+  const goRow = (label) => `<div class="actions"><button class="btn" type="button" id="go">${esc(label)}</button><p class="status" id="status" role="status" aria-live="polite"></p></div><div id="result"></div>`;
+  async function run(btn, status, fn) {
+    try { await A.busy(btn, status, fn); status.textContent = ''; }
+    catch (e) { A.showError(status, e); }
+  }
+  const frow = (label, control, hint) => `<div class="frow"><label class="frow__label">${esc(label)}${control}</label>${hint ? `<p class="frow__hint">${esc(hint)}</p>` : ''}</div>`;
+  const select = (id, opts, cur) => `<select class="field" id="${id}">${opts.map(([v, l]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  const outName = (file, suffix, ext = '.pdf') => baseName(file.name) + suffix + ext;
+
+  // ---------- Grundgerüst für Werkzeuge mit einer PDF ----------
+  function singlePdfTool(def, { hint, body }) {
+    const s = { file: null, bytes: null, count: 0, error: null, x: {}, pdf: null };
+    const tool = { ...def, render };
+    const closePdf = () => { try { s.pdf?.loadingTask?.destroy?.(); } catch { /* schon geschlossen */ } s.pdf = null; };
+    s.preview = async () => (s.pdf ??= await C.openPreview(s.bytes));
+    async function load(file) {
+      closePdf();
+      Object.assign(s, { file, bytes: null, count: 0, error: null, x: {} });
+      render();
+      try {
+        const { bytes } = await C.openPlain(file);
+        s.bytes = bytes;
+        s.count = await C.pageCount(bytes);
+      } catch (e) { s.error = e instanceof C.PasswordNeeded ? NEEDS_UNLOCK : A.errorText(e); }
+      if (s.file === file && A.isCurrent(def.id)) render();
+    }
+    function render() {
+      A.dropUrls();
+      const v = A.view;
+      if (!s.file) {
+        v.innerHTML = A.head(tool) + A.dropzone('drop', { label: 'PDF auswählen' }) + (hint ? `<p class="fineprint">${esc(hint)}</p>` : '');
+        A.bindDrop($('#drop'), (f) => load(f[0]));
+        return;
+      }
+      const loading = !s.bytes && !s.error;
+      v.innerHTML = A.head(tool) + A.fileCard(s.file, s.count ? ` · <span class="num">${pages(s.count)}</span>` : '') +
+        (s.error ? `<p class="status is-error">${esc(s.error)}</p>` : loading ? '<p class="status">Datei wird gelesen …</p>' : '<div id="body"></div>');
+      $('[data-act="reset"]').addEventListener('click', () => { closePdf(); Object.assign(s, { file: null, bytes: null, error: null, x: {} }); render(); });
+      if (!loading && !s.error) body(s, $('#body'));
+    }
+    A.register('tools', tool);
+    return tool;
+  }
+
+  // =====================================================================
+  // Seiten ordnen
+  // =====================================================================
+  singlePdfTool({ id: 'seiten-ordnen', group: G_EDIT, label: 'Seiten drehen und ordnen', blurb: 'Seiten drehen, löschen und in eine neue Reihenfolge bringen.', keywords: 'rotieren umsortieren verschieben entfernen reihenfolge sortieren löschen' }, {
+    hint: 'Die Vorschau zeigt jede Seite. Mit den Schaltflächen darunter drehst du, verschiebst oder löschst sie.',
+    body(s, host) {
+      const x = s.x;
+      const file = s.file;
+      x.pages = Array.from({ length: s.count }, (_, i) => ({ src: i, rot: 0, del: false }));
+      host.innerHTML = `
+        <ol class="pgrid" id="pgrid">${x.pages.map((p) => `<li class="pcard" data-src="${p.src}">
+          <div class="pcard__page"><canvas aria-hidden="true"></canvas><span class="pcard__gone" aria-hidden="true">Gelöscht</span></div>
+          <div class="pcard__bar">
+            <span class="pcard__no num"></span>
+            <button class="btn btn--bare" type="button" data-a="left" aria-label="Nach vorn">←</button>
+            <button class="btn btn--bare" type="button" data-a="right" aria-label="Nach hinten">→</button>
+            <button class="btn btn--bare" type="button" data-a="ccw" aria-label="Nach links drehen">↺</button>
+            <button class="btn btn--bare" type="button" data-a="cw" aria-label="Nach rechts drehen">↻</button>
+            <button class="btn btn--bare" type="button" data-a="del" aria-label="Löschen">✕</button>
+          </div></li>`).join('')}</ol>
+        <div class="actions"><button class="btn" type="button" id="go">Neue PDF erstellen</button>
+          <button class="btn btn--quiet" type="button" id="reset">Zurücksetzen</button>
+          <button class="btn btn--quiet" type="button" id="rotall">Alle nach rechts drehen</button>
+          <p class="status" id="status" role="status" aria-live="polite"></p></div><div id="result"></div>`;
+      const grid = $('#pgrid', host);
+      const cards = new Map($$('.pcard', grid).map((li) => [+li.dataset.src, li]));
+      const fit = (canvas, rot) => {
+        const a = canvas.width / canvas.height || 0.707;
+        canvas.style.width = (a >= 1 ? 100 : a * 100) + '%';
+        canvas.style.transform = `translate(-50%, -50%) rotate(${rot}deg)`;
+      };
+      function layout() {
+        x.pages.forEach((p, i) => {
+          const li = cards.get(p.src);
+          grid.append(li);
+          $('.pcard__no', li).textContent = i + 1 + (p.src !== i ? ' (war ' + (p.src + 1) + ')' : '');
+          li.classList.toggle('is-deleted', p.del);
+          $('[data-a="left"]', li).disabled = i === 0;
+          $('[data-a="right"]', li).disabled = i === x.pages.length - 1;
+          $('[data-a="del"]', li).textContent = p.del ? 'Zurück' : '✕';
+          $('[data-a="del"]', li).setAttribute('aria-label', p.del ? 'Seite behalten' : 'Löschen');
+          fit($('canvas', li), p.rot);
+        });
+      }
+      grid.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-a]');
+        if (!b) return;
+        const li = b.closest('.pcard'), src = +li.dataset.src;
+        const i = x.pages.findIndex((p) => p.src === src), p = x.pages[i];
+        const a = b.dataset.a;
+        if (a === 'left' || a === 'right') { const j = i + (a === 'left' ? -1 : 1); [x.pages[i], x.pages[j]] = [x.pages[j], x.pages[i]]; }
+        else if (a === 'cw') p.rot = (p.rot + 90) % 360;
+        else if (a === 'ccw') p.rot = (p.rot + 270) % 360;
+        else if (a === 'del') p.del = !p.del;
+        layout();
+        if (a === 'left' || a === 'right') { const nb = $(`[data-a="${a}"]`, li); if (nb && !nb.disabled) nb.focus(); else $('[data-a="ccw"]', li).focus(); }
+        else b.focus();
+      });
+      $('#reset', host).addEventListener('click', () => { x.pages = x.pages.slice().sort((a, b) => a.src - b.src).map((p) => ({ src: p.src, rot: 0, del: false })); layout(); });
+      $('#rotall', host).addEventListener('click', () => { x.pages.forEach((p) => { p.rot = (p.rot + 90) % 360; }); layout(); });
+      layout();
+      s.preview().then((pdf) => {
+        const entries = [...cards].map(([src, li]) => ({ canvas: $('canvas', li), pageNo: src + 1 }));
+        K.lazyThumbs(pdf, entries, 150, { stale: () => s.file !== file || !A.isCurrent('seiten-ordnen'), onDrawn: (e) => { $('.pcard__page', e.canvas.closest('.pcard')).classList.add('is-drawn'); const p = x.pages.find((q) => q.src === e.pageNo - 1); fit(e.canvas, p ? p.rot : 0); } });
+      }).catch(() => {});
+      $('#go', host).addEventListener('click', (e) => run(e.currentTarget, $('#status'), async (progress) => {
+        const keep = x.pages.filter((p) => !p.del);
+        if (!keep.length) throw new Error('Alle Seiten sind gelöscht. Mindestens eine Seite muss bleiben.');
+        progress('Seiten werden zusammengesetzt');
+        const src = await PDFDocument.load(s.bytes, { updateMetadata: false });
+        const out = await PDFDocument.create();
+        const copied = await out.copyPages(src, keep.map((p) => p.src));
+        copied.forEach((pg, i) => {
+          if (keep[i].rot) pg.setRotation(degrees((pg.getRotation().angle + keep[i].rot) % 360));
+          out.addPage(pg);
+        });
+        const data = await out.save({ useObjectStreams: true });
+        A.dropUrls();
+        const rotated = keep.filter((p) => p.rot).length, moved = keep.some((p, i) => i > 0 && p.src < keep[i - 1].src);
+        $('#result').innerHTML = A.receipt({
+          rows: [['Seiten', s.count + ' → ' + keep.length], ['Gelöscht', String(x.pages.length - keep.length)], ['Gedreht', String(rotated)], ['Reihenfolge', moved ? 'geändert' : 'unverändert']],
+          href: A.blobUrl(data, 'application/pdf'), fileName: outName(s.file, '-geordnet'),
+        });
+      }));
+    },
+  });
+
+  // =====================================================================
+  // Stempel: Seitenzahlen, Wasserzeichen, Stempeltext
+  // =====================================================================
+  const POS = [['um', 'Unten Mitte'], ['ur', 'Unten rechts'], ['ul', 'Unten links'], ['om', 'Oben Mitte'], ['or', 'Oben rechts'], ['ol', 'Oben links']];
+  // Wandelt einen Punkt der sichtbaren Seite in Koordinaten der unrotierten Seite um
+  function toRaw(page, X, Y, angle) {
+    const r = ((page.getRotation().angle % 360) + 360) % 360;
+    const { width: w, height: h } = page.getSize();
+    if (r === 90) return { x: w - Y, y: X, rot: angle + 90 };
+    if (r === 180) return { x: w - X, y: h - Y, rot: angle + 180 };
+    if (r === 270) return { x: Y, y: h - X, rot: angle + 270 };
+    return { x: X, y: Y, rot: angle };
+  }
+  const visualSize = (page) => { const r = page.getRotation().angle % 180; const { width: w, height: h } = page.getSize(); return r ? { W: h, H: w } : { W: w, H: h }; };
+  const safeText = (font, t) => [...t].map((ch) => { try { font.encodeText(ch); return ch; } catch { return '?'; } }).join('');
+
+  singlePdfTool({ id: 'stempel', group: G_EDIT, label: 'Seitenzahlen und Wasserzeichen', blurb: 'Seitenzahlen, Wasserzeichen wie „Entwurf“ und einen Stempeltext einsetzen.', keywords: 'nummerieren paginierung vertraulich entwurf stempel beschriften' }, {
+    hint: 'Die Beschriftung wird auf die Seiten gesetzt. Der übrige Inhalt der PDF bleibt unverändert.',
+    body(s, host) {
+      const x = s.x;
+      Object.assign(x, { num: true, numFmt: 'seite-von', numPos: 'um', wm: false, wmText: 'ENTWURF', wmStrength: '0.18', st: false, stText: 'Vertraulich', stPos: 'or', range: '' });
+      host.innerHTML = `
+        <fieldset class="group"><legend>Seitenzahlen</legend>
+          <label class="check"><input type="checkbox" id="num" checked><span>Seitenzahlen einfügen</span></label>
+          <div class="frow-grid">${frow('Format', select('numFmt', [['seite-von', 'Seite 1 von 5'], ['x-von', '1 / 5'], ['nur', '1']], x.numFmt))}${frow('Position', select('numPos', POS, x.numPos))}</div></fieldset>
+        <fieldset class="group"><legend>Wasserzeichen</legend>
+          <label class="check"><input type="checkbox" id="wm"><span>Diagonal über die Seite</span></label>
+          <div class="frow-grid">${frow('Text', '<input class="field" id="wmText" type="text" maxlength="40" value="ENTWURF">')}${frow('Stärke', select('wmStrength', [['0.1', 'Dezent'], ['0.18', 'Mittel'], ['0.35', 'Kräftig']], x.wmStrength))}</div></fieldset>
+        <fieldset class="group"><legend>Stempeltext</legend>
+          <label class="check"><input type="checkbox" id="st"><span>Kurzer Text in Rot</span></label>
+          <div class="frow-grid">${frow('Text', '<input class="field" id="stText" type="text" maxlength="60" value="Vertraulich">')}${frow('Position', select('stPos', POS, x.stPos))}</div></fieldset>
+        ${frow('Nur auf diesen Seiten (leer = alle)', '<input class="field field--num" id="range" type="text" inputmode="numeric" placeholder="z. B. 1-3, 5" autocomplete="off">', 'Die Seitenzahl zählt weiter von Seite 1 der Datei.')}
+        ${goRow('Beschriften')}`;
+      const bind = (id, key, isCheck) => $('#' + id, host).addEventListener(isCheck ? 'change' : 'input', (e) => { x[key] = isCheck ? e.target.checked : e.target.value; });
+      [['num', 'num', 1], ['numFmt', 'numFmt'], ['numPos', 'numPos'], ['wm', 'wm', 1], ['wmText', 'wmText'], ['wmStrength', 'wmStrength'], ['st', 'st', 1], ['stText', 'stText'], ['stPos', 'stPos'], ['range', 'range']].forEach(([id, key, c]) => bind(id, key, c));
+      $('#go', host).addEventListener('click', (e) => run(e.currentTarget, $('#status'), async (progress) => {
+        if (!x.num && !x.wm && !x.st) throw new Error('Bitte mindestens eine Beschriftung einschalten.');
+        if (x.wm && !x.wmText.trim()) throw new Error('Bitte einen Text für das Wasserzeichen eingeben.');
+        if (x.st && !x.stText.trim()) throw new Error('Bitte einen Stempeltext eingeben.');
+        const targets = new Set(x.range.trim() ? C.parseRanges(x.range, s.count) : Array.from({ length: s.count }, (_, i) => i));
+        progress('Seiten werden beschriftet');
+        const doc = await PDFDocument.load(s.bytes, { updateMetadata: false });
+        const font = await doc.embedFont(StandardFonts.Helvetica), bold = await doc.embedFont(StandardFonts.HelveticaBold);
+        const list = doc.getPages();
+        const place = (pg, text, f, size, pos, color, margin = 28) => {
+          const { W, H } = visualSize(pg), t = safeText(f, text), tw = f.widthOfTextAtSize(t, size);
+          const X = pos[1] === 'l' ? margin : pos[1] === 'r' ? W - margin - tw : (W - tw) / 2;
+          const Y = pos[0] === 'u' ? margin - size * 0.3 : H - margin - size * 0.7;
+          const r = toRaw(pg, X, Y, 0);
+          pg.drawText(t, { x: r.x, y: r.y, size, font: f, color, rotate: degrees(r.rot % 360) });
+        };
+        let done = 0;
+        list.forEach((pg, i) => {
+          if (!targets.has(i)) return;
+          done++;
+          if (x.wm) {
+            const { W, H } = visualSize(pg), t = safeText(bold, x.wmText.trim().toUpperCase());
+            const size = Math.max(24, Math.min(140, (Math.hypot(W, H) * 0.62) / Math.max(1, bold.widthOfTextAtSize(t, 1))));
+            const tw = bold.widthOfTextAtSize(t, size), a = Math.PI / 4;
+            const X = W / 2 - (tw / 2) * Math.cos(a) + size * 0.3 * Math.sin(a), Y = H / 2 - (tw / 2) * Math.sin(a) - size * 0.3 * Math.cos(a);
+            const r = toRaw(pg, X, Y, 45);
+            pg.drawText(t, { x: r.x, y: r.y, size, font: bold, color: rgb(0.45, 0.45, 0.45), opacity: +x.wmStrength, rotate: degrees(r.rot % 360) });
+          }
+          if (x.st) place(pg, x.stText.trim(), bold, 13, x.stPos, rgb(0.72, 0.1, 0.1), 30);
+          if (x.num) {
+            const n = i + 1, t = x.numFmt === 'nur' ? String(n) : x.numFmt === 'x-von' ? `${n} / ${s.count}` : `Seite ${n} von ${s.count}`;
+            place(pg, t, font, 10, x.numPos, rgb(0.2, 0.2, 0.2));
+          }
+        });
+        const data = await doc.save({ useObjectStreams: true });
+        A.dropUrls();
+        const used = [x.num && 'Seitenzahlen', x.wm && 'Wasserzeichen', x.st && 'Stempeltext'].filter(Boolean).join(', ');
+        $('#result').innerHTML = A.receipt({
+          rows: [['Beschriftet', pages(done)], ['Eingefügt', used]], href: A.blobUrl(data, 'application/pdf'), fileName: outName(s.file, '-beschriftet'),
+          note: x.num && x.st && x.numPos === x.stPos ? 'Seitenzahl und Stempeltext liegen an derselben Stelle und überlagern sich.' : '',
+        });
+      }));
+    },
+  });
+
+  // =====================================================================
+  // Metadaten
+  // =====================================================================
+  singlePdfTool({ id: 'metadaten', group: G_CHECK, label: 'Metadaten anzeigen und entfernen', blurb: 'Autor, Titel, Programm und weitere versteckte Angaben einer PDF prüfen, ändern oder löschen.', keywords: 'eigenschaften autor ersteller anonymisieren datenschutz bereinigen xmp' }, {
+    hint: 'PDFs tragen oft Angaben wie Autor, Programm und Bearbeitungszeit mit. Vor dem Weitergeben lassen sich diese entfernen.',
+    body(s, host) {
+      const x = s.x;
+      host.innerHTML = '<p class="status">Angaben werden gelesen …</p>';
+      (async () => {
+        const doc = await PDFDocument.load(s.bytes, { updateMetadata: false });
+        const fmt = (d) => (d ? d.toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) : '–');
+        const hasXmp = !!doc.catalog.get(PDFName.of('Metadata'));
+        x.fields = [['title', 'Titel', doc.getTitle()], ['author', 'Autor', doc.getAuthor()], ['subject', 'Thema', doc.getSubject()], ['keywords', 'Stichwörter', doc.getKeywords()], ['creator', 'Erstellt mit', doc.getCreator()], ['producer', 'PDF-Software', doc.getProducer()]];
+        if (!s.file || !A.isCurrent('metadaten')) return;
+        host.innerHTML = `
+          <dl class="receipt__rows meta-ro"><div><dt>Erstellt</dt><dd class="num">${esc(fmt(doc.getCreationDate()))}</dd></div><div><dt>Geändert</dt><dd class="num">${esc(fmt(doc.getModificationDate()))}</dd></div><div><dt>Zusatzdaten (XMP)</dt><dd class="num">${hasXmp ? 'vorhanden' : 'keine'}</dd></div></dl>
+          <div class="frow-grid frow-grid--2">${x.fields.map(([k, l, v]) => frow(l, `<input class="field" id="m-${k}" type="text" value="${esc(v || '')}" autocomplete="off">`)).join('')}</div>
+          <fieldset class="options options--inline"><legend>Speichern</legend>
+            <label class="option option--compact"><input type="radio" name="mm" value="all" checked><span class="option__name">Alle Angaben entfernen</span></label>
+            <label class="option option--compact"><input type="radio" name="mm" value="edit"><span class="option__name">Felder wie oben speichern</span></label></fieldset>
+          ${goRow('Neue PDF erstellen')}`;
+        $$('input[name="mm"]', host).forEach((r) => r.addEventListener('change', () => { x.mode = r.value; }));
+        x.mode = 'all';
+        $('#go', host).addEventListener('click', (e) => run(e.currentTarget, $('#status'), async () => {
+          const d = await PDFDocument.load(s.bytes, { updateMetadata: false });
+          d.catalog.delete(PDFName.of('Metadata'));
+          const v = (k) => $('#m-' + k, host).value.trim();
+          if (x.mode === 'all') { delete d.context.trailerInfo.Info; }
+          else {
+            d.setTitle(v('title')); d.setAuthor(v('author')); d.setSubject(v('subject')); d.setKeywords(v('keywords') ? [v('keywords')] : []); d.setCreator(v('creator')); d.setProducer(v('producer'));
+          }
+          const data = await d.save({ useObjectStreams: true, updateMetadata: false });
+          A.dropUrls();
+          $('#result').innerHTML = A.receipt({
+            rows: [['Angaben', x.mode === 'all' ? 'alle entfernt' : 'gespeichert'], ['Zusatzdaten (XMP)', hasXmp ? 'entfernt' : 'keine vorhanden']],
+            href: A.blobUrl(data, 'application/pdf'), fileName: outName(s.file, x.mode === 'all' ? '-bereinigt' : '-metadaten'),
+            note: 'Versteckter Text, Anmerkungen und Dateianhänge bleiben bestehen. Für echtes Schwärzen gibt es die Funktion „PDF schwärzen“.',
+          });
+        }));
+      })().catch((e) => { host.innerHTML = `<p class="status is-error">${esc(A.errorText(e))}</p>`; });
+    },
+  });
+
+  // =====================================================================
+  // Schwärzen
+  // =====================================================================
+  const REDACT_W = 720;
+  singlePdfTool({ id: 'schwaerzen', group: G_CHECK, label: 'PDF schwärzen', blurb: 'Stellen mit der Maus markieren und unwiderruflich schwärzen, auch der darunterliegende Text fällt weg.', keywords: 'schwärzen unkenntlich redigieren redact geheimhalten ausblenden anonymisieren' }, {
+    hint: 'Markierte Seiten werden als Bild neu aufgebaut. Der geschwärzte Text ist danach nicht mehr auslesbar. Übrige Seiten bleiben unverändert.',
+    body(s, host) {
+      const x = s.x, file = s.file;
+      x.page = 0; x.rects = {};
+      host.innerHTML = `
+        <div class="redact__bar"><button class="btn btn--quiet" type="button" id="prev">←</button><span class="num" id="pageno"></span><button class="btn btn--quiet" type="button" id="next">→</button>
+          <button class="btn btn--quiet" type="button" id="undo">Letzte Markierung zurücknehmen</button><span class="redact__count num" id="count"></span></div>
+        <div class="redact__stage" id="stage"><canvas id="rcanvas" aria-label="Seitenvorschau"></canvas><div class="redact__layer" id="layer"></div></div>
+        <p class="fineprint">Ziehe mit der Maus oder dem Finger ein Rechteck über die Stelle, die geschwärzt werden soll. Ein Klick auf eine Markierung löscht sie.</p>
+        ${goRow('Schwärzen und neue PDF erstellen')}`;
+      const canvas = $('#rcanvas', host), layer = $('#layer', host);
+      const rects = () => (x.rects[x.page] ??= []);
+      const total = () => Object.values(x.rects).reduce((n, r) => n + r.length, 0);
+      function drawRects() {
+        layer.innerHTML = rects().map((r, i) => `<button type="button" class="redact__box" data-i="${i}" aria-label="Markierung ${i + 1} löschen" style="left:${r.x * 100}%;top:${r.y * 100}%;width:${r.w * 100}%;height:${r.h * 100}%"></button>`).join('');
+        $('#pageno', host).textContent = `Seite ${x.page + 1} von ${s.count}`;
+        $('#prev', host).disabled = x.page === 0; $('#next', host).disabled = x.page >= s.count - 1;
+        const t = total(); $('#count', host).textContent = t ? t + (t === 1 ? ' Markierung' : ' Markierungen') + ' auf ' + pages(Object.values(x.rects).filter((r) => r.length).length) : 'Noch nichts markiert';
+      }
+      let token = 0;
+      async function showPage() {
+        const my = ++token;
+        drawRects();
+        const pdf = await s.preview();
+        if (my !== token || s.file !== file) return;
+        await C.renderThumb(pdf, x.page + 1, canvas, REDACT_W);
+        if (my === token) canvas.style.width = '100%';
+      }
+      $('#prev', host).addEventListener('click', () => { x.page--; showPage(); });
+      $('#next', host).addEventListener('click', () => { x.page++; showPage(); });
+      $('#undo', host).addEventListener('click', () => { rects().pop(); drawRects(); });
+      layer.addEventListener('click', (e) => { const b = e.target.closest('.redact__box'); if (b) { rects().splice(+b.dataset.i, 1); drawRects(); } });
+      let drag = null;
+      layer.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.redact__box')) return;
+        const b = layer.getBoundingClientRect();
+        drag = { b, x0: (e.clientX - b.left) / b.width, y0: (e.clientY - b.top) / b.height, el: document.createElement('div') };
+        drag.el.className = 'redact__box is-new'; layer.append(drag.el); layer.setPointerCapture(e.pointerId); e.preventDefault();
+      });
+      layer.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        const cx = Math.min(1, Math.max(0, (e.clientX - drag.b.left) / drag.b.width)), cy = Math.min(1, Math.max(0, (e.clientY - drag.b.top) / drag.b.height));
+        drag.r = { x: Math.min(drag.x0, cx), y: Math.min(drag.y0, cy), w: Math.abs(cx - drag.x0), h: Math.abs(cy - drag.y0) };
+        Object.assign(drag.el.style, { left: drag.r.x * 100 + '%', top: drag.r.y * 100 + '%', width: drag.r.w * 100 + '%', height: drag.r.h * 100 + '%' });
+      });
+      const endDrag = () => { if (!drag) return; const r = drag.r; drag.el.remove(); drag = null; if (r && r.w * REDACT_W > 4 && r.h * REDACT_W > 4) rects().push(r); drawRects(); };
+      layer.addEventListener('pointerup', endDrag); layer.addEventListener('pointercancel', endDrag);
+      showPage().catch((e) => { $('#status', host).textContent = A.errorText(e); });
+      $('#go', host).addEventListener('click', (e) => run(e.currentTarget, $('#status'), async (progress) => {
+        const marked = Object.keys(x.rects).filter((k) => x.rects[k].length).map(Number).sort((a, b) => a - b);
+        if (!marked.length) throw new Error('Bitte zuerst mindestens eine Stelle markieren.');
+        const src = await PDFDocument.load(s.bytes, { updateMetadata: false });
+        const pdf = await s.preview();
+        const out = await PDFDocument.create();
+        for (let i = 0; i < s.count; i++) {
+          if (!marked.includes(i)) { const [pg] = await out.copyPages(src, [i]); out.addPage(pg); continue; }
+          progress('Seite ' + (i + 1) + ' wird geschwärzt');
+          await C.nextFrame();
+          const page = await pdf.getPage(i + 1), base = page.getViewport({ scale: 1 });
+          const scale = Math.min(150 / 72, 4200 / Math.max(base.width, base.height));
+          const vp = page.getViewport({ scale });
+          const cv = K.makeCanvas(vp.width, vp.height), g = cv.getContext('2d');
+          g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+          await page.render({ canvas: cv, canvasContext: g, viewport: vp }).promise;
+          g.fillStyle = '#000';
+          for (const r of x.rects[i]) g.fillRect(Math.floor(r.x * cv.width) - 1, Math.floor(r.y * cv.height) - 1, Math.ceil(r.w * cv.width) + 2, Math.ceil(r.h * cv.height) + 2);
+          const img = await out.embedJpg(new Uint8Array(await (await K.canvasBlob(cv, 'image/jpeg', 0.9)).arrayBuffer()));
+          const np = out.addPage([base.width, base.height]);
+          np.drawImage(img, { x: 0, y: 0, width: base.width, height: base.height });
+          K.releaseCanvas(cv); page.cleanup();
+        }
+        const data = await out.save({ useObjectStreams: true, updateMetadata: false });
+        A.dropUrls();
+        $('#result').innerHTML = A.receipt({
+          rows: [['Geschwärzte Seiten', formatPages(marked)], ['Markierungen', String(total())], ['Ergebnisgröße', fmtSize(data.length)]],
+          href: A.blobUrl(data, 'application/pdf'), fileName: outName(s.file, '-geschwaerzt'),
+          note: 'Bitte das Ergebnis vor dem Weitergeben durchsehen. Dokumentinformationen und Lesezeichen wurden nicht übernommen.',
+        });
+      }));
+    },
+  });
+  const formatPages = (idx) => C.formatRanges(idx);
+
+  // =====================================================================
+  // PDF zu Bildern
+  // =====================================================================
+  singlePdfTool({ id: 'pdf-zu-bildern', group: G_CONVERT, label: 'PDF zu Bildern', blurb: 'Seiten einer PDF als PNG oder JPG speichern.', keywords: 'jpg png exportieren umwandeln grafik foto screenshot seiten als bild' }, {
+    hint: 'Alle Seiten oder eine Auswahl werden als einzelne Bilddateien ausgegeben, bei mehreren Seiten als ZIP.',
+    body(s, host) {
+      const x = s.x;
+      Object.assign(x, { fmt: 'image/png', dpi: '150', range: '' });
+      host.innerHTML = `
+        <div class="frow-grid">${frow('Format', select('fmt', [['image/png', 'PNG, verlustfrei'], ['image/jpeg', 'JPG, kleiner']], x.fmt))}${frow('Auflösung', select('dpi', [['100', '100 dpi, Bildschirm'], ['150', '150 dpi, Standard'], ['200', '200 dpi, scharf'], ['300', '300 dpi, Druck']], x.dpi))}</div>
+        ${frow('Seiten (leer = alle)', '<input class="field field--num" id="range" type="text" inputmode="numeric" placeholder="z. B. 1-3, 5" autocomplete="off">')}
+        ${goRow('Bilder erstellen')}`;
+      $('#fmt', host).addEventListener('change', (e) => { x.fmt = e.target.value; });
+      $('#dpi', host).addEventListener('change', (e) => { x.dpi = e.target.value; });
+      $('#range', host).addEventListener('input', (e) => { x.range = e.target.value; });
+      $('#go', host).addEventListener('click', (e) => run(e.currentTarget, $('#status'), async (progress) => {
+        const idx = x.range.trim() ? C.parseRanges(x.range, s.count) : Array.from({ length: s.count }, (_, i) => i);
+        const pdf = await s.preview();
+        const ext = x.fmt === 'image/png' ? '.png' : '.jpg', width = String(s.count).length, stem = baseName(s.file.name);
+        const files = [];
+        let maxEdge = 0;
+        for (let k = 0; k < idx.length; k++) {
+          progress(`Seite ${idx[k] + 1} (${k + 1} von ${idx.length})`);
+          await C.nextFrame();
+          const page = await pdf.getPage(idx[k] + 1), base = page.getViewport({ scale: 1 });
+          const scale = Math.min(+x.dpi / 72, 7000 / Math.max(base.width, base.height));
+          const vp = page.getViewport({ scale });
+          const cv = K.makeCanvas(vp.width, vp.height), g = cv.getContext('2d');
+          g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+          await page.render({ canvas: cv, canvasContext: g, viewport: vp }).promise;
+          maxEdge = Math.max(maxEdge, cv.width, cv.height);
+          files.push({ name: `${stem}-seite-${String(idx[k] + 1).padStart(width, '0')}${ext}`, data: await K.canvasBlob(cv, x.fmt, 0.92) });
+          K.releaseCanvas(cv); page.cleanup();
+        }
+        A.dropUrls();
+        const single = files.length === 1;
+        const blob = single ? files[0].data : await K.zip(files);
+        $('#result').innerHTML = A.receipt({
+          rows: [['Bilder', String(files.length)], ['Größe pro Bild', maxEdge + ' px an der längsten Seite'], ['Ergebnisgröße', fmtSize(blob.size)]],
+          href: A.blobUrl(blob), fileName: single ? files[0].name : stem + '-bilder.zip',
+        });
+      }));
+    },
+  });
+
+  // =====================================================================
+  // Bilder zu PDF
+  // =====================================================================
+  const imgPdf = { ...K.newImageState(), size: 'a4', margin: '10', quality: 'standard' };
+  const IMG_PDF = { id: 'bilder-zu-pdf', group: G_CONVERT, label: 'Bilder zu PDF', blurb: 'Fotos und Scans in gewählter Reihenfolge zu einer PDF zusammenfassen.', keywords: 'jpg png foto scan bild pdf erstellen drucken', render: renderImgPdf };
+  function renderImgPdf() {
+    A.dropUrls();
+    const s = imgPdf, v = A.view;
+    const bind = () => A.bindDrop($('#drop'), (f) => { K.addImages(s, f); renderImgPdf(); }, K.isImage, 'Bitte Bilder ablegen (PNG, JPG, WebP, BMP, GIF).');
+    if (!s.items.length) {
+      v.innerHTML = A.head(IMG_PDF) + A.dropzone('drop', { multiple: true, label: 'Bilder auswählen', hint: 'PNG, JPG, WebP · oder hierher ziehen', accept: K.IMAGE_ACCEPT }) +
+        '<p class="fineprint">Jedes Bild wird eine Seite. Fotos vom Handy werden richtig herum gedreht.</p>';
+      bind(); return;
+    }
+    v.innerHTML = A.head(IMG_PDF) + K.imageListHtml(s) + A.dropzone('drop', { multiple: true, label: 'Weitere Bilder hinzufügen', accept: K.IMAGE_ACCEPT }) + `
+      <div class="frow-grid">
+        ${frow('Seitengröße', select('size', [['a4', 'A4, Bild eingepasst'], ['fit', 'Passend zum Bild']], s.size))}
+        ${frow('Rand', select('margin', [['0', 'Ohne Rand'], ['10', '10 mm'], ['20', '20 mm']], s.margin))}
+        ${frow('Qualität', select('quality', [['hoch', 'Hoch, große Datei'], ['standard', 'Standard'], ['klein', 'Klein']], s.quality))}
+      </div>${goRow('PDF erstellen')}`;
+    bind();
+    K.bindImageList(s, renderImgPdf);
+    ['size', 'margin', 'quality'].forEach((k) => $('#' + k).addEventListener('change', (e) => { s[k] = e.target.value; }));
+    $('#go').addEventListener('click', (e) => run(e.currentTarget, $('#status'), async (progress) => {
+      const Q = { hoch: [0, 0.92], standard: [2400, 0.8], klein: [1500, 0.65] }[s.quality];
+      const out = await PDFDocument.create();
+      const m = (+s.margin) * 72 / 25.4;
+      for (let i = 0; i < s.items.length; i++) {
+        progress(`Bild ${i + 1} von ${s.items.length}`);
+        await C.nextFrame();
+        const cv = await K.imageToCanvas(s.items[i].file, { maxEdge: Q[0] });
+        const img = await out.embedJpg(new Uint8Array(await (await K.canvasBlob(cv, 'image/jpeg', Q[1])).arrayBuffer()));
+        const iw = img.width, ih = img.height;
+        let pw, ph, w, h;
+        if (s.size === 'fit') { const k = 72 / 96; pw = iw * k + 2 * m; ph = ih * k + 2 * m; w = iw * k; h = ih * k; }
+        else {
+          [pw, ph] = iw > ih ? [841.89, 595.28] : [595.28, 841.89];
+          const k = Math.min((pw - 2 * m) / iw, (ph - 2 * m) / ih); w = iw * k; h = ih * k;
+        }
+        const pg = out.addPage([pw, ph]);
+        pg.drawImage(img, { x: (pw - w) / 2, y: (ph - h) / 2, width: w, height: h });
+        K.releaseCanvas(cv);
+      }
+      const data = await out.save({ useObjectStreams: true });
+      A.dropUrls();
+      $('#result').innerHTML = A.receipt({
+        rows: [['Seiten', String(s.items.length)], ['Eingabe', fmtSize(s.items.reduce((n, it) => n + it.file.size, 0))], ['Ergebnisgröße', fmtSize(data.length)]],
+        href: A.blobUrl(data, 'application/pdf'), fileName: (s.items.length === 1 ? K.stem(s.items[0].file.name) : 'bilder') + '.pdf',
+      });
+    }));
+  }
+  A.register('tools', IMG_PDF);
+
+  // =====================================================================
+  // Bilder verkleinern und umwandeln
+  // =====================================================================
+  const imgSz = { ...K.newImageState(), edge: '1920', fmt: 'image/jpeg', quality: '0.8' };
+  const IMG_SZ = { id: 'bild-verkleinern', group: G_CONVERT, label: 'Bilder verkleinern und umwandeln', blurb: 'Fotos in der Größe anpassen und als JPG, PNG oder WebP speichern.', keywords: 'komprimieren foto bildgröße skalieren konvertieren jpg png webp', render: renderImgSz };
+  function renderImgSz() {
+    A.dropUrls();
+    const s = imgSz, v = A.view;
+    const bind = () => A.bindDrop($('#drop'), (f) => { K.addImages(s, f); renderImgSz(); }, K.isImage, 'Bitte Bilder ablegen (PNG, JPG, WebP, BMP, GIF).');
+    if (!s.items.length) {
+      v.innerHTML = A.head(IMG_SZ) + A.dropzone('drop', { multiple: true, label: 'Bilder auswählen', hint: 'PNG, JPG, WebP · oder hierher ziehen', accept: K.IMAGE_ACCEPT }) +
+        '<p class="fineprint">Mehrere Bilder lassen sich in einem Schritt umwandeln und kommen als ZIP zurück. Metadaten wie der Aufnahmeort entfallen dabei.</p>';
+      bind(); return;
+    }
+    const types = [['image/jpeg', 'JPG'], ['image/png', 'PNG'], ['image/webp', 'WebP']].filter(([t]) => K.supportsType(t));
+    v.innerHTML = A.head(IMG_SZ) + K.imageListHtml(s) + A.dropzone('drop', { multiple: true, label: 'Weitere Bilder hinzufügen', accept: K.IMAGE_ACCEPT }) + `
+      <div class="frow-grid">
+        ${frow('Längste Seite', select('edge', [['0', 'Wie Original'], ['3840', '3840 px'], ['2560', '2560 px'], ['1920', '1920 px, Bildschirm'], ['1280', '1280 px'], ['800', '800 px, E-Mail']], s.edge))}
+        ${frow('Format', select('fmt', types, s.fmt))}
+        ${frow('Qualität', select('quality', [['0.92', 'Sehr hoch'], ['0.8', 'Gut'], ['0.6', 'Klein']], s.quality), 'Gilt für JPG und WebP.')}
+      </div>${goRow('Bilder umwandeln')}`;
+    bind();
+    K.bindImageList(s, renderImgSz);
+    ['edge', 'fmt', 'quality'].forEach((k) => $('#' + k).addEventListener('change', (e) => { s[k] = e.target.value; }));
+    $('#go').addEventListener('click', (e) => run(e.currentTarget, $('#status'), async (progress) => {
+      const ext = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' }[s.fmt];
+      const used = new Set(), files = [];
+      let before = 0, after = 0;
+      for (let i = 0; i < s.items.length; i++) {
+        progress(`Bild ${i + 1} von ${s.items.length}`);
+        await C.nextFrame();
+        const f = s.items[i].file;
+        const cv = await K.imageToCanvas(f, { maxEdge: +s.edge, background: s.fmt === 'image/png' ? null : '#fff' });
+        const blob = await K.canvasBlob(cv, s.fmt, +s.quality);
+        K.releaseCanvas(cv);
+        before += f.size; after += blob.size;
+        files.push({ name: K.uniqueName(K.stem(f.name) + ext, used), data: blob });
+      }
+      A.dropUrls();
+      const single = files.length === 1, blob = single ? files[0].data : await K.zip(files);
+      const saved = before ? Math.round((1 - after / before) * 100) : 0;
+      $('#result').innerHTML = A.receipt({
+        figure: saved > 0 ? '−' + saved + ' %' : '', figureLabel: 'kleiner als zuvor',
+        rows: [['Bilder', String(files.length)], ['Vorher', fmtSize(before)], ['Nachher', fmtSize(after)]],
+        href: A.blobUrl(blob), fileName: single ? files[0].name : 'bilder.zip',
+        note: saved < 0 ? 'Die Bilder sind größer geworden. Eine kleinere Auflösung oder das Format JPG hilft.' : '',
+      });
+    }));
+  }
+  A.register('tools', IMG_SZ);
+
+  // =====================================================================
+  // PDF vergleichen
+  // =====================================================================
+  const cmp = { a: null, b: null, result: null, busy: false };
+  const CMP = { id: 'vergleichen', group: G_CHECK, label: 'PDFs vergleichen', blurb: 'Zwei Fassungen eines Dokuments nebeneinanderlegen und die Textunterschiede finden.', keywords: 'unterschiede diff änderungen vertrag fassung version abgleichen' , render: renderCmp };
+
+  async function pdfLines(file) {
+    const { bytes } = await C.openPlain(file);
+    const pdf = await C.openPreview(bytes);
+    const lines = [];
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p), tc = await page.getTextContent();
+      const rows = [];
+      for (const it of tc.items) {
+        if (!it.str || !it.str.trim()) continue;
+        const y = it.transform[5], h = Math.abs(it.transform[3]) || 10;
+        let row = rows.find((r) => Math.abs(r.y - y) < h * 0.4);
+        if (!row) rows.push(row = { y, items: [] });
+        row.items.push({ x: it.transform[4], s: it.str });
+      }
+      rows.sort((a, b) => b.y - a.y);
+      for (const r of rows) {
+        r.items.sort((a, b) => a.x - b.x);
+        const text = r.items.map((i) => i.s).join(' ').replace(/\s+/g, ' ').trim();
+        if (text) lines.push({ text, page: p });
+      }
+      page.cleanup();
+    }
+    const n = pdf.numPages;
+    try { pdf.loadingTask?.destroy?.(); } catch { /* geschlossen */ }
+    return { lines, pages: n };
+  }
+
+  // Myers-Diff über beliebige Listen gleicher Elemente. Liefert [{t:'=', i, j} | {t:'-', i} | {t:'+', j}]
+  function diff(a, b, eq = (x, y) => x === y, limit = 4000) {
+    let lo = 0;
+    while (lo < a.length && lo < b.length && eq(a[lo], b[lo])) lo++;
+    let ea = a.length, eb = b.length;
+    while (ea > lo && eb > lo && eq(a[ea - 1], b[eb - 1])) { ea--; eb--; }
+    const A_ = a.slice(lo, ea), B_ = b.slice(lo, eb), n = A_.length, m = B_.length, max = n + m;
+    const head = Array.from({ length: lo }, (_, i) => ({ t: '=', i, j: i }));
+    const tail = Array.from({ length: a.length - ea }, (_, k) => ({ t: '=', i: ea + k, j: eb + k }));
+    if (!max) return head.concat(tail);
+    const off = max + 1, trace = [];
+    let v = new Int32Array(2 * max + 3), found = -1;
+    for (let d = 0; d <= Math.min(max, limit) && found < 0; d++) {
+      trace.push(v.slice());
+      for (let k = -d; k <= d; k += 2) {
+        let x0 = k === -d || (k !== d && v[off + k - 1] < v[off + k + 1]) ? v[off + k + 1] : v[off + k - 1] + 1, y0 = x0 - k;
+        while (x0 < n && y0 < m && eq(A_[x0], B_[y0])) { x0++; y0++; }
+        v[off + k] = x0;
+        if (x0 >= n && y0 >= m) { found = d; break; }
+      }
+    }
+    if (found < 0) throw new Error('Die Dokumente unterscheiden sich zu stark für einen Zeilenvergleich.');
+    const ops = [];
+    let x = n, y = m;
+    for (let d = found; d >= 0; d--) {
+      const vv = trace[d], k = x - y;
+      const prevK = k === -d || (k !== d && vv[off + k - 1] < vv[off + k + 1]) ? k + 1 : k - 1;
+      const px = d === 0 ? 0 : vv[off + prevK], py = d === 0 ? 0 : px - prevK;
+      while (x > px && y > py) ops.push({ t: '=', i: lo + --x, j: lo + --y });
+      if (d > 0) { if (prevK === k + 1) ops.push({ t: '+', j: lo + --y }); else ops.push({ t: '-', i: lo + --x }); }
+    }
+    ops.reverse();
+    return head.concat(ops, tail);
+  }
+
+  const wordDiff = (x, y) => {
+    const wa = x.split(/(\s+)/), wb = y.split(/(\s+)/);
+    const ops = diff(wa, wb, undefined, 800);
+    let da = '', db = '';
+    for (const o of ops) {
+      if (o.t === '=') { da += esc(wa[o.i]); db += esc(wb[o.j]); }
+      else if (o.t === '-') da += '<mark>' + esc(wa[o.i]) + '</mark>';
+      else db += '<mark>' + esc(wb[o.j]) + '</mark>';
+    }
+    return [da, db];
+  };
+
+  function compare(A_, B_) {
+    const norm = (l) => l.text.toLowerCase();
+    const ops = diff(A_.lines, B_.lines, (p, q) => norm(p) === norm(q));
+    const hunks = [];
+    let cur = null, same = 0;
+    for (const o of ops) {
+      if (o.t === '=') { same++; cur = null; continue; }
+      if (!cur) hunks.push(cur = { del: [], ins: [] });
+      (o.t === '-' ? cur.del : cur.ins).push(o.t === '-' ? A_.lines[o.i] : B_.lines[o.j]);
+    }
+    return { hunks, same, removed: hunks.reduce((n, h) => n + h.del.length, 0), added: hunks.reduce((n, h) => n + h.ins.length, 0) };
+  }
+
+  function hunkHtml(h) {
+    const pa = h.del[0]?.page, pb = h.ins[0]?.page;
+    const where = pa && pb ? `Seite ${pa} / Seite ${pb}` : pa ? `Seite ${pa} (Fassung A)` : `Seite ${pb} (Fassung B)`;
+    let delHtml = h.del.map((l) => esc(l.text)), insHtml = h.ins.map((l) => esc(l.text));
+    const pairs = Math.min(h.del.length, h.ins.length, 12);
+    for (let k = 0; k < pairs; k++) { [delHtml[k], insHtml[k]] = wordDiff(h.del[k].text, h.ins[k].text); }
+    return `<li class="cmp__hunk"><p class="cmp__where num">${esc(where)}</p>
+      ${delHtml.map((t) => `<p class="cmp__del"><span class="cmp__sign" aria-label="Entfernt">−</span>${t}</p>`).join('')}
+      ${insHtml.map((t) => `<p class="cmp__ins"><span class="cmp__sign" aria-label="Hinzugefügt">+</span>${t}</p>`).join('')}</li>`;
+  }
+
+  function cmpText(r) {
+    return r.hunks.map((h) => {
+      const pa = h.del[0]?.page, pb = h.ins[0]?.page;
+      return `[${pa ? 'A S.' + pa : ''}${pa && pb ? ' / ' : ''}${pb ? 'B S.' + pb : ''}]\n` + h.del.map((l) => '− ' + l.text).concat(h.ins.map((l) => '+ ' + l.text)).join('\n');
+    }).join('\n\n');
+  }
+
+  async function loadCmp(which, file) {
+    cmp[which] = { file, data: null, error: null };
+    cmp.result = null;
+    renderCmp();
+    try { cmp[which].data = await pdfLines(file); }
+    catch (e) { cmp[which].error = e instanceof C.PasswordNeeded ? NEEDS_UNLOCK : A.errorText(e); }
+    if (cmp[which].file === file && A.isCurrent(CMP.id)) renderCmp();
+    maybeCompare();
+  }
+  function maybeCompare() {
+    const { a, b } = cmp;
+    if (!a?.data || !b?.data || cmp.result) return;
+    try { cmp.result = { ...compare(a.data, b.data) }; }
+    catch (e) { cmp.result = { error: e.message }; }
+    if (A.isCurrent(CMP.id)) renderCmp();
+  }
+
+  function renderCmp() {
+    const v = A.view;
+    const slot = (which, title) => {
+      const x = cmp[which];
+      if (!x) return `<div class="cmp__slot"><p class="cmp__title">${title}</p>${A.dropzone('drop-' + which, { label: 'PDF auswählen' })}</div>`;
+      const meta = x.error ? `<span class="is-error">${esc(x.error)}</span>` : x.data ? `<span class="num">${pages(x.data.pages)} · ${x.data.lines.length.toLocaleString('de-DE')} Zeilen</span>` : '<span>wird gelesen …</span>';
+      return `<div class="cmp__slot"><p class="cmp__title">${title}</p><div class="filecard"><div class="filecard__name">${esc(x.file.name)}</div><div class="filecard__meta">${meta}</div><button class="btn btn--bare" type="button" data-reset="${which}">Andere Datei</button></div></div>`;
+    };
+    const r = cmp.result;
+    let out = '';
+    if (r && r.error) out = `<p class="status is-error">${esc(r.error)}</p>`;
+    else if (r) {
+      const empty = !cmp.a.data.lines.length || !cmp.b.data.lines.length;
+      const shown = r.hunks.slice(0, 200);
+      out = empty ? '<p class="status is-error">Eine der Dateien enthält keinen auslesbaren Text, vermutlich ein Scan. Bitte zuerst mit „Text aus PDF“ erkennen lassen.</p>' : `
+        <section class="receipt" aria-label="Ergebnis"><p class="receipt__figure"><span class="figure">${r.hunks.length}</span><span>${r.hunks.length === 1 ? 'Stelle unterscheidet sich' : 'Stellen unterscheiden sich'}</span></p>
+          <dl class="receipt__rows"><div><dt>Entfernte Zeilen (A)</dt><dd class="num">${r.removed}</dd></div><div><dt>Neue Zeilen (B)</dt><dd class="num">${r.added}</dd></div><div><dt>Unveränderte Zeilen</dt><dd class="num">${r.same}</dd></div></dl>
+          <p class="receipt__note">Verglichen wird der Text, nicht Aussehen oder Bilder. ${r.hunks.length ? '' : 'Im Text gibt es keinen Unterschied.'}</p>
+          ${r.hunks.length ? '<div class="receipt__actions"><button class="btn btn--quiet" type="button" id="copy">Unterschiede kopieren</button></div>' : ''}</section>
+        ${r.hunks.length ? `<ol class="cmp">${shown.map(hunkHtml).join('')}</ol>${r.hunks.length > shown.length ? `<p class="fineprint">Angezeigt sind die ersten ${shown.length} Stellen. „Unterschiede kopieren“ enthält alle.</p>` : ''}` : ''}`;
+    }
+    v.innerHTML = A.head(CMP) + `<div class="cmp__slots">${slot('a', 'Fassung A (alt)')}${slot('b', 'Fassung B (neu)')}</div>` + out +
+      (!cmp.a && !cmp.b ? '<p class="fineprint">Der Vergleich läuft automatisch, sobald beide Dateien da sind. Zeilen, die nur anders umbrochen sind, gelten als Änderung.</p>' : '');
+    ['a', 'b'].forEach((w) => {
+      if (!cmp[w]) A.bindDrop($('#drop-' + w), (f) => loadCmp(w, f[0]));
+    });
+    $$('[data-reset]').forEach((b) => b.addEventListener('click', () => { cmp[b.dataset.reset] = null; cmp.result = null; renderCmp(); }));
+    $('#copy')?.addEventListener('click', async () => {
+      const t = cmpText(cmp.result);
+      try { await navigator.clipboard.writeText(t); A.toast('Unterschiede kopiert.'); } catch { A.toast('Kopieren hat nicht geklappt.'); }
+    });
+  }
+  A.register('tools', CMP);
+  window.ArbeitsplatzDiff = { diff };
+})();
+
+</script>
+<script>
+// Tools: Tabellen aus PDF als Excel-Datei, Word-Dokument als PDF
+(function () {
+  'use strict';
+  const A = window.Arbeitsplatz, C = window.PdfCore, K = window.ToolKit;
+  const { PDFDocument, StandardFonts, rgb } = PDFLib;
+  const { $, esc, fmtSize, baseName } = A;
+  const pages = (n) => n + (n === 1 ? ' Seite' : ' Seiten');
+  const goRow = (label) => `<div class="actions"><button class="btn" type="button" id="go">${esc(label)}</button><p class="status" id="status" role="status" aria-live="polite"></p></div><div id="result"></div>`;
+  async function run(btn, status, fn) {
+    try { await A.busy(btn, status, fn); status.textContent = ''; } catch (e) { A.showError(status, e); }
+  }
+
+  // =====================================================================
+  // XLSX schreiben
+  // =====================================================================
+  const colName = (i) => { let s = ''; for (i++; i > 0; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + ((i - 1) % 26)) + s; return s; };
+  const xmlEsc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+  const sheetName = (n, used) => {
+    let base = n.replace(/[\[\]\*\?\/\\:]/g, ' ').trim().slice(0, 28) || 'Tabelle', name = base, i = 2;
+    while (used.has(name.toLowerCase())) name = base.slice(0, 26) + ' ' + i++;
+    used.add(name.toLowerCase());
+    return name;
+  };
+
+  async function buildXlsx(sheets) {
+    const z = new JSZip(), used = new Set(), names = sheets.map((s) => sheetName(s.name, used));
+    z.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`);
+    z.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+    z.file('xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${names.map((n, i) => `<sheet name="${xmlEsc(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`);
+    z.file('xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
+    z.file('xl/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="right"/></xf></cellXfs></styleSheet>');
+    sheets.forEach((sh, si) => {
+      const widths = [];
+      const rows = sh.rows.map((row, ri) => {
+        const cells = row.map((v, ci) => {
+          if (v == null || v === '') return '';
+          const ref = colName(ci) + (ri + 1);
+          widths[ci] = Math.max(widths[ci] || 0, String(v.n != null ? v.raw : v).length);
+          if (typeof v === 'object') return `<c r="${ref}" s="2"><v>${v.n}</v></c>`;
+          return `<c r="${ref}" t="inlineStr"${ri === 0 && sh.header ? ' s="1"' : ''}><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
+        }).join('');
+        return `<row r="${ri + 1}">${cells}</row>`;
+      }).join('');
+      z.file(`xl/worksheets/sheet${si + 1}.xml`, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${sh.header ? '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' : ''}<cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${Math.min(60, Math.max(8, w + 2))}" customWidth="1"/>`).join('')}</cols><sheetData>${rows}</sheetData></worksheet>`);
+    });
+    return z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', compression: 'DEFLATE' });
+  }
+
+  // =====================================================================
+  // Tabellen erkennen
+  // =====================================================================
+  // Zahl im deutschen oder englischen Format; sonst null. Führende Nullen (Postleitzahl, Artikelnummer) bleiben Text.
+  function asNumber(t) {
+    const s = t.replace(/\s/g, '');
+    if (!/^[-+−]?\d[\d.,']*$/.test(s) || /^0\d/.test(s.replace(/^[-+−]/, ''))) return null;
+    const neg = /^[-−]/.test(s);
+    let body = s.replace(/^[-+−]/, '');
+    const lastC = body.lastIndexOf(','), lastD = body.lastIndexOf('.');
+    let v;
+    if (lastC > -1 && lastD > -1) v = lastC > lastD ? body.replace(/\./g, '').replace(',', '.') : body.replace(/,/g, '');
+    else if (lastC > -1) v = /^\d{1,3}(,\d{3})+$/.test(body) ? body.replace(/,/g, '') : body.replace(',', '.');
+    else if (lastD > -1) v = /^\d{1,3}(\.\d{3})+$/.test(body) ? body.replace(/\./g, '') : body;
+    else v = body;
+    if (!/^\d+(\.\d+)?$/.test(v)) return null;
+    return { n: (neg ? '-' : '') + v, raw: t };
+  }
+
+  // Zeilen einer Seite: je Zeile die Zellen (benachbarte Textstücke ohne größere Lücke werden zu einer Zelle)
+  async function pageRows(page) {
+    const tc = await page.getTextContent();
+    const rows = [];
+    for (const it of tc.items) {
+      if (!it.str || !it.str.trim()) continue;
+      const h = Math.abs(it.transform[3]) || Math.abs(it.height) || 10, y = it.transform[5];
+      let row = rows.find((r) => Math.abs(r.y - y) < Math.max(2, h * 0.35));
+      if (!row) rows.push(row = { y, h, parts: [] });
+      row.parts.push({ x: it.transform[4], w: it.width, s: it.str.replace(/\s+$/, ''), h });
+    }
+    rows.sort((a, b) => b.y - a.y);
+    return rows.map((r) => {
+      r.parts.sort((a, b) => a.x - b.x);
+      const cells = [];
+      for (const p of r.parts) {
+        const last = cells[cells.length - 1];
+        const gap = last ? p.x - last.end : 0;
+        if (last && gap < p.h * 0.55) { last.s += (gap > p.h * 0.12 ? ' ' : '') + p.s; last.end = p.x + p.w; }
+        else cells.push({ x: p.x, end: p.x + p.w, s: p.s });
+      }
+      // Aufzählungszeichen und Nummern vor einem Text sind keine Spalte
+      if (cells.length > 1 && /^(?:[•·▪◦●○■□\-–*\uF000-\uF0FF]|\(?\d{1,3}[.)]|[a-z][.)])$/.test(cells[0].s.trim())) cells.splice(0, cells.length, { x: cells[0].x, end: cells[cells.length - 1].end, s: cells.map((c) => c.s).join(' ') });
+      return { y: r.y, h: r.h, cells };
+    });
+  }
+
+  // Gruppiert aufeinanderfolgende Zeilen mit mindestens zwei Zellen zu Tabellen
+  function findTables(rows) {
+    const tables = [];
+    let cur = null;
+    for (const r of rows) {
+      const multi = r.cells.length >= 2;
+      if (multi) {
+        if (cur && cur.last.y - r.y > r.h * 3.2) { tables.push(cur); cur = null; }
+        if (!cur) cur = { rows: [], last: r };
+        cur.rows.push(r); cur.last = r;
+      } else if (cur && cur.last.y - r.y > r.h * 2.2) { tables.push(cur); cur = null; }
+    }
+    if (cur) tables.push(cur);
+    return tables.filter((t) => t.rows.length >= 2);
+  }
+
+  function gridFor(table, numbers) {
+    // Spalten: Anfangs- oder Endkanten der Zellen, die in mehreren Zeilen übereinstimmen
+    const tol = 6, cols = [];
+    const starts = table.rows.flatMap((r) => r.cells.map((c) => c.x)).sort((a, b) => a - b);
+    for (const x of starts) {
+      const c = cols[cols.length - 1];
+      if (c && x - c.max <= tol) { c.max = x; c.n++; c.sum += x; } else cols.push({ min: x, max: x, n: 1, sum: x });
+    }
+    const centers = cols.map((c) => c.sum / c.n);
+    const rows = table.rows.map((r) => {
+      const out = Array(centers.length).fill('');
+      for (const c of r.cells) {
+        let best = 0;
+        for (let i = 0; i < centers.length; i++) if (centers[i] <= c.x + tol) best = i;
+        const text = c.s.trim();
+        out[best] = out[best] ? out[best] + ' ' + text : text;
+      }
+      return out.map((t, i) => (numbers && i >= 0 && t ? asNumber(t) || t : t));
+    });
+    // Leere Spalten entfernen
+    const keep = centers.map((_, i) => rows.some((r) => r[i] !== ''));
+    return rows.map((r) => r.filter((_, i) => keep[i]));
+  }
+
+  const XLSX_TOOL = { id: 'pdf-zu-excel', group: 'Text und Tabellen auslesen', label: 'Tabellen aus PDF in Excel', blurb: 'Tabellen einer PDF erkennen und als Excel-Arbeitsmappe ausgeben.', keywords: 'xlsx tabelle tabellen rechnung liste kalkulation csv zellen spalten', render: renderXlsx };
+  const xs = { file: null, bytes: null, count: 0, error: null, numbers: true, oneSheet: false };
+
+  async function loadXlsx(file) {
+    Object.assign(xs, { file, bytes: null, count: 0, error: null });
+    renderXlsx();
+    try { const { bytes } = await C.openPlain(file); xs.bytes = bytes; xs.count = await C.pageCount(bytes); }
+    catch (e) { xs.error = e instanceof C.PasswordNeeded ? 'Die Datei ist mit einem Passwort geschützt. Bitte zuerst unter „PDF entsperren“ öffnen.' : A.errorText(e); }
+    if (xs.file === file && A.isCurrent(XLSX_TOOL.id)) renderXlsx();
+  }
+
+  function renderXlsx() {
+    A.dropUrls();
+    const s = xs, v = A.view;
+    if (!s.file) {
+      v.innerHTML = A.head(XLSX_TOOL) + A.dropzone('drop', { label: 'PDF auswählen' }) +
+        '<p class="fineprint">Erkannt werden Tabellen mit Text in Spalten, wie Rechnungen, Listen und Auswertungen. Gescannte Seiten müssen zuerst per Texterkennung gelesen werden. Das Ergebnis bitte kurz prüfen, bei verschachtelten Tabellen kann es abweichen.</p>';
+      A.bindDrop($('#drop'), (f) => loadXlsx(f[0]));
+      return;
+    }
+    const loading = !s.bytes && !s.error;
+    v.innerHTML = A.head(XLSX_TOOL) + A.fileCard(s.file, s.count ? ` · <span class="num">${pages(s.count)}</span>` : '') + (s.error
+      ? `<p class="status is-error">${esc(s.error)}</p>`
+      : loading ? '<p class="status">Datei wird gelesen …</p>' : `
+        <div class="checks"><label class="check"><input type="checkbox" id="numbers"${s.numbers ? ' checked' : ''}><span>Zahlen als Zahlen speichern (Komma als Dezimalzeichen)</span></label></div>
+        <div class="checks"><label class="check"><input type="checkbox" id="one"${s.oneSheet ? ' checked' : ''}><span>Alle Tabellen auf ein Blatt, untereinander</span></label></div>
+        ${goRow('In Excel umwandeln')}`);
+    $('[data-act="reset"]').addEventListener('click', () => { Object.assign(s, { file: null, bytes: null, error: null }); renderXlsx(); });
+    if (loading || s.error) return;
+    $('#numbers').addEventListener('change', (e) => { s.numbers = e.target.checked; });
+    $('#one').addEventListener('change', (e) => { s.oneSheet = e.target.checked; });
+    $('#go').addEventListener('click', (e) => run(e.currentTarget, $('#status'), async (progress) => {
+      const pdf = await C.openPreview(s.bytes);
+      const sheets = [];
+      let chars = 0;
+      for (let p = 1; p <= pdf.numPages; p++) {
+        progress(`Seite ${p} von ${pdf.numPages}`);
+        if (p % 4 === 0) await C.nextFrame();
+        const page = await pdf.getPage(p), rows = await pageRows(page);
+        chars += rows.reduce((n, r) => n + r.cells.length, 0);
+        findTables(rows).forEach((t, i, all) => sheets.push({ name: `Seite ${p}` + (all.length > 1 ? ' Tabelle ' + (i + 1) : ''), rows: gridFor(t, s.numbers), header: true, page: p }));
+        page.cleanup();
+      }
+      try { pdf.loadingTask?.destroy?.(); } catch { /* schon geschlossen */ }
+      if (!chars) throw new Error('In dieser PDF liegt kein auslesbarer Text. Bei einem Scan hilft zuerst „Text aus PDF“ mit Texterkennung.');
+      if (!sheets.length) throw new Error('Es wurde keine Tabelle erkannt. Tabellen brauchen mindestens zwei Zeilen mit Text in mehreren Spalten.');
+      let out = sheets;
+      if (s.oneSheet) {
+        const all = [];
+        sheets.forEach((t, i) => { if (i) all.push([]); all.push(...t.rows); });
+        out = [{ name: 'Tabellen', rows: all, header: false }];
+      }
+      progress('Excel-Datei wird geschrieben');
+      const blob = await buildXlsx(out);
+      A.dropUrls();
+      const cells = sheets.reduce((n, t) => n + t.rows.reduce((m, r) => m + r.filter((c) => c !== '').length, 0), 0);
+      $('#result').innerHTML = A.receipt({
+        rows: [['Tabellen', String(sheets.length)], ['Zeilen', sheets.reduce((n, t) => n + t.rows.length, 0).toLocaleString('de-DE')], ['Zellen', cells.toLocaleString('de-DE')], ['Blätter', String(out.length)]],
+        href: A.blobUrl(blob), fileName: baseName(s.file.name) + '.xlsx',
+        note: 'Die erste Zeile jeder Tabelle gilt als Kopfzeile. Bitte Spalten und Zahlen kurz gegenlesen.',
+      });
+      $('#result').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }));
+  }
+  A.register('tools', XLSX_TOOL);
+
+  // =====================================================================
+  // Word zu PDF
+  // =====================================================================
+  const W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const wAll = (el, name) => [...el.getElementsByTagNameNS(W_NS, name)];
+  const wKids = (el, name) => [...el.children].filter((c) => c.localName === name && c.namespaceURI === W_NS);
+  const wKid = (el, name) => wKids(el, name)[0] || null;
+  const wAttr = (el, name) => (el ? el.getAttributeNS(W_NS, name) || el.getAttribute('w:' + name) : null);
+
+  async function parseDocx(file) {
+    let z;
+    try { z = await JSZip.loadAsync(await file.arrayBuffer()); } catch { throw new Error('Die Datei ist kein gültiges Word-Dokument (.docx).'); }
+    const docFile = z.file('word/document.xml');
+    if (!docFile) throw new Error('Die Datei ist kein gültiges Word-Dokument (.docx).');
+    const parse = (t) => new DOMParser().parseFromString(t, 'application/xml');
+    const doc = parse(await docFile.async('string'));
+    if (doc.getElementsByTagName('parsererror').length) throw new Error('Das Dokument lässt sich nicht lesen.');
+    const stylesXml = z.file('word/styles.xml') ? parse(await z.file('word/styles.xml').async('string')) : null;
+    const numXml = z.file('word/numbering.xml') ? parse(await z.file('word/numbering.xml').async('string')) : null;
+
+    const styleName = {}, styleNum = {};
+    if (stylesXml) wAll(stylesXml, 'style').forEach((st) => {
+      const id = wAttr(st, 'styleId');
+      styleName[id] = (wAttr(wKid(st, 'name'), 'val') || '').toLowerCase();
+      const np = wKid(st, 'pPr') && wKid(wKid(st, 'pPr'), 'numPr');
+      if (np && wKid(np, 'numId')) styleNum[id] = wAttr(wKid(np, 'numId'), 'val');
+    });
+    const headingLevel = (styleId) => {
+      const n = styleName[styleId] || (styleId || '').toLowerCase();
+      if (n === 'title' || n === 'titel') return 1;
+      const m = n.match(/^(?:heading|überschrift)\s*(\d)/);
+      return m ? Math.min(3, +m[1]) : 0;
+    };
+    // numId -> 'decimal' oder 'bullet'
+    const numKind = {};
+    if (numXml) {
+      const abs = {};
+      wAll(numXml, 'abstractNum').forEach((a) => { const l = wKids(a, 'lvl')[0]; abs[wAttr(a, 'abstractNumId')] = wAttr(wKid(l || a, 'numFmt'), 'val') || 'bullet'; });
+      wAll(numXml, 'num').forEach((n) => { numKind[wAttr(n, 'numId')] = abs[wAttr(wKid(n, 'abstractNumId'), 'val')] || 'bullet'; });
+    }
+
+    const runs = (p) => {
+      const out = [];
+      const walk = (node) => {
+        for (const c of node.children) {
+          if (c.namespaceURI !== W_NS) continue;
+          if (c.localName === 'r') {
+            const rp = wKid(c, 'rPr'), on = (n) => { const e = rp && wKid(rp, n); return !!e && !['0', 'false', 'none'].includes(wAttr(e, 'val') || ''); };
+            const bold = on('b'), italic = on('i');
+            for (const t of c.children) {
+              if (t.namespaceURI !== W_NS) continue;
+              if (t.localName === 't') out.push({ s: t.textContent, bold, italic });
+              else if (t.localName === 'tab') out.push({ s: '    ', bold, italic });
+              else if (t.localName === 'br') out.push({ br: wAttr(t, 'type') === 'page' ? 'page' : 'line' });
+              else if (t.localName === 'drawing' || t.localName === 'pict') out.push({ image: true });
+            }
+          } else if (['hyperlink', 'smartTag', 'sdt', 'sdtContent', 'ins'].includes(c.localName)) walk(c);
+        }
+      };
+      walk(p);
+      return out;
+    };
+
+    const blocks = [];
+    let images = 0;
+    const para = (p) => {
+      const ppr = wKid(p, 'pPr');
+      const style = wAttr(ppr && wKid(ppr, 'pStyle'), 'val');
+      const numPr = ppr && wKid(ppr, 'numPr');
+      const numId = (numPr && wAttr(wKid(numPr, 'numId'), 'val')) || styleNum[style];
+      const jc = wAttr(ppr && wKid(ppr, 'jc'), 'val');
+      const rs = runs(p);
+      images += rs.filter((r) => r.image).length;
+      const kind = numId && numId !== '0' ? (numKind[numId] === 'bullet' || !numKind[numId] ? 'bullet' : 'number') : null;
+      const lvl = numPr ? +(wAttr(wKid(numPr, 'ilvl'), 'val') || 0) : 0;
+      return { type: 'p', runs: rs.filter((r) => !r.image), level: headingLevel(style), list: kind, indent: lvl, align: jc === 'center' ? 'c' : jc === 'right' || jc === 'end' ? 'r' : 'l', pageBreakBefore: !!(ppr && wKid(ppr, 'pageBreakBefore')) };
+    };
+    const body = doc.getElementsByTagNameNS(W_NS, 'body')[0];
+    if (!body) throw new Error('Das Dokument ist leer.');
+    for (const el of body.children) {
+      if (el.namespaceURI !== W_NS) continue;
+      if (el.localName === 'p') blocks.push(para(el));
+      else if (el.localName === 'tbl') {
+        const rows = wKids(el, 'tr').map((tr) => wKids(tr, 'tc').map((tc) => wKids(tc, 'p').map(para)));
+        blocks.push({ type: 'table', rows });
+      }
+    }
+    return { blocks, images };
+  }
+
+  async function docxToPdf(parsed) {
+    const out = await PDFDocument.create();
+    const F = { r: await out.embedFont(StandardFonts.Helvetica), b: await out.embedFont(StandardFonts.HelveticaBold), i: await out.embedFont(StandardFonts.HelveticaOblique), bi: await out.embedFont(StandardFonts.HelveticaBoldOblique) };
+    const PW = 595.28, PH = 841.89, M = 70.9, W = PW - 2 * M;
+    let page = null, y = 0, unsupported = 0;
+    const newPage = () => { page = out.addPage([PW, PH]); y = PH - M; };
+    const need = (h) => { if (!page || y - h < M) newPage(); };
+    const fontOf = (r, forceBold) => F[(r.bold || forceBold ? 'b' : '') + (r.italic ? 'i' : '') || 'r'] || F.r;
+    const clean = (f, t) => [...t.replace(/\u00A0/g, ' ').replace(/[\u2010\u2011]/g, '-').replace(/[\u2018\u2019]/g, '\u2019')].map((ch) => { try { f.encodeText(ch); return ch; } catch { unsupported++; return '?'; } }).join('');
+
+    // Absatz in Zeilen umbrechen. Rückgabe: Zeilen aus Wortstücken [{t, f}]
+    function wrap(runs, size, width, bold) {
+      const lines = [[]];
+      let x = 0;
+      const push = (t, f) => { const w = f.widthOfTextAtSize(t, size); if (x + w > width && lines[lines.length - 1].length && t.trim()) { lines.push([]); x = 0; t = t.replace(/^\s+/, ''); } const cur = lines[lines.length - 1]; if (t) { cur.push({ t, f, w: f.widthOfTextAtSize(t, size) }); x += f.widthOfTextAtSize(t, size); } };
+      for (const r of runs) {
+        if (r.br === 'line') { lines.push([]); x = 0; continue; }
+        if (r.br) continue;
+        const f = fontOf(r, bold);
+        for (const tok of clean(f, r.s).split(/(\s+)/)) {
+          if (!tok) continue;
+          if (f.widthOfTextAtSize(tok, size) > width) { let part = ''; for (const ch of tok) { if (f.widthOfTextAtSize(part + ch, size) > width - x) { push(part, f); lines.push([]); x = 0; part = ''; } part += ch; } push(part, f); }
+          else push(tok, f);
+        }
+      }
+      return lines;
+    }
+    const lineWidth = (l) => l.reduce((n, p) => n + p.w, 0);
+    const drawLine = (l, x0, yy, size, align, width, color = rgb(0.1, 0.1, 0.1)) => {
+      let x = x0 + (align === 'c' ? (width - lineWidth(l)) / 2 : align === 'r' ? width - lineWidth(l) : 0);
+      for (const p of l) { page.drawText(p.t, { x, y: yy, size, font: p.f, color }); x += p.w; }
+    };
+
+    function drawPara(p, { x0 = M, width = W, size = 11, quiet = false } = {}) {
+      const text = p.runs.map((r) => r.s || '').join('');
+      const hs = { 1: 20, 2: 15, 3: 12.5 }[p.level];
+      const sz = hs || size, bold = !!hs, lead = sz * 1.32;
+      if (p.pageBreakBefore && !quiet) newPage();
+      const brk = p.runs.some((r) => r.br === 'page');
+      let indent = 0, label = null;
+      if (p.list) { indent = 18 + p.indent * 18; label = p.list === 'bullet' ? '•' : null; }
+      const lines = wrap(p.runs, sz, width - indent, bold);
+      if (!text.trim() && !brk) { need(lead); y -= lead * 0.8; return; }
+      if (hs) { need(lead * 3); y -= sz * 0.55; }
+      need(lead);
+      let first = true;
+      if (p.list === 'number') { p.__n = (drawPara.counter = (drawPara.counter || 0) + 1); label = p.__n + '.'; } else drawPara.counter = 0;
+      for (const l of lines) {
+        need(lead); y -= lead;
+        if (first && label) page.drawText(label, { x: x0 + indent - 14, y, size: sz, font: F.r, color: rgb(0.1, 0.1, 0.1) });
+        drawLine(l, x0 + indent, y, sz, p.align, width - indent);
+        first = false;
+      }
+      y -= hs ? sz * 0.35 : size * 0.55;
+      if (brk) newPage();
+    }
+
+    function drawTable(t) {
+      const cols = Math.max(1, ...t.rows.map((r) => r.length));
+      const cw = W / cols, size = 9.5, pad = 4, lead = size * 1.3;
+      for (const row of t.rows) {
+        const cells = Array.from({ length: cols }, (_, i) => (row[i] || []).map((p) => wrap(p.runs, size, cw - 2 * pad, false)).flat());
+        const h = Math.max(1, ...cells.map((c) => c.length)) * lead + 2 * pad;
+        need(Math.min(h, PH - 2 * M));
+        const top = y;
+        cells.forEach((lines, i) => {
+          page.drawRectangle({ x: M + i * cw, y: top - h, width: cw, height: h, borderColor: rgb(0.6, 0.6, 0.6), borderWidth: 0.6 });
+          lines.forEach((l, k) => drawLine(l, M + i * cw + pad, top - pad - (k + 1) * lead + 3, size, 'l', cw - 2 * pad));
+        });
+        y = top - h;
+      }
+      y -= 10;
+    }
+
+    newPage();
+    for (const b of parsed.blocks) {
+      if (b.type === 'p') drawPara(b); else drawTable(b);
+    }
+    return { data: await out.save({ useObjectStreams: true }), pages: out.getPageCount(), unsupported };
+  }
+
+  const WS = { file: null, parsed: null, error: null };
+  const WORD_TOOL = { id: 'word-zu-pdf', group: 'Bilder und PDF', label: 'Word zu PDF', blurb: 'Einfache Word-Dokumente (.docx) mit Überschriften, Listen und Tabellen als PDF speichern.', keywords: 'docx umwandeln konvertieren dokument pdf erstellen brief', render: renderWord };
+
+  async function loadWord(file) {
+    Object.assign(WS, { file, parsed: null, error: null });
+    renderWord();
+    try { WS.parsed = await parseDocx(file); } catch (e) { WS.error = e.message; }
+    if (WS.file === file && A.isCurrent(WORD_TOOL.id)) renderWord();
+  }
+
+  function renderWord() {
+    A.dropUrls();
+    const s = WS, v = A.view;
+    if (!s.file) {
+      v.innerHTML = A.head(WORD_TOOL) + A.dropzone('drop', { label: 'Word-Datei auswählen', hint: '.docx · oder hierher ziehen', accept: '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document' }) +
+        '<p class="fineprint">Übernommen werden Text mit fett und kursiv, Überschriften, Aufzählungen und einfache Tabellen. Bilder, Kopf- und Fußzeilen, Schriftarten und das genaue Layout fehlen. Für originalgetreue PDFs bitte in Word „Speichern unter“ wählen.</p>';
+      A.bindDrop($('#drop'), (f) => loadWord(f[0]), (f) => /\.docx$/i.test(f.name), 'Bitte eine Word-Datei (.docx) ablegen.');
+      return;
+    }
+    const loading = !s.parsed && !s.error;
+    v.innerHTML = A.head(WORD_TOOL) + A.fileCard(s.file) + (s.error ? `<p class="status is-error">${esc(s.error)}</p>` : loading ? '<p class="status">Datei wird gelesen …</p>' : goRow('PDF erstellen'));
+    $('[data-act="reset"]').addEventListener('click', () => { Object.assign(s, { file: null, parsed: null, error: null }); renderWord(); });
+    if (loading || s.error) return;
+    $('#go').addEventListener('click', (e) => run(e.currentTarget, $('#status'), async (progress) => {
+      progress('PDF wird gebaut');
+      const r = await docxToPdf(s.parsed);
+      A.dropUrls();
+      const notes = [];
+      if (s.parsed.images) notes.push(s.parsed.images + (s.parsed.images === 1 ? ' Bild wurde' : ' Bilder wurden') + ' nicht übernommen.');
+      if (r.unsupported) notes.push(r.unsupported + ' Zeichen außerhalb des westlichen Zeichensatzes wurden durch „?“ ersetzt.');
+      $('#result').innerHTML = A.receipt({
+        rows: [['Seiten', String(r.pages)], ['Ergebnisgröße', fmtSize(r.data.length)]],
+        href: A.blobUrl(r.data, 'application/pdf'), fileName: baseName(s.file.name.replace(/\.docx$/i, '')) + '.pdf', note: notes.join(' '),
+      });
+    }));
+  }
+  A.register('tools', WORD_TOOL);
+})();
+
+</script>
+<script>
+// Informationen: Funktionen, die ein kurzes PowerShell-Skript auswerten (Parameter, Netzwerk, Software)
 (function () {
   'use strict';
   const A = window.Arbeitsplatz;
   const { $, $$, esc } = A;
-  const KEY = 'arbeitsplatz.parameter.v1';
-
-  const TOOL = { id: 'parameter', label: 'Parameter', blurb: 'Benutzername, E-Mail, OneDrive-Pfade, Ordner, Gruppen und Rechnerdaten auf einen Blick.', render };
-
-  async function scriptText() {
-    const el = document.getElementById('asset:parameter.ps1');
-    if (el) return el.textContent;
-    const r = await fetch('./skripte/parameter.ps1');
-    if (!r.ok) throw new Error('Skript fehlt');
-    return r.text();
-  }
-
-  function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
-  function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* Speicher voll oder gesperrt */ } }
-  function clear() { try { localStorage.removeItem(KEY); } catch { } }
-
-  function parse(text) {
-    const t = String(text || '').trim().replace(/^﻿/, '');
-    if (!t) throw new Error('Die Zwischenablage ist leer.');
-    let d;
-    try { d = JSON.parse(t); } catch { throw new Error('Das ist nicht die Ausgabe des Skripts. Bitte das Skript ausführen und danach erneut einfügen.'); }
-    if (!d || d.typ !== 'arbeitsplatz-parameter' || !Array.isArray(d.bereiche)) throw new Error('Das ist nicht die Ausgabe des Skripts. Bitte das Skript ausführen und danach erneut einfügen.');
-    // PowerShell schreibt einzelne Einträge manchmal ohne Liste
-    d.bereiche = d.bereiche.map((b) => ({ titel: String(b.titel || ''), werte: (Array.isArray(b.werte) ? b.werte : [b.werte]).filter(Boolean).map((w) => ({ name: String(w.name || ''), wert: w.wert })) }));
-    return d;
-  }
-
-  const asList = (v) => (v == null || v === '' ? [] : Array.isArray(v) ? v.map(String) : [String(v)]);
-
-  function fmtDate(iso) {
-    const d = new Date(iso);
-    return isNaN(d) ? String(iso || '') : d.toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
-  }
-
-  async function copy(text) {
-    try { await navigator.clipboard.writeText(text); return true; }
-    catch {
-      const ta = document.createElement('textarea');
-      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.append(ta); ta.select();
-      const ok = document.execCommand('copy'); ta.remove(); return ok;
-    }
-  }
+  const registry = (window.InfoSources = {});
 
   // ---------- Browser ----------
   async function browserFacts() {
@@ -2344,6 +3675,61 @@ ${heading(1, 32, 360)}${heading(2, 26, 280)}${heading(3, 23, 200)}
     ];
   }
 
+  function connectionFacts() {
+    const c = navigator.connection || {};
+    return [
+      ['Status im Browser', navigator.onLine ? 'online' : 'offline'],
+      ['Verbindungsart (Browserangabe)', c.effectiveType ? String(c.effectiveType).toUpperCase() + (c.type ? ' · ' + c.type : '') : null],
+      ['Geschätzte Geschwindigkeit', c.downlink ? c.downlink + ' Mbit/s' : null],
+      ['Antwortzeit (Schätzung)', c.rtt != null ? c.rtt + ' ms' : null],
+      ['Datensparmodus', c.saveData ? 'ein' : null],
+    ];
+  }
+
+  function makeScriptTool(cfg) {
+  const KEY = cfg.key;
+  const TOOL = { id: cfg.id, group: cfg.group, keywords: cfg.keywords, label: cfg.label, blurb: cfg.blurb, render };
+
+  async function scriptText() {
+    const el = document.getElementById('asset:' + cfg.script);
+    if (el) return el.textContent;
+    const r = await fetch('./skripte/' + cfg.script);
+    if (!r.ok) throw new Error('Skript fehlt');
+    return r.text();
+  }
+
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
+  function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* Speicher voll oder gesperrt */ } }
+  function clear() { try { localStorage.removeItem(KEY); } catch { } }
+
+  function parse(text) {
+    const t = String(text || '').trim().replace(/^﻿/, '');
+    if (!t) throw new Error('Die Zwischenablage ist leer.');
+    let d;
+    try { d = JSON.parse(t); } catch { throw new Error('Das ist nicht die Ausgabe des Skripts. Bitte das Skript ausführen und danach erneut einfügen.'); }
+    if (!d || d.typ !== cfg.typ || !Array.isArray(d.bereiche)) throw new Error('Das ist nicht die Ausgabe des Skripts. Bitte das Skript ausführen und danach erneut einfügen.');
+    // PowerShell schreibt einzelne Einträge manchmal ohne Liste
+    d.bereiche = d.bereiche.map((b) => ({ titel: String(b.titel || ''), werte: (Array.isArray(b.werte) ? b.werte : [b.werte]).filter(Boolean).map((w) => ({ name: String(w.name || ''), wert: w.wert })) }));
+    return d;
+  }
+
+  const asList = (v) => (v == null || v === '' ? [] : Array.isArray(v) ? v.map(String) : [String(v)]);
+
+  function fmtDate(iso) {
+    const d = new Date(iso);
+    return isNaN(d) ? String(iso || '') : d.toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+  }
+
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.append(ta); ta.select();
+      const ok = document.execCommand('copy'); ta.remove(); return ok;
+    }
+  }
+
   // ---------- Darstellung ----------
   function valueHtml(v) {
     const list = asList(v);
@@ -2362,7 +3748,7 @@ ${heading(1, 32, 360)}${heading(2, 26, 280)}${heading(3, 23, 200)}
   }
 
   function asText(d) {
-    const lines = ['Parameter · ' + (d.rechner || '') + ' · Stand ' + fmtDate(d.erstellt), ''];
+    const lines = [cfg.label + ' · ' + (d.rechner || '') + ' · Stand ' + fmtDate(d.erstellt), ''];
     for (const b of d.bereiche) {
       lines.push(b.titel.toUpperCase());
       for (const w of b.werte) {
@@ -2385,8 +3771,8 @@ ${heading(1, 32, 360)}${heading(2, 26, 280)}${heading(3, 23, 200)}
     const section = (title, rows, extraClass = '') => `<section class="params ${extraClass}"><h2>${esc(title)}</h2><dl>${rows.map(([n, val]) => { values.push(asList(val).join('\n')); return rowHtml(n, val, values.length - 1); }).join('')}</dl></section>`;
 
     const setup = `<section class="setup" aria-labelledby="setup-title">
-        <h2 id="setup-title">${data ? 'Angaben neu einlesen' : 'Angaben vom Windows-Konto einlesen'}</h2>
-        <p class="setup__why">Ein Browser darf Benutzername, E-Mail-Adresse und Ordnerpfade nicht selbst auslesen. Ein kurzes PowerShell-Skript sammelt sie und legt sie in die Zwischenablage. Es ändert nichts und sendet nichts.</p>
+        <h2 id="setup-title">${data ? 'Angaben neu einlesen' : cfg.setupTitle}</h2>
+        <p class="setup__why">${esc(cfg.why)} Ein kurzes PowerShell-Skript sammelt die Angaben und legt sie in die Zwischenablage. Es ändert nichts am System und übermittelt keine Daten.</p>
         <ol class="steps">
           <li><span class="steps__no num">1</span><div><p class="steps__title">Skript kopieren</p>
             <div class="steps__row"><button class="btn" type="button" id="copy-script">Skript kopieren</button><button class="btn btn--quiet" type="button" id="dl-script">Als Datei herunterladen</button></div>
@@ -2418,9 +3804,9 @@ ${heading(1, 32, 360)}${heading(2, 26, 280)}${heading(3, 23, 200)}
     } else {
       main = setup;
     }
-    const facts = await browserFacts();
+    const facts = cfg.facts ? await cfg.facts() : null;
     if (!A.isCurrent(TOOL.id)) return;
-    v.innerHTML = A.head(TOOL) + main + section('Aus diesem Browser', facts, 'params--browser') +
+    v.innerHTML = A.head(TOOL) + main + (facts ? section('Aus diesem Browser', facts, 'params--browser') : '') +
       (data ? '' : '<p class="fineprint">Die eingelesenen Angaben bleiben nur in diesem Browser auf diesem Rechner gespeichert und lassen sich jederzeit löschen.</p>');
 
     // Kopieren einzelner Werte
@@ -2458,7 +3844,7 @@ ${heading(1, 32, 360)}${heading(2, 26, 280)}${heading(3, 23, 200)}
       // Mit BOM, damit Windows PowerShell 5.1 die Umlaute richtig liest
       const blob = new Blob(['﻿', (await scriptText()).replace(/\r?\n/g, '\r\n')], { type: 'text/plain' });
       const a = document.createElement('a');
-      a.href = A.blobUrl(blob); a.download = 'arbeitsplatz-parameter.ps1';
+      a.href = A.blobUrl(blob); a.download = cfg.download;
       document.body.append(a); a.click(); a.remove();
     });
     const accept = (text) => {
@@ -2478,6 +3864,117 @@ ${heading(1, 32, 360)}${heading(2, 26, 280)}${heading(3, 23, 200)}
       try { accept(await navigator.clipboard.readText()); }
       catch { help.textContent = 'Der Browser erlaubt das Auslesen hier nicht. Bitte ins Feld klicken und Strg+V drücken.'; help.classList.remove('is-error'); paste.focus(); }
     });
+  }
+
+  registry[cfg.id] = { label: cfg.label, load, asText, facts: cfg.facts };
+  A.register('informationen', TOOL);
+  }
+
+  makeScriptTool({
+    id: 'parameter', key: 'arbeitsplatz.parameter.v1', typ: 'arbeitsplatz-parameter', script: 'parameter.ps1', download: 'arbeitsplatz-parameter.ps1',
+    group: 'Dieser Rechner', label: 'Parameter', keywords: 'benutzer konto email onedrive pfad gruppen domäne rechnername profil',
+    blurb: 'Benutzername, E-Mail, OneDrive-Pfade, Ordner, Gruppen und Rechnerdaten auf einen Blick.',
+    setupTitle: 'Angaben vom Windows-Konto einlesen', why: 'Ein Browser darf Benutzername, E-Mail-Adresse und Ordnerpfade nicht selbst auslesen.', facts: browserFacts,
+  });
+  makeScriptTool({
+    id: 'netzwerk', key: 'arbeitsplatz.netzwerk.v1', typ: 'arbeitsplatz-netzwerk', script: 'netzwerk.ps1', download: 'arbeitsplatz-netzwerk.ps1',
+    group: 'Dieser Rechner', label: 'Netzwerk und Verbindung', keywords: 'ip adresse dns vpn wlan lan internet proxy gateway verbindung erreichbar server ping',
+    blurb: 'IP-Adressen, WLAN, VPN, DNS, Proxy und Erreichbarkeit wichtiger Ziele.',
+    setupTitle: 'Netzwerkangaben einlesen', why: 'Ein Browser kennt weder die lokale IP-Adresse noch VPN oder DNS-Server. Das Skript baut außerdem kurze Testverbindungen zu Microsoft-Diensten auf, um die Erreichbarkeit zu prüfen.', facts: connectionFacts,
+  });
+  makeScriptTool({
+    id: 'software', key: 'arbeitsplatz.software.v1', typ: 'arbeitsplatz-software', script: 'software.ps1', download: 'arbeitsplatz-software.ps1',
+    group: 'Dieser Rechner', label: 'Software und Updates', keywords: 'programme installiert windows update neustart office version treiber bitlocker defender sicherheit speicherplatz festplatte',
+    blurb: 'Windows-Stand, offene Updates, Neustartbedarf, Sicherheit, Speicherplatz und installierte Programme.',
+    setupTitle: 'Software- und Updatestand einlesen', why: 'Ein Browser sieht nicht, was auf dem Rechner installiert ist.',
+  });
+})();
+
+</script>
+<script>
+// Informationen: Support-Bericht aus den eingelesenen Angaben zusammenstellen
+(function () {
+  'use strict';
+  const A = window.Arbeitsplatz;
+  const { $, $$, esc } = A;
+  const SOURCES = [['parameter', 'Parameter'], ['netzwerk', 'Netzwerk und Verbindung'], ['software', 'Software und Updates']];
+  const OFF_BY_DEFAULT = /^installierte programme$/i;
+  const asList = (v) => (v == null || v === '' ? [] : Array.isArray(v) ? v.map(String) : [String(v)]);
+  const stamp = (iso) => { const d = new Date(iso); return isNaN(d) ? String(iso || '') : d.toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }); };
+
+  const TOOL = { id: 'support-bericht', group: 'Weitergeben', label: 'Support-Bericht', blurb: 'Die eingelesenen Angaben als eine Textdatei für Rückfragen beim IT-Support zusammenstellen.', keywords: 'ticket helpdesk fehlerbeschreibung problem melden weitergeben export text', render };
+  const state = { problem: '', off: null, picked: null };
+
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.append(ta); ta.select();
+      const ok = document.execCommand('copy'); ta.remove(); return ok;
+    }
+  }
+
+  function collect(browser) {
+    const secs = [];
+    const gone = [];
+    for (const [id, label] of SOURCES) {
+      const src = window.InfoSources && window.InfoSources[id];
+      const d = src && src.load();
+      if (!d) { gone.push([id, label]); continue; }
+      d.bereiche.forEach((b, i) => secs.push({ key: id + ':' + i, source: label, title: b.titel, rows: b.werte.map((w) => [w.name, asList(w.wert)]), stand: d.erstellt, rechner: d.rechner }));
+    }
+    if (browser.length) secs.push({ key: 'browser', source: 'Browser', title: 'Browser und Bildschirm', rows: browser.map(([n, v]) => [n, asList(v)]).filter(([, v]) => v.length), stand: null });
+    return { secs, gone };
+  }
+
+  function build(secs, problem) {
+    const first = secs.find((s) => s.rechner);
+    const lines = ['SUPPORT-BERICHT', 'Erstellt: ' + stamp(new Date().toISOString()) + (first ? ' · Rechner: ' + first.rechner : ''), ''];
+    if (problem.trim()) lines.push('PROBLEM', problem.trim(), '');
+    let src = '';
+    for (const s of secs) {
+      if (s.source !== src) { src = s.source; if (s.stand) lines.push('--- ' + s.source + ' (Stand ' + stamp(s.stand) + ') ---', ''); else lines.push('--- ' + s.source + ' ---', ''); }
+      lines.push(s.title.toUpperCase());
+      for (const [n, v] of s.rows) {
+        if (v.length <= 1) lines.push(n + ': ' + (v[0] || '–'));
+        else { lines.push(n + ':'); v.forEach((x) => lines.push('  ' + x)); }
+      }
+      lines.push('');
+    }
+    return lines.join('\n').trim() + '\n';
+  }
+
+  async function render() {
+    A.dropUrls();
+    const parameter = window.InfoSources && window.InfoSources.parameter;
+    const browser = parameter && parameter.facts ? await parameter.facts() : [];
+    if (!A.isCurrent(TOOL.id)) return;
+    const { secs, gone } = collect(browser);
+    const s = state;
+    if (!s.picked) s.picked = new Set(secs.filter((x) => !OFF_BY_DEFAULT.test(x.title)).map((x) => x.key));
+    const bySource = [...new Set(secs.map((x) => x.source))];
+
+    A.view.innerHTML = A.head(TOOL) +
+      (gone.length ? `<p class="fineprint report__gone">Noch nicht eingelesen: ${gone.map(([id, l]) => `<a href="#/informationen/${id}">${esc(l)}</a>`).join(', ')}. Dort das Skript ausführen, dann erscheinen die Angaben hier.</p>` : '') +
+      `<div class="frow"><label class="frow__label">Was ist das Problem? (optional)<textarea class="field" id="problem" rows="4" placeholder="z. B. Outlook startet nicht mehr seit dem Update am Dienstag">${esc(s.problem)}</textarea></label></div>
+       <p class="report__lead">Diese Angaben aufnehmen. Mit einem Haken entscheidest du, was den Rechner verlässt. Im Bericht stehen auch Benutzername, E-Mail-Adresse und Pfade, wenn du „Benutzer“ und „OneDrive“ wählst.</p>
+       ${bySource.map((src) => `<fieldset class="group report__group"><legend>${esc(src)}</legend>${secs.filter((x) => x.source === src).map((x) => `<label class="check"><input type="checkbox" data-key="${esc(x.key)}"${s.picked.has(x.key) ? ' checked' : ''}><span>${esc(x.title)} <span class="report__n num">${x.rows.length}</span></span></label>`).join('')}</fieldset>`).join('')}
+       <div class="actions"><button class="btn" type="button" id="copy">Bericht kopieren</button><a class="btn btn--quiet" id="dl" href="#" download="support-bericht.txt">Als Textdatei speichern</a></div>
+       <section class="doc" aria-label="Vorschau"><p class="doc__label">Vorschau</p><pre class="report__pre" id="pre"></pre></section>`;
+
+    const update = () => {
+      const text = build(secs.filter((x) => s.picked.has(x.key)), s.problem);
+      $('#pre').textContent = text;
+      A.dropUrls();
+      $('#dl').href = A.blobUrl(new Blob(['\uFEFF', text.replace(/\n/g, '\r\n')], { type: 'text/plain' }));
+      return text;
+    };
+    update();
+    $('#problem').addEventListener('input', (e) => { s.problem = e.target.value; update(); });
+    $$('[data-key]').forEach((c) => c.addEventListener('change', () => { c.checked ? s.picked.add(c.dataset.key) : s.picked.delete(c.dataset.key); update(); }));
+    $('#copy').addEventListener('click', async () => A.toast((await copy(update())) ? 'Bericht kopiert.' : 'Kopieren hat nicht geklappt.'));
+    if (!secs.length) $('#pre').textContent = 'Noch keine Angaben vorhanden. Bitte zuerst unter „Parameter“, „Netzwerk und Verbindung“ oder „Software und Updates“ einlesen.';
   }
 
   A.register('informationen', TOOL);
@@ -2948,6 +4445,211 @@ I.prototype.getWordFontAttributes=function(){var a=new Ai,b=this.WordFontAttribu
   Write-Host ''
   Write-Host 'Fertig. Die Angaben liegen in der Zwischenablage.' -ForegroundColor Green
   Write-Host 'Jetzt im Arbeitsplatz unter Informationen > Parameter einfügen (Strg+V).'
+}
+</script>
+<script type="text/plain" id="asset:netzwerk.ps1"># Arbeitsplatz · Netzwerk auslesen
+# Liest IP-Adressen, WLAN, VPN, DNS, Proxy und prüft die Erreichbarkeit wichtiger Ziele. Ergebnis kommt in die Zwischenablage.
+# Das Skript ändert nichts am System und übermittelt keine Daten. Es baut nur kurze Testverbindungen zu Microsoft-Diensten auf. Läuft mit Windows PowerShell 5.1 und PowerShell 7.
+& {
+  $ErrorActionPreference = 'SilentlyContinue'
+  Write-Host 'Angaben werden gesammelt ...'
+
+  function T($sb) {
+    try {
+      $r = @(& $sb) | Where-Object { $null -ne $_ -and "$_".Trim() -ne '' } | ForEach-Object { "$_".Trim() }
+      $r = @($r)
+      if ($r.Count -eq 0) { return $null }
+      if ($r.Count -eq 1) { return $r[0] }
+      return ,$r
+    } catch { return $null }
+  }
+  function P($name, $wert) { [ordered]@{ name = $name; wert = $wert } }
+  function Erstes { foreach ($x in $args) { if ($null -ne $x -and "$x".Trim() -ne '') { return "$x".Trim() } }; return $null }
+  $bereiche = New-Object System.Collections.ArrayList
+  function Bereich($titel, $werte) { [void]$bereiche.Add([ordered]@{ titel = $titel; werte = @($werte) }) }
+
+
+  function Port($h, $p) {
+    try {
+      $c = New-Object System.Net.Sockets.TcpClient
+      $iar = $c.BeginConnect($h, $p, $null, $null)
+      $ok = $iar.AsyncWaitHandle.WaitOne(3000, $false) -and $c.Connected
+      $c.Close()
+      if ($ok) { 'erreichbar' } else { 'nicht erreichbar' }
+    } catch { 'nicht erreichbar' }
+  }
+
+  $cfg = @(Get-NetIPConfiguration | Where-Object { $_.IPv4Address -and $_.NetAdapter.Status -eq 'Up' })
+  $haupt = $cfg | Where-Object { $_.IPv4DefaultGateway } | Select-Object -First 1
+  $gw = $null
+  if ($haupt) { $gw = "$($haupt.IPv4DefaultGateway.NextHop)" }
+
+  Bereich 'Verbindung' @(
+    (P 'Aktive Verbindung' (T { if ($haupt) { "$($haupt.InterfaceAlias) ($($haupt.NetAdapter.InterfaceDescription))" } })),
+    (P 'Art' (T { if ($haupt) { $haupt.NetAdapter.PhysicalMediaType } })),
+    (P 'IPv4-Adresse' (T { if ($haupt) { $haupt.IPv4Address.IPAddress } })),
+    (P 'Standardgateway' $gw),
+    (P 'DNS-Server' (T { if ($haupt) { $haupt.DNSServer | Where-Object { $_.AddressFamily -eq 2 } | ForEach-Object { $_.ServerAddresses } } })),
+    (P 'Netzwerkprofil' (T { if ($haupt) { "$($haupt.NetProfile.Name) ($($haupt.NetProfile.NetworkCategory))" } })),
+    (P 'Geschwindigkeit' (T { if ($haupt) { $haupt.NetAdapter.LinkSpeed } })),
+    (P 'MAC-Adresse' (T { if ($haupt) { $haupt.NetAdapter.MacAddress } }))
+  )
+
+  Bereich 'Alle aktiven Adapter' @(
+    (P 'Adapter' (T { $cfg | ForEach-Object { "$($_.InterfaceAlias): $($_.IPv4Address.IPAddress)" } })),
+    (P 'IPv6' (T { Get-NetIPAddress -AddressFamily IPv6 | Where-Object { $_.PrefixOrigin -ne 'WellKnown' -and $_.IPAddress -notlike 'fe80*' } | ForEach-Object { "$($_.IPAddress)  ($($_.InterfaceAlias))" } }))
+  )
+
+  $wlan = @{}
+  try {
+    netsh wlan show interfaces | ForEach-Object {
+      if ($_ -match '^\s*(SSID|Signal|Radio type|Funktyp|Kanal|Channel)\s*:\s*(.+?)\s*$') { if (-not $wlan.ContainsKey($matches[1])) { $wlan[$matches[1]] = $matches[2] } }
+    }
+  } catch { }
+  Bereich 'WLAN' @(
+    (P 'Netzwerkname (SSID)' $wlan['SSID']),
+    (P 'Signalstärke' $wlan['Signal']),
+    (P 'Funktyp' (Erstes $wlan['Funktyp'] $wlan['Radio type'])),
+    (P 'Kanal' (Erstes $wlan['Kanal'] $wlan['Channel']))
+  )
+
+  $vpnWort = 'VPN|AnyConnect|GlobalProtect|WireGuard|OpenVPN|Fortinet|Pulse|Zscaler|NordLynx|Check Point|SonicWall|TAP-Windows'
+  Bereich 'VPN und Proxy' @(
+    (P 'Windows-VPN-Verbindungen' (T { Get-VpnConnection | ForEach-Object { "$($_.Name): $($_.ConnectionStatus)" } })),
+    (P 'VPN-Adapter aktiv' (T { Get-NetAdapter | Where-Object { $_.Status -eq 'Up' -and ($_.InterfaceDescription -match $vpnWort -or $_.Name -match $vpnWort) } | ForEach-Object { "$($_.Name) ($($_.InterfaceDescription))" } })),
+    (P 'Proxy' (T { $i = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'; if ($i.ProxyEnable -eq 1) { $i.ProxyServer } })),
+    (P 'Proxy-Konfigurationsskript' (T { (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings').AutoConfigURL }))
+  )
+
+  Bereich 'Namen und Domäne' @(
+    (P 'Rechnername' $env:COMPUTERNAME),
+    (P 'Domäne (DNS)' $env:USERDNSDOMAIN),
+    (P 'Anmeldeserver' $env:LOGONSERVER),
+    (P 'DNS-Suffixe' (T { (Get-DnsClientGlobalSetting).SuffixSearchList })),
+    (P 'Primäres DNS-Suffix' (T { (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters').Domain }))
+  )
+
+  Write-Host 'Erreichbarkeit wird geprüft ...'
+  Bereich 'Erreichbarkeit' @(
+    (P 'Gateway antwortet auf Ping' $(if ($gw) { if (Test-Connection -ComputerName $gw -Count 1 -Quiet) { 'ja' } else { 'nein (kann auch gesperrt sein)' } } else { $null })),
+    (P 'Namensauflösung (microsoft.com)' (T { if (Resolve-DnsName 'microsoft.com' -Type A -DnsOnly) { 'funktioniert' } else { 'fehlgeschlagen' } })),
+    (P 'Microsoft-Anmeldung (login.microsoftonline.com:443)' (Port 'login.microsoftonline.com' 443)),
+    (P 'Outlook online (outlook.office365.com:443)' (Port 'outlook.office365.com' 443)),
+    (P 'Teams (teams.microsoft.com:443)' (Port 'teams.microsoft.com' 443)),
+    (P 'OneDrive (onedrive.live.com:443)' (Port 'onedrive.live.com' 443))
+  )
+
+  $ergebnis = [ordered]@{
+    typ = 'arbeitsplatz-netzwerk'
+    version = 1
+    erstellt = (Get-Date).ToString('s')
+    rechner = $env:COMPUTERNAME
+    bereiche = $bereiche
+  }
+  $json = $ergebnis | ConvertTo-Json -Depth 8 -Compress
+  Set-Clipboard -Value $json
+  Write-Host ''
+  Write-Host 'Fertig. Die Angaben liegen in der Zwischenablage.' -ForegroundColor Green
+  Write-Host 'Jetzt im Arbeitsplatz unter Informationen > Netzwerk und Verbindung einfügen (Strg+V).'
+}
+</script>
+<script type="text/plain" id="asset:software.ps1"># Arbeitsplatz · Software und Updates auslesen
+# Liest Windows-Stand, Updates, Sicherheit, Speicher und installierte Programme. Ergebnis kommt in die Zwischenablage.
+# Das Skript ändert nichts am System und sendet nichts. Läuft mit Windows PowerShell 5.1 und PowerShell 7.
+& {
+  $ErrorActionPreference = 'SilentlyContinue'
+  Write-Host 'Angaben werden gesammelt ...'
+
+  function T($sb) {
+    try {
+      $r = @(& $sb) | Where-Object { $null -ne $_ -and "$_".Trim() -ne '' } | ForEach-Object { "$_".Trim() }
+      $r = @($r)
+      if ($r.Count -eq 0) { return $null }
+      if ($r.Count -eq 1) { return $r[0] }
+      return ,$r
+    } catch { return $null }
+  }
+  function P($name, $wert) { [ordered]@{ name = $name; wert = $wert } }
+  function Erstes { foreach ($x in $args) { if ($null -ne $x -and "$x".Trim() -ne '') { return "$x".Trim() } }; return $null }
+  $bereiche = New-Object System.Collections.ArrayList
+  function Bereich($titel, $werte) { [void]$bereiche.Add([ordered]@{ titel = $titel; werte = @($werte) }) }
+
+
+  $os = Get-CimInstance Win32_OperatingSystem
+  $cs = Get-CimInstance Win32_ComputerSystem
+  $nt = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
+
+  function NeuStart {
+    $g = @()
+    if (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired') { $g += 'Windows Update' }
+    if (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending') { $g += 'Systemkomponenten' }
+    if ((Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager' -Name PendingFileRenameOperations -ErrorAction SilentlyContinue).PendingFileRenameOperations) { $g += 'ausstehende Dateiänderungen' }
+    if ($g.Count -gt 0) { return 'ja: ' + ($g -join ', ') }
+    return 'nein'
+  }
+
+  $win = "$($nt.ProductName) $($nt.DisplayVersion)"
+  if ($nt.CurrentBuild) { $win += " (Build $($nt.CurrentBuild).$($nt.UBR))" }
+  Bereich 'Windows' @(
+    (P 'Version' $win),
+    (P 'Installiert am' (T { $os.InstallDate.ToString('dd.MM.yyyy') })),
+    (P 'Letzter Neustart' (T { $os.LastBootUpTime.ToString('dd.MM.yyyy HH:mm') })),
+    (P 'Laufzeit seit Neustart' (T { $t = (Get-Date) - $os.LastBootUpTime; "$([int]$t.TotalDays) Tage, $($t.Hours) Std." })),
+    (P 'Neustart nötig' (NeuStart))
+  )
+
+  Write-Host 'Updates werden abgefragt (kann bis zu einer Minute dauern) ...'
+  $offen = $null
+  try {
+    $su = New-Object -ComObject Microsoft.Update.Session
+    $such = $su.CreateUpdateSearcher()
+    $r = $such.Search('IsInstalled=0 and IsHidden=0')
+    $offen = @($r.Updates | ForEach-Object { $_.Title })
+  } catch { $offen = $null }
+  Bereich 'Updates' @(
+    (P 'Offene Updates' $(if ($null -eq $offen) { $null } elseif ($offen.Count -eq 0) { 'keine' } else { ,$offen })),
+    (P 'Zuletzt installiert' (T { Get-HotFix | Where-Object { $_.InstalledOn } | Sort-Object InstalledOn -Descending | Select-Object -First 8 | ForEach-Object { "$($_.HotFixID)  ($($_.InstalledOn.ToString('dd.MM.yyyy')))" } }))
+  )
+
+  $mp = $null
+  try { $mp = Get-MpComputerStatus -ErrorAction Stop } catch { }
+  $bl = $null
+  try { $bl = (New-Object -ComObject Shell.Application).NameSpace("$env:SystemDrive").Self.ExtendedProperty('System.Volume.BitLockerProtection') } catch { }
+  Bereich 'Sicherheit' @(
+    (P 'Virenschutz (Defender) aktiv' $(if ($mp) { if ($mp.AntivirusEnabled) { 'ja' } else { 'nein' } })),
+    (P 'Echtzeitschutz' $(if ($mp) { if ($mp.RealTimeProtectionEnabled) { 'an' } else { 'aus' } })),
+    (P 'Virensignaturen vom' $(if ($mp) { $mp.AntivirusSignatureLastUpdated.ToString('dd.MM.yyyy HH:mm') })),
+    (P 'Firewall' (T { Get-NetFirewallProfile | ForEach-Object { "$($_.Name): $(if ($_.Enabled) { 'an' } else { 'aus' })" } })),
+    (P 'BitLocker (Systemlaufwerk)' $(if ($null -ne $bl) { switch ([int]$bl) { 1 { 'aktiv' } 2 { 'nicht aktiv' } default { "Status $bl laut Windows" } } }))
+  )
+
+  Bereich 'Hardware und Speicher' @(
+    (P 'Hersteller und Modell' (T { "$($cs.Manufacturer) $($cs.Model)" })),
+    (P 'Seriennummer' (T { (Get-CimInstance Win32_BIOS).SerialNumber })),
+    (P 'Prozessor' (T { (Get-CimInstance Win32_Processor | Select-Object -First 1).Name })),
+    (P 'Arbeitsspeicher' (T { "$([math]::Round($cs.TotalPhysicalMemory / 1GB)) GB" })),
+    (P 'Laufwerke' (T { Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | ForEach-Object { "$($_.DeviceID) $([math]::Round($_.FreeSpace / 1GB)) GB frei von $([math]::Round($_.Size / 1GB)) GB" } }))
+  )
+
+  $pfade = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*'
+  $progs = @(Get-ItemProperty $pfade | Where-Object { $_.DisplayName -and -not $_.SystemComponent -and $_.DisplayName -notmatch '^(KB\d+|Update for|Security Update)' } |
+    ForEach-Object { if ($_.DisplayVersion) { "$($_.DisplayName)  $($_.DisplayVersion)" } else { "$($_.DisplayName)" } } | Sort-Object -Unique)
+  Bereich 'Installierte Programme' @(
+    (P "Programme ($($progs.Count))" $(if ($progs.Count -gt 0) { ,$progs }))
+  )
+
+  $ergebnis = [ordered]@{
+    typ = 'arbeitsplatz-software'
+    version = 1
+    erstellt = (Get-Date).ToString('s')
+    rechner = $env:COMPUTERNAME
+    bereiche = $bereiche
+  }
+  $json = $ergebnis | ConvertTo-Json -Depth 8 -Compress
+  Set-Clipboard -Value $json
+  Write-Host ''
+  Write-Host 'Fertig. Die Angaben liegen in der Zwischenablage.' -ForegroundColor Green
+  Write-Host 'Jetzt im Arbeitsplatz unter Informationen > Software und Updates einfügen (Strg+V).'
 }
 </script>
 </body>

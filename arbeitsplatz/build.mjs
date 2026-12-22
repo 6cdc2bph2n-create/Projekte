@@ -16,13 +16,16 @@ const rawAsset = (name) => {
 const binAsset = (name) => `<script type="text/plain" id="asset:${name}">${readFileSync(join(here, 'vendor', name)).toString('base64')}</script>`;
 
 const baseCss = [read('tokens.css'), read('base.css'), read('app.css').replace(/^@import url\([^)]*\);\s*$/gm, '')].join('\n');
-const pdfScript = read('skripte/parameter.ps1');
-if (/<\/script|<!--/i.test(pdfScript)) throw new Error('parameter.ps1 kann nicht roh eingebettet werden');
+const scripts = ['parameter.ps1', 'netzwerk.ps1', 'software.ps1'].map((n) => {
+  const src = read('skripte/' + n);
+  if (/<\/script|<!--/i.test(src)) throw new Error(n + ' kann nicht roh eingebettet werden');
+  return `<script type="text/plain" id="asset:${n}">${src}</script>`;
+});
 const assets = () => [
   binAsset('qpdf.wasm'), rawAsset('pdf.min.mjs'), rawAsset('pdf.worker.min.mjs'),
   rawAsset('tesseract-core-simd-lstm.wasm.js'), rawAsset('tesseract-worker.min.js'),
   binAsset('deu.traineddata.gz'), binAsset('eng.traineddata.gz'),
-  `<script type="text/plain" id="asset:parameter.ps1">${pdfScript}</script>`,
+  ...scripts,
 ].join('\n');
 mkdirSync(join(here, 'dist'), { recursive: true });
 const assetBlock = assets();

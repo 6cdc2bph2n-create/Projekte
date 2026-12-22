@@ -62,7 +62,7 @@
 
   // ---------- PDF zu Word ----------
   const pdfState = { file: null, bytes: null, pages: 0, error: null, lang: 'deu', breaks: false };
-  const PDF_TOOL = { id: 'pdf-zu-word', label: 'Text aus PDF', blurb: 'Text einer PDF gegliedert als Word-Dokument, gescannte Seiten per Texterkennung.', render: renderPdf };
+  const PDF_TOOL = { id: 'pdf-zu-word', group: 'Text und Tabellen auslesen', keywords: 'docx ocr texterkennung scan umwandeln', label: 'Text aus PDF', blurb: 'Text einer PDF gegliedert als Word-Dokument, gescannte Seiten per Texterkennung.', render: renderPdf };
 
   async function loadPdf(file) {
     const s = pdfState;
@@ -121,7 +121,7 @@
 
   // ---------- Bild zu Word ----------
   const imgState = { items: [], nextId: 1, lang: 'deu', breaks: false };
-  const IMG_TOOL = { id: 'bild-zu-word', label: 'Text aus Bild', blurb: 'Fotos und Scans per Texterkennung lesen und gegliedert als Word-Dokument ausgeben.', render: renderImg };
+  const IMG_TOOL = { id: 'bild-zu-word', group: 'Text und Tabellen auslesen', keywords: 'docx ocr texterkennung foto scan screenshot', label: 'Text aus Bild', blurb: 'Fotos und Scans per Texterkennung lesen und gegliedert als Word-Dokument ausgeben.', render: renderImg };
 
   function addImages(files) {
     for (const f of files) imgState.items.push({ id: imgState.nextId++, file: f, url: URL.createObjectURL(f) });

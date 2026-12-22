@@ -1,51 +1,9 @@
-// Informationen: Parameter zu Benutzer, Konto, OneDrive und Rechner
+// Informationen: Funktionen, die ein kurzes PowerShell-Skript auswerten (Parameter, Netzwerk, Software)
 (function () {
   'use strict';
   const A = window.Arbeitsplatz;
   const { $, $$, esc } = A;
-  const KEY = 'arbeitsplatz.parameter.v1';
-
-  const TOOL = { id: 'parameter', label: 'Parameter', blurb: 'Benutzername, E-Mail, OneDrive-Pfade, Ordner, Gruppen und Rechnerdaten auf einen Blick.', render };
-
-  async function scriptText() {
-    const el = document.getElementById('asset:parameter.ps1');
-    if (el) return el.textContent;
-    const r = await fetch('./skripte/parameter.ps1');
-    if (!r.ok) throw new Error('Skript fehlt');
-    return r.text();
-  }
-
-  function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
-  function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* Speicher voll oder gesperrt */ } }
-  function clear() { try { localStorage.removeItem(KEY); } catch { } }
-
-  function parse(text) {
-    const t = String(text || '').trim().replace(/^﻿/, '');
-    if (!t) throw new Error('Die Zwischenablage ist leer.');
-    let d;
-    try { d = JSON.parse(t); } catch { throw new Error('Das ist nicht die Ausgabe des Skripts. Bitte das Skript ausführen und danach erneut einfügen.'); }
-    if (!d || d.typ !== 'arbeitsplatz-parameter' || !Array.isArray(d.bereiche)) throw new Error('Das ist nicht die Ausgabe des Skripts. Bitte das Skript ausführen und danach erneut einfügen.');
-    // PowerShell schreibt einzelne Einträge manchmal ohne Liste
-    d.bereiche = d.bereiche.map((b) => ({ titel: String(b.titel || ''), werte: (Array.isArray(b.werte) ? b.werte : [b.werte]).filter(Boolean).map((w) => ({ name: String(w.name || ''), wert: w.wert })) }));
-    return d;
-  }
-
-  const asList = (v) => (v == null || v === '' ? [] : Array.isArray(v) ? v.map(String) : [String(v)]);
-
-  function fmtDate(iso) {
-    const d = new Date(iso);
-    return isNaN(d) ? String(iso || '') : d.toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
-  }
-
-  async function copy(text) {
-    try { await navigator.clipboard.writeText(text); return true; }
-    catch {
-      const ta = document.createElement('textarea');
-      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.append(ta); ta.select();
-      const ok = document.execCommand('copy'); ta.remove(); return ok;
-    }
-  }
+  const registry = (window.InfoSources = {});
 
   // ---------- Browser ----------
   async function browserFacts() {
@@ -77,6 +35,61 @@
     ];
   }
 
+  function connectionFacts() {
+    const c = navigator.connection || {};
+    return [
+      ['Status im Browser', navigator.onLine ? 'online' : 'offline'],
+      ['Verbindungsart (Browserangabe)', c.effectiveType ? String(c.effectiveType).toUpperCase() + (c.type ? ' · ' + c.type : '') : null],
+      ['Geschätzte Geschwindigkeit', c.downlink ? c.downlink + ' Mbit/s' : null],
+      ['Antwortzeit (Schätzung)', c.rtt != null ? c.rtt + ' ms' : null],
+      ['Datensparmodus', c.saveData ? 'ein' : null],
+    ];
+  }
+
+  function makeScriptTool(cfg) {
+  const KEY = cfg.key;
+  const TOOL = { id: cfg.id, group: cfg.group, keywords: cfg.keywords, label: cfg.label, blurb: cfg.blurb, render };
+
+  async function scriptText() {
+    const el = document.getElementById('asset:' + cfg.script);
+    if (el) return el.textContent;
+    const r = await fetch('./skripte/' + cfg.script);
+    if (!r.ok) throw new Error('Skript fehlt');
+    return r.text();
+  }
+
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
+  function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* Speicher voll oder gesperrt */ } }
+  function clear() { try { localStorage.removeItem(KEY); } catch { } }
+
+  function parse(text) {
+    const t = String(text || '').trim().replace(/^﻿/, '');
+    if (!t) throw new Error('Die Zwischenablage ist leer.');
+    let d;
+    try { d = JSON.parse(t); } catch { throw new Error('Das ist nicht die Ausgabe des Skripts. Bitte das Skript ausführen und danach erneut einfügen.'); }
+    if (!d || d.typ !== cfg.typ || !Array.isArray(d.bereiche)) throw new Error('Das ist nicht die Ausgabe des Skripts. Bitte das Skript ausführen und danach erneut einfügen.');
+    // PowerShell schreibt einzelne Einträge manchmal ohne Liste
+    d.bereiche = d.bereiche.map((b) => ({ titel: String(b.titel || ''), werte: (Array.isArray(b.werte) ? b.werte : [b.werte]).filter(Boolean).map((w) => ({ name: String(w.name || ''), wert: w.wert })) }));
+    return d;
+  }
+
+  const asList = (v) => (v == null || v === '' ? [] : Array.isArray(v) ? v.map(String) : [String(v)]);
+
+  function fmtDate(iso) {
+    const d = new Date(iso);
+    return isNaN(d) ? String(iso || '') : d.toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+  }
+
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.append(ta); ta.select();
+      const ok = document.execCommand('copy'); ta.remove(); return ok;
+    }
+  }
+
   // ---------- Darstellung ----------
   function valueHtml(v) {
     const list = asList(v);
@@ -95,7 +108,7 @@
   }
 
   function asText(d) {
-    const lines = ['Parameter · ' + (d.rechner || '') + ' · Stand ' + fmtDate(d.erstellt), ''];
+    const lines = [cfg.label + ' · ' + (d.rechner || '') + ' · Stand ' + fmtDate(d.erstellt), ''];
     for (const b of d.bereiche) {
       lines.push(b.titel.toUpperCase());
       for (const w of b.werte) {
@@ -118,8 +131,8 @@
     const section = (title, rows, extraClass = '') => `<section class="params ${extraClass}"><h2>${esc(title)}</h2><dl>${rows.map(([n, val]) => { values.push(asList(val).join('\n')); return rowHtml(n, val, values.length - 1); }).join('')}</dl></section>`;
 
     const setup = `<section class="setup" aria-labelledby="setup-title">
-        <h2 id="setup-title">${data ? 'Angaben neu einlesen' : 'Angaben vom Windows-Konto einlesen'}</h2>
-        <p class="setup__why">Ein Browser darf Benutzername, E-Mail-Adresse und Ordnerpfade nicht selbst auslesen. Ein kurzes PowerShell-Skript sammelt sie und legt sie in die Zwischenablage. Es ändert nichts und sendet nichts.</p>
+        <h2 id="setup-title">${data ? 'Angaben neu einlesen' : cfg.setupTitle}</h2>
+        <p class="setup__why">${esc(cfg.why)} Ein kurzes PowerShell-Skript sammelt die Angaben und legt sie in die Zwischenablage. Es ändert nichts am System und übermittelt keine Daten.</p>
         <ol class="steps">
           <li><span class="steps__no num">1</span><div><p class="steps__title">Skript kopieren</p>
             <div class="steps__row"><button class="btn" type="button" id="copy-script">Skript kopieren</button><button class="btn btn--quiet" type="button" id="dl-script">Als Datei herunterladen</button></div>
@@ -151,9 +164,9 @@
     } else {
       main = setup;
     }
-    const facts = await browserFacts();
+    const facts = cfg.facts ? await cfg.facts() : null;
     if (!A.isCurrent(TOOL.id)) return;
-    v.innerHTML = A.head(TOOL) + main + section('Aus diesem Browser', facts, 'params--browser') +
+    v.innerHTML = A.head(TOOL) + main + (facts ? section('Aus diesem Browser', facts, 'params--browser') : '') +
       (data ? '' : '<p class="fineprint">Die eingelesenen Angaben bleiben nur in diesem Browser auf diesem Rechner gespeichert und lassen sich jederzeit löschen.</p>');
 
     // Kopieren einzelner Werte
@@ -191,7 +204,7 @@
       // Mit BOM, damit Windows PowerShell 5.1 die Umlaute richtig liest
       const blob = new Blob(['﻿', (await scriptText()).replace(/\r?\n/g, '\r\n')], { type: 'text/plain' });
       const a = document.createElement('a');
-      a.href = A.blobUrl(blob); a.download = 'arbeitsplatz-parameter.ps1';
+      a.href = A.blobUrl(blob); a.download = cfg.download;
       document.body.append(a); a.click(); a.remove();
     });
     const accept = (text) => {
@@ -213,5 +226,26 @@
     });
   }
 
+  registry[cfg.id] = { label: cfg.label, load, asText, facts: cfg.facts };
   A.register('informationen', TOOL);
+  }
+
+  makeScriptTool({
+    id: 'parameter', key: 'arbeitsplatz.parameter.v1', typ: 'arbeitsplatz-parameter', script: 'parameter.ps1', download: 'arbeitsplatz-parameter.ps1',
+    group: 'Dieser Rechner', label: 'Parameter', keywords: 'benutzer konto email onedrive pfad gruppen domäne rechnername profil',
+    blurb: 'Benutzername, E-Mail, OneDrive-Pfade, Ordner, Gruppen und Rechnerdaten auf einen Blick.',
+    setupTitle: 'Angaben vom Windows-Konto einlesen', why: 'Ein Browser darf Benutzername, E-Mail-Adresse und Ordnerpfade nicht selbst auslesen.', facts: browserFacts,
+  });
+  makeScriptTool({
+    id: 'netzwerk', key: 'arbeitsplatz.netzwerk.v1', typ: 'arbeitsplatz-netzwerk', script: 'netzwerk.ps1', download: 'arbeitsplatz-netzwerk.ps1',
+    group: 'Dieser Rechner', label: 'Netzwerk und Verbindung', keywords: 'ip adresse dns vpn wlan lan internet proxy gateway verbindung erreichbar server ping',
+    blurb: 'IP-Adressen, WLAN, VPN, DNS, Proxy und Erreichbarkeit wichtiger Ziele.',
+    setupTitle: 'Netzwerkangaben einlesen', why: 'Ein Browser kennt weder die lokale IP-Adresse noch VPN oder DNS-Server. Das Skript baut außerdem kurze Testverbindungen zu Microsoft-Diensten auf, um die Erreichbarkeit zu prüfen.', facts: connectionFacts,
+  });
+  makeScriptTool({
+    id: 'software', key: 'arbeitsplatz.software.v1', typ: 'arbeitsplatz-software', script: 'software.ps1', download: 'arbeitsplatz-software.ps1',
+    group: 'Dieser Rechner', label: 'Software und Updates', keywords: 'programme installiert windows update neustart office version treiber bitlocker defender sicherheit speicherplatz festplatte',
+    blurb: 'Windows-Stand, offene Updates, Neustartbedarf, Sicherheit, Speicherplatz und installierte Programme.',
+    setupTitle: 'Software- und Updatestand einlesen', why: 'Ein Browser sieht nicht, was auf dem Rechner installiert ist.',
+  });
 })();
