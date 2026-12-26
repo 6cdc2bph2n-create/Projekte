@@ -166,6 +166,7 @@ main{padding-top:16px}
         <button class="lk" id="b-import">Importieren</button>
         <button class="lk" id="b-export">Exportieren</button>
       </div>
+      <button class="lk" id="b-dl" hidden>App als HTML-Datei herunterladen</button>
       <button class="lk" id="b-install" hidden>Als Desktop-App installieren</button>
       <div id="savenote">Wird geladen …</div>
     </div>
@@ -256,6 +257,7 @@ main{padding-top:16px}
 
 <script>
 {
+const SELF = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = (p) => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -585,17 +587,75 @@ function splitText(text) {
     cur.push(line);
   }
   flush();
-  return groups.map((g) => {
-    let title = '', body = g;
-    const first = g[0];
-    if (g.length > 1 && first.replace(MARKER, '').split(/\s+/).length <= 8 && (MARKER.test(first) || (/:$/.test(first) && !/^[•●▪◦\-–*]\s/.test(g[1]))) && !/[.!?]$/.test(first)) {
-      title = first.replace(MARKER, '').replace(/:$/, '').trim(); body = g.slice(1);
+  return groups.map(toChunk);
+}
+function toChunk(g) {
+  g = g.map((x) => x.replace(/[ \t]+/g, ' ').trim()).filter(Boolean);
+  let title = '', body = g;
+  const first = g[0] || '';
+  if (g.length > 1 && first.replace(MARKER, '').split(/\s+/).length <= 8 && (MARKER.test(first) || (/:$/.test(first) && !/^[•●▪◦\-–*]\s/.test(g[1]))) && !/[.!?]$/.test(first)) {
+    title = first.replace(MARKER, '').replace(/:$/, '').trim(); body = g.slice(1);
+  }
+  let t = joinLines(body);
+  if (!title) { t = t.replace(MARKER, '').trim() || t; title = shortTitle(t); }
+  const words = t.split(/\s+/).filter(Boolean).length;
+  const lonely = title === shortTitle(t) && g.length === 1 && words < 8 && !/[.!?:)"]$/.test(t);
+  return { title, text: t, selected: words >= 5 && !lonely };
+}
+/* Zeilen eines Absatzes zusammenfügen, Silbentrennung auflösen, Aufzählungen behalten */
+function joinLines(lines) {
+  let out = '';
+  for (const line of lines) {
+    if (!out) { out = line; continue; }
+    const hy = /[A-Za-zÄÖÜäöüß]-$/.test(out);
+    if (hy && /^[a-zäöüß]/.test(line)) out = out.slice(0, -1) + line;
+    else if (hy) out += line;
+    else out += (MARKER.test(line) || /[:;]$/.test(out) ? '\n' : ' ') + line;
+  }
+  return out;
+}
+/* Layout-Daten der Texterkennung: Spalten und Kästen trennen */
+function splitOcr(blocks, text) {
+  const segs = [];
+  for (const b of blocks || []) for (const p of b.paragraphs || []) for (const l of p.lines || []) {
+    const words = (l.words || []).filter((w) => w.text.trim() && w.confidence > 20);
+    if (!words.length) continue;
+    const h = Math.max(1, l.bbox.y1 - l.bbox.y0);
+    let cur = null;
+    for (const w of words) {
+      if (cur && w.bbox.x0 - cur.x1 > Math.max(2.2 * h, 30)) { segs.push(cur); cur = null; }
+      if (!cur) cur = { x0: w.bbox.x0, x1: w.bbox.x1, y0: w.bbox.y0, y1: w.bbox.y1, w: [], h };
+      cur.w.push(w.text.trim()); cur.x1 = Math.max(cur.x1, w.bbox.x1); cur.y0 = Math.min(cur.y0, w.bbox.y0); cur.y1 = Math.max(cur.y1, w.bbox.y1);
     }
-    let t = body.join('\n');
-    if (!title) { t = t.replace(MARKER, '').trim() || t; title = shortTitle(t); }
-    const words = t.split(/\s+/).filter(Boolean).length;
-    return { title, text: t, selected: words >= 5 };
-  });
+    segs.push(cur);
+  }
+  if (!segs.length) return splitText(text || '');
+  segs.forEach((x) => x.text = x.w.join(' '));
+  const hs = segs.map((x) => x.h).sort((a, b) => a - b);
+  const lh = hs[Math.floor(hs.length / 2)];
+  const maxGap = Math.max(4, 0.8 * lh);
+  const ov = (a, b) => (Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) / Math.max(1, Math.min(a.x1 - a.x0, b.x1 - b.x0));
+  segs.sort((a, b) => (Math.abs(a.y0 - b.y0) < lh / 2 ? a.x0 - b.x0 : a.y0 - b.y0));
+  const groups = [];
+  for (const x of segs) {
+    let target = null, best = Infinity;
+    if (!MARKER.test(x.text)) for (const g of groups) {
+      const last = g[g.length - 1], gap = x.y0 - last.y1;
+      if (gap < -lh / 2 || gap > maxGap) continue;
+      if (ov(x, last) < 0.3 && Math.abs(x.x0 - last.x0) > lh * 1.5) continue;
+      if (Math.abs(x.x0 - last.x0) > lh * 3 && ov(x, last) < 0.6) continue;
+      if (gap < best) { best = gap; target = g; }
+    }
+    target ? target.push(x) : groups.push([x]);
+  }
+  for (let i = 0; i < groups.length; i++) {
+    const g = groups[i];
+    if (g.length !== 1 || !MARKER.test(g[0].text) || g[0].text.split(/\s+/).length > 8) continue;
+    const hd = g[0];
+    const j = groups.findIndex((o, k) => k !== i && !MARKER.test(o[0].text) && o[0].y0 > hd.y1 && o[0].y0 - hd.y1 < 2.2 * lh && ov(o[0], hd) > 0.3);
+    if (j >= 0) { g.push(...groups[j]); groups.splice(j, 1); if (j < i) i--; }
+  }
+  return groups.map((g) => toChunk(g.map((x) => x.text)));
 }
 $('fs').onsubmit = (ev) => {
   ev.preventDefault();
@@ -630,8 +690,44 @@ Gib jedem Baustein einen kurzen deutschen Titel (höchstens 7 Wörter) und wähl
 Antworte nur mit JSON in dieser Form:
 {"items":[{"title":"Kurzer Titel","text":"Wörtlicher Text des Prompts","category":"Kategoriename"}]}
 Wenn kein Text zu erkennen ist: {"items":[]}`;
+let tess = null;
+function loadTesseract() {
+  if (window.Tesseract) return Promise.resolve();
+  return new Promise((ok, fail) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+    sc.onload = ok; sc.onerror = () => fail(new Error('load'));
+    document.head.append(sc);
+  });
+}
+/* Für die Texterkennung: vergrößern, Graustufen, dunklen Hintergrund umkehren */
+async function prepare(file) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(3, Math.max(1, 1800 / bmp.width));
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+  const g = cv.getContext('2d');
+  g.drawImage(bmp, 0, 0, cv.width, cv.height);
+  const img = g.getImageData(0, 0, cv.width, cv.height), d = img.data;
+  let sum = 0;
+  for (let i = 0; i < d.length; i += 4) { const y = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; d[i] = d[i + 1] = d[i + 2] = y; sum += y; }
+  if (sum / (d.length / 4) < 115) for (let i = 0; i < d.length; i += 4) d[i] = d[i + 1] = d[i + 2] = 255 - d[i];
+  g.putImageData(img, 0, 0);
+  return cv;
+}
+async function localOcr(file) {
+  setStatus('Texterkennung wird geladen … (beim ersten Mal etwa 15 MB)', true);
+  await loadTesseract();
+  if (!tess) tess = await Tesseract.createWorker(['deu', 'eng'], 1, {
+    logger: (m) => { if (m.status === 'recognizing text') setStatus(`Text wird erkannt … ${Math.round(m.progress * 100)} %`, true); },
+  });
+  const { data } = await tess.recognize(await prepare(file));
+  return splitOcr(data.blocks, data.text).map((c) => ({ ...c, categoryId: suggestCat(c.title + ' ' + c.text) || '' }));
+}
 async function recognize(files) {
-  if (!sample || !canImages) { toast('Die Bilderkennung ist in dieser Ansicht nicht verfügbar.'); return; }
+  const viaClaude = sample && canImages;
+  const local = !viaClaude && !window.claude?.use;
+  if (!viaClaude && !local) { toast('Die Bilderkennung ist in dieser Ansicht nicht verfügbar.'); return; }
   const imgs = [...files].filter((f) => f.type.startsWith('image/'));
   if (!imgs.length) return;
   if (!$('d-rev').classList.contains('on')) openReview();
@@ -641,6 +737,17 @@ async function recognize(files) {
     busy++;
     setStatus('Claude liest das Bild … das dauert meist 10 bis 40 Sekunden.', true);
     revCtl = new AbortController();
+    if (local) {
+      try {
+        const chunks = await localOcr(f);
+        addChunks(chunks);
+        setStatus(chunks.length ? `${revItems.length} Abschnitte erkannt. Prüfe sie und übernimm die passenden.` : 'Auf diesem Bild wurde kein Text erkannt.', --busy > 0);
+      } catch {
+        busy--;
+        setStatus('Die Texterkennung konnte nicht geladen werden. Sie braucht beim ersten Mal eine Internetverbindung.');
+      }
+      continue;
+    }
     try {
       const blob = await shrink(f);
       const res = await sample.json(PROMPT(cats().map((c) => c.name)), { images: [blob], signal: revCtl.signal, modelTier: 'default' });
@@ -730,7 +837,7 @@ $('r-save').onclick = () => {
 };
 $('f-img').onchange = () => { recognize($('f-img').files); $('f-img').value = ''; };
 function imgButton() {
-  if (!sample) { toast('Die Bilderkennung ist in dieser Ansicht nicht verfügbar. Nutze „Text aufteilen“.'); return; }
+  if (!sample && window.claude?.use) { toast('Die Bilderkennung ist in dieser Ansicht nicht verfügbar. Nutze „Text aufteilen“.'); return; }
   $('f-img').click();
 }
 
@@ -891,7 +998,10 @@ function useLocal() {
   const api = window.claude;
   if (!api?.use) { useLocal(); return; }
   const fallback = setTimeout(() => { if (!S.ready) useLocal(); }, 12000);
-  api.use('downloads').then((d) => downloads = d).catch(() => {});
+  api.use('downloads').then((d) => {
+    downloads = d;
+    if (d) { $('b-dl').hidden = false; $('b-dl').onclick = () => d.save({ filename: 'Textbausteine.html', data: SELF }).catch(() => {}); }
+  }).catch(() => {});
   api.use('desktop').then(async (d) => {
     const st = await d?.install?.state?.();
     if (st === 'available') { $('b-install').hidden = false; $('b-install').onclick = () => d.install.request().catch(() => {}); }
